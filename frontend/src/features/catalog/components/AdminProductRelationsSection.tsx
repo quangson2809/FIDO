@@ -36,7 +36,7 @@ const RelationCard: React.FC<{
       <div className="flex min-w-0 flex-1 flex-col gap-2">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <p className="text-[10px] font-bold uppercase tracking-wider text-[#606863]">
-            {isParent ? 'Product cha' : 'Product con'} #{relation.product_id}
+            {isParent ? 'Sản phẩm cha' : 'Sản phẩm con'} #{relation.product_id}
           </p>
           <StatusBadge status={relation.status} />
         </div>
@@ -63,10 +63,10 @@ const RelationCard: React.FC<{
         )}
         <Link to={destination}
           aria-label={isParent
-            ? 'Xem Product cha #' + relation.product_id
-            : 'Xem chi tiết Product #' + relation.product_id}
+            ? 'Xem Sản phẩm cha #' + relation.product_id
+            : 'Xem chi tiết Sản phẩm #' + relation.product_id}
           className="mt-auto inline-flex min-h-10 items-center justify-center self-start border border-[#0B2419] px-3 py-2 text-xs font-bold text-[#0B2419] transition hover:bg-[#0B2419] hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2">
-          {isParent ? 'Mở Product cha' : 'Xem chi tiết'} →
+          {isParent ? 'Mở Sản phẩm cha' : 'Xem chi tiết'} →
         </Link>
       </div>
     </article>
@@ -75,32 +75,32 @@ const RelationCard: React.FC<{
 
 /**
  * Admin detail already returns parent_product and direct children.
- * Each link opens the complete detail of that exact persisted Product ID.
+ * Each link opens the complete detail of that exact persisted mã sản phẩm.
  * A child's siblings remain discoverable through its parent, without inventing a new API.
  */
 export const AdminProductRelationsSection: React.FC<{ product: AdminProductDetailDto }> = ({
   product,
 }) => (
-  <section aria-label="Quan hệ Product"
+  <section aria-label="Quan hệ sản phẩm"
     className="space-y-4 rounded-lg border border-[#E2E5DE] bg-[#FFFDF5] p-5">
     <div>
-      <h2 className="font-serif text-xl font-bold">Product cha &amp; Product con</h2>
+      <h2 className="font-serif text-xl font-bold">Sản phẩm cha và sản phẩm con</h2>
       <p className="mt-1 text-xs text-[#606863]">
-        Chọn một Product để mở thông tin riêng, ảnh, giá và Attribute của SKU đó.
+        Chọn một sản phẩm để mở thông tin riêng, ảnh, giá và thuộc tính của SKU đó.
       </p>
     </div>
     {product.parent_product && (
       <div className="space-y-2">
-        <h3 className="text-xs font-bold uppercase tracking-wider">Product cha</h3>
+        <h3 className="text-xs font-bold uppercase tracking-wider">Sản phẩm cha</h3>
         <RelationCard relation={product.parent_product} relationType="parent" />
         <p className="text-xs text-[#606863]">
-          Mở Product cha để xem những Product cùng cấp với Product hiện tại.
+          Mở Sản phẩm cha để xem những sản phẩm cùng cấp với sản phẩm hiện tại.
         </p>
       </div>
     )}
     <div className="space-y-3">
       <h3 className="text-xs font-bold uppercase tracking-wider">
-        Product con ({product.children.length})
+        Sản phẩm con ({product.children.length})
       </h3>
       {product.children.length ? (
         <div className="grid gap-3 xl:grid-cols-2">
@@ -111,8 +111,8 @@ export const AdminProductRelationsSection: React.FC<{ product: AdminProductDetai
       ) : (
         <p className="rounded border border-dashed border-[#D9DDD6] px-4 py-3 text-sm text-[#606863]">
           {product.parent_product
-            ? 'Product này chưa có con trực tiếp. Mở Product cha để xem các Product cùng nhóm.'
-            : 'Product này chưa có Product con.'}
+            ? 'Sản phẩm này chưa có con trực tiếp. Mở Sản phẩm cha để xem các sản phẩm cùng nhóm.'
+            : 'Sản phẩm này chưa có Sản phẩm con.'}
         </p>
       )}
     </div>

@@ -119,7 +119,7 @@ export const PermissionManagementPanel: React.FC<{
                 type="button"
                 disabled={busy}
                 onClick={() => startEdit(permission)}
-                className="text-xs font-semibold underline"
+                className="action-secondary"
               >
                 Sửa
               </button>
@@ -127,7 +127,7 @@ export const PermissionManagementPanel: React.FC<{
                 type="button"
                 disabled={busy}
                 onClick={() => void deletePermission(permission)}
-                className="text-xs font-semibold text-red-700 underline"
+                className="action-danger"
               >
                 Xóa
               </button>

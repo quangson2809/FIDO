@@ -280,7 +280,14 @@ const verifyDetailImageSelection = async () => {
   assert.equal(await input.inputValue(), '', 'reset file input after each selection');
   await input.setInputFiles([]);
   await assertPending(['shirt.png', 'retry-shirt.png']);
-  await gallery.getByRole('button', { name: 'Bỏ ảnh shirt.png', exact: true }).click();
+  const removeImage = gallery.getByRole('button', { name: 'Bỏ ảnh shirt.png', exact: true });
+  const removeStyle = await removeImage.evaluate((button) => {
+    const style = getComputedStyle(button);
+    return { border: style.borderTopWidth, height: button.getBoundingClientRect().height };
+  });
+  assert.equal(removeStyle.border, '1px');
+  assert.ok(removeStyle.height >= 44);
+  await removeImage.click();
   await assertPending(['retry-shirt.png']);
   await input.setInputFiles(file('shirt.png'));
   await assertPending(['retry-shirt.png', 'shirt.png']);
@@ -324,7 +331,7 @@ const verifyDetailImageSelection = async () => {
   await assertPending(['shirt.png', 'retry-shirt.png']);
   assert.equal(await input.isEnabled(), true);
   await gallery.getByRole('button', { name: 'Tải 2 ảnh', exact: true }).click();
-  await page.getByText('Đã tải ảnh Product.', { exact: true }).waitFor();
+  await page.getByText('Đã tải ảnh sản phẩm.', { exact: true }).waitFor();
   await assertPending([]);
   assert.equal(uploads().length, 2);
   assert.deepEqual([...uploads().at(-1).rawBody.matchAll(/filename="([^"]+)"/g)].map((match) => match[1]), ['shirt.png', 'retry-shirt.png']);
@@ -340,7 +347,7 @@ const verifyDetailImageSelection = async () => {
   products = new Map([[101, clone(initialProduct)]]);
   adminMeta.image_upload = originalLimits;
   requests.length = 0;
-  process.stdout.write('Admin Product detail image selection: PASS\n');
+  process.stdout.write('Đã kiểm tra chọn và quản lý ảnh trong chi tiết sản phẩm\n');
 };
 
 try {
@@ -354,68 +361,68 @@ try {
   await page.getByLabel('Lọc danh mục').selectOption('1');
   await page.getByLabel('Lọc thương hiệu').selectOption('7');
   await page.getByLabel('Lọc trạng thái').selectOption('DRAFT');
-  await page.getByLabel('Lọc Product cha ID').fill('101');
+  await page.getByLabel('Lọc theo mã sản phẩm cha').fill('101');
   await page.getByLabel('Kích thước trang').selectOption('50');
   await page.getByRole('button', { name: 'Tìm kiếm', exact: true }).click();
   const listRequest = requests.filter((item) => item.method === 'GET' && item.path === '/admin/products').at(-1);
   assert.deepEqual(listRequest?.query, { q: 'TEE', category_id: '1', brand_id: '7', parent_product_id: '101', status: 'DRAFT', page: '1', page_size: '50' });
 
-  await page.getByRole('button', { name: 'Thêm Product', exact: true }).click();
+  await page.getByRole('button', { name: 'Thêm sản phẩm', exact: true }).click();
   await page.getByLabel('SKU *').fill('TEE-NEW');
-  await page.getByLabel('Tên Product').fill('Áo mới');
+  await page.getByLabel('Tên sản phẩm').fill('Áo mới');
   await page.getByText('Thông tin bổ sung (slug, giá vốn, mô tả)', { exact: true }).click();
-  await page.getByLabel('Slug').fill('ao-moi');
+  await page.getByLabel('Đường dẫn').fill('ao-moi');
   await page.getByRole('button', { name: 'Chọn sản phẩm cha', exact: true }).click();
   await page.getByRole('button', { name: /^Chọn TEE-101/ }).click();
-  await page.getByLabel('Danh mục Product').selectOption('1');
-  await page.getByLabel('Thương hiệu Product').selectOption('7');
+  await page.getByLabel('Danh mục sản phẩm').selectOption('1');
+  await page.getByLabel('Thương hiệu sản phẩm').selectOption('7');
   await page.getByLabel('Giá bán (VND) *').fill('320000');
   await page.getByLabel('Giá vốn (VND, tùy chọn)').fill('190000');
-  await page.getByLabel('Trạng thái Product').selectOption('ACTIVE');
-  await page.getByLabel('Mô tả').fill('Sản phẩm độc lập theo Product contract');
+  await page.getByLabel('Trạng thái sản phẩm').selectOption('ACTIVE');
+  await page.getByLabel('Mô tả').fill('Sản phẩm độc lập theo hợp đồng sản phẩm');
   await page.getByLabel('Giá trị thuộc tính COLOR').selectOption('112');
   await page.getByLabel('Giá trị thuộc tính MATERIAL').selectOption('121');
   await page.getByLabel('Giá trị thuộc tính WEIGHT').selectOption('132');
   await page.getByLabel('Giá trị thuộc tính WATERPROOF').selectOption('141');
-  await page.getByLabel('Ảnh Product mới').setInputFiles({ name: 'shirt.png', mimeType: 'image/png', buffer: Buffer.from([137,80,78,71,13,10,26,10,0,0,0,0]) });
+  await page.getByLabel('Chọn ảnh sản phẩm mới', { exact: true }).setInputFiles({ name: 'shirt.png', mimeType: 'image/png', buffer: Buffer.from([137,80,78,71,13,10,26,10,0,0,0,0]) });
   failNextUpload = true;
-  await page.getByRole('button', { name: /^(Tạo Product|Lưu nháp)$/, exact: true }).click();
+  await page.getByRole('button', { name: /^(Tạo sản phẩm|Lưu nháp)$/, exact: true }).click();
   await page.getByText('Chỉ còn bước tải ảnh', { exact: false }).waitFor();
   assert.equal(requests.filter((item) => item.method === 'POST' && item.path === '/admin/products').length, 1);
   assert.deepEqual(requests.find((item) => item.method === 'POST' && item.path === '/admin/products')?.body, {
-    sku: 'TEE-NEW', name: 'Áo mới', slug: 'ao-moi', description: 'Sản phẩm độc lập theo Product contract',
+    sku: 'TEE-NEW', name: 'Áo mới', slug: 'ao-moi', description: 'Sản phẩm độc lập theo hợp đồng sản phẩm',
     parent_product_id: 101, category_id: 1, brand_id: 7, selling_price: 320000, cost_price: 190000, status: 'ACTIVE',
     attribute_value_ids: [112, 121, 132, 141],
   });
-  await page.getByLabel('Ảnh Product mới').setInputFiles({ name: 'retry-shirt.png', mimeType: 'image/png', buffer: Buffer.from([137,80,78,71,13,10,26,10,0,0,0,0]) });
+  await page.getByLabel('Chọn ảnh sản phẩm mới', { exact: true }).setInputFiles({ name: 'retry-shirt.png', mimeType: 'image/png', buffer: Buffer.from([137,80,78,71,13,10,26,10,0,0,0,0]) });
   await page.getByRole('button', { name: 'Thử tải ảnh lại', exact: true }).click();
-  await page.getByRole('heading', { name: 'Thông tin Product mới', exact: true }).waitFor({ state: 'detached' });
-  await page.getByText('Product #202 đã được tạo.', { exact: true }).waitFor();
+  await page.getByRole('heading', { name: 'Thông tin sản phẩm mới', exact: true }).waitFor({ state: 'detached' });
+  await page.getByText('Sản phẩm #202 đã được tạo.', { exact: true }).waitFor();
   assert.equal(requests.filter((item) => item.method === 'POST' && item.path === '/admin/products').length, 1, 'retry must not create duplicate Product');
 
   // The parent detail must expose every direct child as a navigable Product,
   // and the child detail must provide a route back to its parent.
   await page.goto('http://localhost:5182/admin/products/101', { waitUntil: 'domcontentloaded' });
-  const relations = page.getByRole('region', { name: 'Quan hệ Product' });
+  const relations = page.getByRole('region', { name: 'Quan hệ sản phẩm' });
   await relations.getByText('TEE-NEW', { exact: true }).waitFor();
   await relations.getByText('Trắng', { exact: true }).waitFor();
   await relations.getByText('320.000₫', { exact: true }).waitFor();
   const childLoaded = page.waitForResponse((response) => response.url().endsWith('/admin/products/202')
     && response.request().method() === 'GET');
-  await relations.getByRole('link', { name: 'Xem chi tiết Product #202' }).click();
+  await relations.getByRole('link', { name: 'Xem chi tiết Sản phẩm #202' }).click();
   await childLoaded;
   await page.waitForURL('**/admin/products/202');
   await page.getByRole('heading', { name: 'Áo mới', exact: true }).waitFor();
   assert.ok(requests.some((item) =>
     item.method === 'GET' && item.path === '/admin/products/202'),
-  'child navigation loads the independent Product detail');
-  await page.getByRole('region', { name: 'Quan hệ Product' })
-    .getByRole('link', { name: 'Xem Product cha #101' }).click();
+  'child navigation loads the independent sản phẩm detail');
+  await page.getByRole('region', { name: 'Quan hệ sản phẩm' })
+    .getByRole('link', { name: 'Xem Sản phẩm cha #101' }).click();
   await page.waitForURL('**/admin/products/101');
   await page.getByRole('heading', { name: 'Áo thử nghiệm', exact: true }).waitFor();
 
   await page.goto('http://localhost:5182/admin/products/101?edit=1', { waitUntil: 'domcontentloaded' });
-  await page.getByRole('heading', { name: 'Chỉnh sửa Product', exact: true }).waitFor();
+  await page.getByRole('heading', { name: 'Chỉnh sửa sản phẩm', exact: true }).waitFor();
   await page.getByLabel('Giá bán (VND)').fill('250000');
   await page.getByRole('button', { name: 'Lưu', exact: true }).click();
   await page.getByText('250.000₫', { exact: true }).waitFor();
@@ -445,7 +452,7 @@ try {
   adminMeta.attributes = attributes;
   await page.getByRole('button', { name: 'Chỉnh sửa', exact: true }).click();
 
-  await page.getByLabel('Danh mục Product').selectOption('');
+  await page.getByLabel('Danh mục sản phẩm').selectOption('');
   await page.getByRole('button', { name: 'Lưu', exact: true }).click();
   assert.deepEqual(requests.filter((item) => item.method === 'PATCH' && item.path === '/admin/products/101').at(-1)?.body, { category_id: null });
 
@@ -457,15 +464,15 @@ try {
   await page.getByRole('button', { name: 'Xóa ảnh 51', exact: true }).click();
   assert.ok(requests.some((item) => item.method === 'DELETE' && item.path === '/admin/products/101/images/51'));
   page.once('dialog', (dialog) => dialog.accept());
-  await page.getByRole('button', { name: 'Xóa Product', exact: true }).click();
+  await page.getByRole('button', { name: 'Xóa sản phẩm', exact: true }).click();
   await page.getByRole('heading', { name: 'Sản phẩm', level: 1, exact: true }).waitFor();
   assert.ok(requests.some((item) => item.method === 'DELETE' && item.path === '/admin/products/101'));
   const createRequests = () => requests.filter((item) => item.method === 'POST' && item.path === '/admin/products');
   const prepareCreate = async (sku, withImage = false) => {
-    await page.getByRole('button', { name: 'Thêm Product', exact: true }).click();
+    await page.getByRole('button', { name: 'Thêm sản phẩm', exact: true }).click();
     await page.getByLabel('SKU *').fill(sku);
     await page.getByLabel('Giá bán (VND) *').fill('100000');
-    if (withImage) await page.getByLabel('Ảnh Product mới').setInputFiles({
+    if (withImage) await page.getByLabel('Chọn ảnh sản phẩm mới', { exact: true }).setInputFiles({
       name: 'shirt.png', mimeType: 'image/png', buffer: Buffer.from([137,80,78,71,13,10,26,10,0,0,0,0]),
     });
   };
@@ -473,24 +480,24 @@ try {
     const response = page.waitForResponse((reply) => reply.url().endsWith('/admin/products') && reply.request().method() === 'POST' && reply.status() === 201);
     await page.getByRole('button', { name: label, exact: true }).click();
     const id = (await (await response).json()).data.product_id;
-    await page.getByText('Product #' + id + ' đã được tạo.', { exact: true }).waitFor();
+    await page.getByText('Sản phẩm #' + id + ' đã được tạo.', { exact: true }).waitFor();
     return id;
   };
   await prepareCreate('CREATE-REJECT');
   failNextCreate = true;
   const sizeBeforeFailure = products.size;
-  await page.getByRole('button', { name: /^(Tạo Product|Lưu nháp)$/, exact: true }).click();
+  await page.getByRole('button', { name: /^(Tạo sản phẩm|Lưu nháp)$/, exact: true }).click();
   await page.getByText('create rejected', { exact: true }).waitFor();
   assert.equal(products.size, sizeBeforeFailure, 'failed Create must not claim a new persisted Product');
   await page.getByLabel('SKU *').fill('NO-IMAGE');
   const beforeDoubleSubmit = createRequests().length;
   const createStarted = new Promise((resolve) => { notifyCreateStarted = resolve; });
   holdNextCreate = true;
-  await page.getByRole('button', { name: /^(Tạo Product|Lưu nháp)$/, exact: true }).evaluate((button) => {
+  await page.getByRole('button', { name: /^(Tạo sản phẩm|Lưu nháp)$/, exact: true }).evaluate((button) => {
     button.form.requestSubmit();
     button.form.requestSubmit();
   });
-  await page.getByRole('button', { name: 'Đang tạo Product...', exact: true }).waitFor();
+  await page.getByRole('button', { name: 'Đang tạo sản phẩm...', exact: true }).waitFor();
   await createStarted;
   assert.equal(createRequests().length, beforeDoubleSubmit + 1, 'synchronous duplicate submit must send Create once');
   const createdResponse = page.waitForResponse((response) => response.url().endsWith('/admin/products')
@@ -498,30 +505,30 @@ try {
   releaseCreate();
   await createdResponse;
   const noImageId = nextProductId - 1;
-  await page.getByText('Product #' + noImageId + ' đã được tạo.', { exact: true }).waitFor();
+  await page.getByText('Sản phẩm #' + noImageId + ' đã được tạo.', { exact: true }).waitFor();
   assert.equal(products.get(noImageId).images.length, 0);
 
   await prepareCreate('WITH-IMAGE', true);
   const withImageId = nextProductId;
-  await page.getByRole('button', { name: /^(Tạo Product|Lưu nháp)$/, exact: true }).click();
-  await page.getByText('Product #' + withImageId + ' đã được tạo.', { exact: true }).waitFor();
-  await page.getByRole('heading', { name: 'Thông tin Product mới', exact: true }).waitFor({ state: 'detached' });
+  await page.getByRole('button', { name: /^(Tạo sản phẩm|Lưu nháp)$/, exact: true }).click();
+  await page.getByText('Sản phẩm #' + withImageId + ' đã được tạo.', { exact: true }).waitFor();
+  await page.getByRole('heading', { name: 'Thông tin sản phẩm mới', exact: true }).waitFor({ state: 'detached' });
   assert.equal(products.get(nextProductId - 1).images.length, 1);
 
-  for (const action of ['Hoàn tất, không tải thêm ảnh', 'Đóng form (Product đã lưu)', 'Mở Product đã tạo']) {
+  for (const action of ['Hoàn tất, không tải thêm ảnh', 'Đóng form (sản phẩm đã lưu)', 'Mở sản phẩm đã tạo']) {
     await prepareCreate('RECOVER-' + action, true);
     failNextUpload = true;
-    await page.getByRole('button', { name: /^(Tạo Product|Lưu nháp)$/, exact: true }).click();
+    await page.getByRole('button', { name: /^(Tạo sản phẩm|Lưu nháp)$/, exact: true }).click();
     await page.getByText('Chỉ còn bước tải ảnh', { exact: false }).waitFor();
     const saved = nextProductId - 1;
     const posts = createRequests().length;
     assert.ok(products.has(saved));
     await page.getByRole('button', { name: action, exact: true }).click();
-    if (action === 'Mở Product đã tạo') {
+    if (action === 'Mở sản phẩm đã tạo') {
       await page.waitForURL('**/admin/products/' + saved);
       await page.getByRole('heading', { name: 'RECOVER-' + action, exact: true }).waitFor();
     } else {
-      await page.getByText('Product #' + saved + ' đã được tạo.', { exact: true }).waitFor();
+      await page.getByText('Sản phẩm #' + saved + ' đã được tạo.', { exact: true }).waitFor();
     }
     assert.equal(createRequests().length, posts);
     assert.ok(products.has(saved), 'closing or finishing must not delete the saved Product');
@@ -560,13 +567,13 @@ try {
   await metadataReleased;
   await prepareCreate('ACTIVE-NEEDS-OPTIONS');
   await page.getByLabel('Giá trị thuộc tính MATERIAL').waitFor();
-  await page.getByLabel('Trạng thái Product').selectOption('ACTIVE');
+  await page.getByLabel('Trạng thái sản phẩm').selectOption('ACTIVE');
   const beforeRequired = createRequests().length;
-  await page.getByRole('button', { name: 'Tạo Product', exact: true }).click();
+  await page.getByRole('button', { name: 'Tạo sản phẩm', exact: true }).click();
   await page.locator('#product-create-attribute-12[aria-invalid="true"]').waitFor();
   assert.equal(createRequests().length, beforeRequired);
   await page.getByLabel('Giá trị thuộc tính MATERIAL').selectOption('121');
-  await submitNew('Tạo Product');
+  await submitNew('Tạo sản phẩm');
 
   // A safe public server code is attached to SKU, without discarding the form.
   await prepareCreate('DUPLICATE-SKU');
@@ -603,15 +610,15 @@ try {
 
   // Batch entry retains only explicitly chosen fields and always clears SKU, Options and images.
   await prepareCreate('BATCH-ONE', true);
-  await page.getByLabel('Danh mục Product').selectOption('1');
-  await page.getByLabel('Thương hiệu Product').selectOption('7');
+  await page.getByLabel('Danh mục sản phẩm').selectOption('1');
+  await page.getByLabel('Thương hiệu sản phẩm').selectOption('7');
   await page.getByRole('checkbox', { name: 'Giữ danh mục', exact: true }).check();
   await page.getByLabel('Giá trị thuộc tính MATERIAL').selectOption('121');
   await submitNew('Lưu và tạo tiếp');
   assert.equal(await page.getByLabel('SKU *').inputValue(), '');
   assert.equal(await page.getByLabel('Giá bán (VND) *').inputValue(), '');
-  assert.equal(await page.getByLabel('Danh mục Product').inputValue(), '1');
-  assert.equal(await page.getByLabel('Thương hiệu Product').inputValue(), '');
+  assert.equal(await page.getByLabel('Danh mục sản phẩm').inputValue(), '1');
+  assert.equal(await page.getByLabel('Thương hiệu sản phẩm').inputValue(), '');
   assert.equal(await page.getByLabel('Giá trị thuộc tính MATERIAL').inputValue(), '');
   assert.equal(await page.getByRole('region', { name: 'Ảnh sản phẩm mới' }).getByRole('img').count(), 0);
   await page.getByRole('button', { name: 'Chọn sản phẩm cha', exact: true }).click();
@@ -627,18 +634,18 @@ try {
   // Invalid files cannot create a Product; selected image order controls the upload order.
   await prepareCreate('IMAGE-ORDER');
   const png = Buffer.from([137,80,78,71,13,10,26,10,0,0,0,0]);
-  await page.getByLabel('Ảnh Product mới').setInputFiles(Array.from({ length: 11 }, (_, i) => ({ name: 'too-many-' + i + '.png', mimeType: 'image/png', buffer: png })));
+  await page.getByLabel('Chọn ảnh sản phẩm mới', { exact: true }).setInputFiles(Array.from({ length: 11 }, (_, i) => ({ name: 'too-many-' + i + '.png', mimeType: 'image/png', buffer: png })));
   const beforeFiles = createRequests().length;
   await page.getByRole('button', { name: 'Lưu nháp', exact: true }).click();
   await page.getByText('Mỗi lần tải tối đa 10 ảnh.', { exact: false }).waitFor();
   assert.equal(createRequests().length, beforeFiles);
   await page.getByRole('button', { name: 'Bỏ tất cả ảnh', exact: true }).click();
   assert.equal(await page.getByText('Mỗi lần tải tối đa 10 ảnh.', { exact: false }).count(), 0, 'file errors clear when the selection is fixed');
-  await page.getByLabel('Ảnh Product mới').setInputFiles([{ name: 'shirt.png', mimeType: 'image/png', buffer: png }, { name: 'retry-shirt.png', mimeType: 'image/png', buffer: png }]);
+  await page.getByLabel('Chọn ảnh sản phẩm mới', { exact: true }).setInputFiles([{ name: 'shirt.png', mimeType: 'image/png', buffer: png }, { name: 'retry-shirt.png', mimeType: 'image/png', buffer: png }]);
   await page.getByRole('button', { name: 'Đưa ảnh 2 lên trước', exact: true }).click();
   assert.equal(await page.getByRole('region', { name: 'Ảnh sản phẩm mới' }).getByRole('img').first().getAttribute('alt'), 'retry-shirt.png');
   await page.getByRole('button', { name: 'Bỏ ảnh shirt.png', exact: true }).click();
-  await page.getByLabel('Ảnh Product mới').setInputFiles({ name: 'shirt.png', mimeType: 'image/png', buffer: png });
+  await page.getByLabel('Chọn ảnh sản phẩm mới', { exact: true }).setInputFiles({ name: 'shirt.png', mimeType: 'image/png', buffer: png });
   await submitNew('Lưu nháp');
   const uploaded = products.get(nextProductId - 1).images;
   assert.equal(uploaded.length, 2);
@@ -659,7 +666,7 @@ try {
   const retryPosts = createRequests().length;
   assert.equal(await page.getByRole('button', { name: 'Thử tải ảnh lại', exact: true }).isEnabled(), true);
   await page.getByRole('button', { name: 'Thử tải ảnh lại', exact: true }).click();
-  await page.getByText('Product #' + (nextProductId - 1) + ' đã được tạo.', { exact: true }).waitFor();
+  await page.getByText('Sản phẩm #' + (nextProductId - 1) + ' đã được tạo.', { exact: true }).waitFor();
   assert.equal(createRequests().length, retryPosts);
   const retryMetaReleased = page.waitForResponse((response) => response.url().endsWith('/admin/catalog/meta'));
   releaseMeta();
@@ -675,7 +682,7 @@ try {
   const uploadsBeforeFinish = requests.filter((request) => request.method === 'POST' && request.path === '/admin/products/' + committedUploadId + '/images').length;
   const createsBeforeFinish = createRequests().length;
   await page.getByRole('button', { name: 'Hoàn tất, không tải thêm ảnh', exact: true }).click();
-  await page.getByRole('heading', { name: 'Thông tin Product mới', exact: true }).waitFor({ state: 'detached' });
+  await page.getByRole('heading', { name: 'Thông tin sản phẩm mới', exact: true }).waitFor({ state: 'detached' });
   assert.equal(createRequests().length, createsBeforeFinish);
   assert.equal(requests.filter((request) => request.method === 'POST' && request.path === '/admin/products/' + committedUploadId + '/images').length, uploadsBeforeFinish);
   assert.equal(products.get(committedUploadId).images.length, 1);
@@ -702,7 +709,7 @@ try {
   page.once('dialog', (dialog) => dialog.accept());
   await page.getByRole('button', { name: 'Đóng form', exact: true }).click();
   assert.deepEqual(pageErrors, [], 'no uncaught runtime errors');
-  process.stdout.write('Admin Product management browser regression: PASS\n');
+  process.stdout.write('Đã kiểm tra quản lý sản phẩm trên trình duyệt\n');
   }
 } catch (failure) {
   console.error(await page.locator('body').innerText());

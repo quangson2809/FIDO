@@ -21,7 +21,7 @@ export function ListSearch({
         />
       </label>
       {value && (
-        <button type="button" onClick={() => onChange('')} className="admin-secondary">
+        <button type="button" onClick={() => onChange('')} className="action-secondary">
           Xóa tìm kiếm
         </button>
       )}

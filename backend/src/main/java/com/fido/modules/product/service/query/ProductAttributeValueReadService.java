@@ -72,7 +72,7 @@ public class ProductAttributeValueReadService {
                     || option == null
                     || !attribute.getAttributeId().equals(option.getAttributeId())) {
                 throw new IllegalStateException(
-                        "Product value refers to an invalid Attribute Option");
+                        "Giá trị thuộc tính tham chiếu đến lựa chọn không hợp lệ");
             }
             grouped.get(row.getProductId())
                     .add(

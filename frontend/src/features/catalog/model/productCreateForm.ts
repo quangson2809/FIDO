@@ -51,7 +51,7 @@ export const buildProductCreate = (
   if (cost !== null && (!Number.isSafeInteger(cost) || cost < 0))
     errors.costPrice = 'Giá vốn phải là số VND nguyên, không âm.';
   if (form.name.length > 255) errors.name = 'Tên tối đa 255 ký tự.';
-  if (form.slug.length > 200) errors.slug = 'Slug tối đa 200 ký tự.';
+  if (form.slug.length > 200) errors.slug = 'Đường dẫn tối đa 200 ký tự.';
   const id = (key: 'categoryId' | 'brandId' | 'parentProductId'): number | null => {
     if (!form[key].trim()) return null;
     const value = Number(form[key]);

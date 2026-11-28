@@ -202,7 +202,7 @@ export const CatalogProductGrid: React.FC<{
     {!loading && error && (
       <div role="alert" className="border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
         {error}
-        <button type="button" onClick={onRetry} className="ml-3 min-h-11 underline">
+        <button type="button" onClick={onRetry} className="mt-2 action-secondary">
           Thử lại
         </button>
       </div>

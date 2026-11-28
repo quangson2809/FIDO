@@ -226,7 +226,7 @@ export const ProductRecommendationsSection: React.FC<{
           <button
             type="button"
             onClick={onOpenCatalog}
-            className="text-xs font-bold uppercase tracking-wider underline underline-offset-4"
+            className="action-secondary"
           >
             Xem sản phẩm
           </button>

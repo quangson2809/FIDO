@@ -1,4 +1,5 @@
 import { StatusBadge } from '../../shared/admin/StatusBadge';
+import { Pagination } from '../../shared/admin/Pagination';
 import { Modal } from '../../shared/admin/Modal';
 import { statusLabel } from '../../shared/admin/statusLabels';
 import { useDirtyForm } from '../../shared/admin/dirtyFormContext';
@@ -95,7 +96,7 @@ export const AdminSuppliersView: React.FC<{
       )}
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <p className="text-xs font-bold uppercase tracking-[0.2em] text-[#1B5038]">Suppliers</p>
+          <p className="text-xs font-bold uppercase tracking-[0.2em] text-[#1B5038]">Nhà cung cấp</p>
           <h1 className="mt-1 font-serif text-3xl font-bold">Nhà cung cấp</h1>
           <p className="mt-2 text-sm text-[#606863]">Quản lý mã, thông tin liên hệ và trạng thái sử dụng.</p>
         </div>
@@ -128,7 +129,7 @@ export const AdminSuppliersView: React.FC<{
                 {editingId === null ? 'Thêm nhà cung cấp' : 'Sửa Supplier #' + editingId}
               </h2>
               {editingId !== null && <button type="button" onClick={() => { if (!saving && canDiscard()) resetForm(); }}
-                className="text-xs font-bold uppercase underline">Hủy sửa</button>}
+                className="action-secondary">Hủy sửa</button>}
             </div>
             <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
               <label className="space-y-1"><span className="text-xs font-semibold">Tên *</span>
@@ -174,7 +175,7 @@ export const AdminSuppliersView: React.FC<{
                   <td className="px-4 py-3 text-xs">{supplier.phone ?? '—'}<br />{supplier.email ?? '—'}</td>
                   <td className="px-4 py-3 font-bold"><StatusBadge status={supplier.status} /></td>
                   <td className="px-4 py-3 text-right">
-                    <button type="button" className="admin-secondary" onClick={() => setDetail(supplier)}>Chi tiết</button>
+                    <button type="button" className="action-secondary" onClick={() => setDetail(supplier)}>Chi tiết</button>
                     {canWrite && <button type="button" onClick={() => startEdit(supplier)} className="ml-2 border border-[#0B2419] px-3 py-2 text-xs font-bold uppercase">Sửa</button>}
                   </td>
                 </tr>
@@ -184,13 +185,7 @@ export const AdminSuppliersView: React.FC<{
         )}
       </div>
       {meta && meta.total_pages > 1 && (
-        <div className="flex justify-center gap-3 text-sm">
-          <button type="button" disabled={page <= 1 || list.loading} onClick={() => setPage((value) => value - 1)}
-            className="border border-[#D9DDD6] bg-white px-4 py-2 disabled:opacity-40">Trang trước</button>
-          <span className="py-2">{meta.page} / {meta.total_pages}</span>
-          <button type="button" disabled={page >= meta.total_pages || list.loading} onClick={() => setPage((value) => value + 1)}
-            className="border border-[#D9DDD6] bg-white px-4 py-2 disabled:opacity-40">Trang sau</button>
-        </div>
+        <Pagination meta={meta} loading={list.loading} onPage={setPage} />
       )}
     </div>
   );

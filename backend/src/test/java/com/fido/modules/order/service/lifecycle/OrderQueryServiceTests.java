@@ -98,7 +98,7 @@ class OrderQueryServiceTests {
                         IllegalStateException.class,
                         () -> service.customerOrders(10L, null, 1, 20));
 
-        assertEquals("Order payment is missing", error.getMessage());
+        assertEquals("Đơn hàng thiếu thông tin thanh toán", error.getMessage());
     }
 
     @org.junit.jupiter.params.ParameterizedTest

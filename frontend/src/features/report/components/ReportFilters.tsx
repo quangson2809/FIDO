@@ -19,7 +19,7 @@ export function ReportFilters({
           <button
             key={days}
             type="button"
-            className="admin-secondary"
+            className="action-secondary"
             onClick={() =>
               onChange({
                 ...defaultReportRange(days),
@@ -79,7 +79,7 @@ export function ReportFilters({
             <option value="MONTH">Tháng</option>
           </select>
         </label>
-        <button type="submit" className="admin-primary">
+        <button type="submit" className="action-primary">
           Áp dụng khoảng tùy chỉnh
         </button>
       </form>

@@ -126,26 +126,26 @@ export const AdminSettingsView: React.FC<{
   return (
     <section className="space-y-6">
       <header>
-        <p className="text-xs font-bold uppercase tracking-[0.2em] text-[#1B5038]">Content pages</p>
+        <p className="text-xs font-bold uppercase tracking-[0.2em] text-[#1B5038]">Trang nội dung</p>
         <h1 className="mt-1 font-serif text-3xl">Quản lý nội dung</h1>
         <p className="mt-2 max-w-3xl text-sm text-[#606863]">
           Chỉnh sửa các trang chính sách và nội dung hiển thị tại cửa hàng.
         </p>
       </header>
-      {canWrite && <button type="button" className="admin-primary" disabled={saving} onClick={() => { if (canDiscard()) setCreating(true); }}>Tạo bản nháp nội dung</button>}
+      {canWrite && <button type="button" className="action-primary" disabled={saving} onClick={() => { if (canDiscard()) setCreating(true); }}>Tạo bản nháp nội dung</button>}
       {creating && <Modal title="Soạn bản nháp nội dung" busy={saving} onClose={() => { if (!saving && canDiscard()) setCreating(false); }}>
         <form onSubmit={createDraft} className="space-y-3"><fieldset disabled={saving} className="space-y-3">
           <label>Mã đường dẫn<input className="field-input" required maxLength={180} pattern="[a-z0-9]+(-[a-z0-9]+)*" value={draft.page_code} onChange={e => setDraft(current => ({ ...current, page_code: e.target.value }))} /></label>
           <label>Tiêu đề bản nháp<input className="field-input" required maxLength={255} value={draft.title} onChange={e => setDraft(current => ({ ...current, title: e.target.value }))} /></label>
           <label>Nội dung bản nháp<textarea className="field-input" required rows={8} value={draft.content} onChange={e => setDraft(current => ({ ...current, content: e.target.value }))} /></label>
-          {error && <p role="alert">{error}</p>}<button type="submit" className="admin-primary">Lưu bản nháp</button>
+          {error && <p role="alert">{error}</p>}<button type="submit" className="action-primary">Lưu bản nháp</button>
         </fieldset></form>
       </Modal>}
       <button
         type="button"
         aria-pressed={preview}
         onClick={() => setPreview((value) => !value)}
-        className="admin-secondary"
+        className="action-secondary"
       >
         {preview ? 'Ẩn xem trước' : 'Xem trước nội dung'}
       </button>
@@ -160,6 +160,7 @@ export const AdminSettingsView: React.FC<{
           {error}
           <button
             type="button"
+            className="mt-2 action-secondary"
             onClick={() => {
               setLoading(true);
               setRevision((value) => value + 1);
@@ -210,10 +211,10 @@ export const AdminSettingsView: React.FC<{
               {detail && <div className="mb-4 flex flex-wrap items-center gap-3">
                 <p>Trạng thái: {detail.status === 'PUBLISHED' ? 'Đã công bố' : detail.status === 'ARCHIVED' ? 'Đã lưu trữ' : 'Bản nháp'}</p>
                 {canWrite && <>
-                  {detail.status === 'DRAFT' && <button type="button" className="admin-primary" onClick={() => void changeStatus('PUBLISHED')}>Công bố</button>}
-                  {detail.status === 'PUBLISHED' && <button type="button" className="admin-secondary" onClick={() => void changeStatus('DRAFT')}>Gỡ công bố</button>}
-                  {detail.status !== 'ARCHIVED' && <button type="button" className="admin-secondary" onClick={() => void changeStatus('ARCHIVED')}>Lưu trữ</button>}
-                  {detail.status === 'ARCHIVED' && <button type="button" className="admin-secondary" onClick={() => void changeStatus('DRAFT')}>Khôi phục bản nháp</button>}
+                  {detail.status === 'DRAFT' && <button type="button" className="action-primary" onClick={() => void changeStatus('PUBLISHED')}>Công bố</button>}
+                  {detail.status === 'PUBLISHED' && <button type="button" className="action-secondary" onClick={() => void changeStatus('DRAFT')}>Gỡ công bố</button>}
+                  {detail.status !== 'ARCHIVED' && <button type="button" className="action-secondary" onClick={() => void changeStatus('ARCHIVED')}>Lưu trữ</button>}
+                  {detail.status === 'ARCHIVED' && <button type="button" className="action-secondary" onClick={() => void changeStatus('DRAFT')}>Khôi phục bản nháp</button>}
                 </>}
               </div>}
               <label className="block text-xs font-semibold">

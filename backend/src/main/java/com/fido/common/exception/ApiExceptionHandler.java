@@ -273,6 +273,8 @@ public class ApiExceptionHandler {
                     "Không tìm thấy thương hiệu đã chọn. Vui lòng tải lại danh sách.";
             case "PRODUCT_FAMILY_ATTRIBUTES_INCONSISTENT" ->
                     "Thuộc tính trong nhóm sản phẩm chưa thống nhất. Vui lòng kiểm tra lại màu sắc và kích cỡ.";
+            case "PRODUCT_FAMILY_CHANGED_RETRY" ->
+                    "Nhóm sản phẩm đã thay đổi. Vui lòng tải lại sản phẩm trước khi chỉnh sửa.";
             case "PRODUCT_FAMILY_COMBINATION_DUPLICATE" ->
                     "Nhóm sản phẩm đã có lựa chọn màu sắc và kích cỡ này. Vui lòng chọn tổ hợp khác.";
             case "PRODUCT_FAMILY_SELECTION_ATTRIBUTES_MISSING" ->
@@ -295,6 +297,8 @@ public class ApiExceptionHandler {
                     "Vui lòng nhập đầy đủ tên, số điện thoại và địa chỉ người nhận.";
             case "EMPTY_PATCH" -> "Vui lòng nhập thông tin cần thay đổi trước khi lưu.";
             case "CONTENT_BODY_REQUIRED" -> "Vui lòng nhập nội dung trang trước khi lưu.";
+            case "CONTENT_NO_CHANGES" ->
+                    "Thông tin trang chưa thay đổi. Vui lòng chỉnh sửa trước khi lưu.";
             case "CONTENT_PAGE_NOT_FOUND" ->
                     "Không tìm thấy trang nội dung. Vui lòng quay lại danh sách.";
             case "CONTENT_PATCH_EMPTY" ->
@@ -325,6 +329,10 @@ public class ApiExceptionHandler {
                     "Không tìm thấy lần nhập hoặc xuất kho này. Vui lòng tải lại danh sách.";
             case "INVENTORY_INVALID_MOVEMENT" ->
                     "Thông tin nhập hoặc xuất kho chưa phù hợp. Vui lòng kiểm tra lại số lượng và lý do.";
+            case "INVENTORY_STALE_VERSION" ->
+                    "Số liệu tồn kho đã thay đổi. Vui lòng tải lại và kiểm tra số lượng trước khi tiếp tục.";
+            case "INVENTORY_UNSUPPORTED_MOVEMENT_TYPE" ->
+                    "Không thể hoàn tác lần điều chỉnh đã chọn. Vui lòng chọn một lần điều chỉnh khác.";
             case "IDEMPOTENCY_KEY_REQUIRED" ->
                     "Chưa thể xác nhận lần đặt hàng này. Vui lòng tải lại trang trước khi đặt hàng.";
             case "IDEMPOTENCY_KEY_INVALID" ->
@@ -335,14 +343,20 @@ public class ApiExceptionHandler {
                     "Không tìm thấy đơn hàng. Vui lòng quay lại danh sách đơn hàng.";
             case "ORDER_ACTION_INVALID" ->
                     "Thao tác với đơn hàng chưa hợp lệ. Vui lòng tải lại đơn hàng.";
+            case "ORDER_ATTRIBUTE_SNAPSHOT_TOO_LARGE" ->
+                    "Thông tin thuộc tính của sản phẩm vượt giới hạn. Vui lòng liên hệ hỗ trợ để đặt hàng.";
             case "ORDER_AFTER_SALES_ACTION_INVALID" ->
                     "Thao tác sau bán hàng chưa hợp lệ. Vui lòng kiểm tra lại lựa chọn.";
             case "ORDER_AFTER_SALES_NOT_ALLOWED" ->
                     "Đơn hàng hiện chưa thể xử lý trả hàng hoặc hoàn tiền. Vui lòng kiểm tra trạng thái đơn.";
             case "ORDER_COD_COLLECTION_NOT_ALLOWED" ->
                     "Đơn hàng hiện chưa thể ghi nhận thu tiền khi giao hàng. Vui lòng kiểm tra trạng thái đơn.";
+            case "ORDER_ITEMS_MISSING" ->
+                    "Không tìm thấy sản phẩm trong đơn hàng này. Vui lòng kiểm tra lại đơn hàng.";
             case "ORDER_PAYMENT_ACTION_INVALID" ->
                     "Thao tác thanh toán chưa hợp lệ. Vui lòng kiểm tra lại lựa chọn.";
+            case "ORDER_PAYMENT_MISSING" ->
+                    "Chưa tìm thấy thông tin thanh toán. Vui lòng kiểm tra lại đơn hàng.";
             case "ORDER_REFUND_REASON_REQUIRED" ->
                     "Vui lòng nhập lý do hoàn tiền trước khi tiếp tục.";
             case "ORDER_TRANSITION_ALREADY_APPLIED" ->
@@ -488,24 +502,21 @@ public class ApiExceptionHandler {
 
     private String diagnosticMessage(Exception exception, int status) {
         if (exception instanceof ConcurrencyFailureException) {
-            return "Database concurrency conflict: transaction could not acquire or retain its lock";
+            return "Xung đột dữ liệu: giao dịch không lấy được khóa";
         }
         if (exception instanceof DataIntegrityViolationException) {
-            return "Database write rejected by an integrity constraint";
+            return "Cơ sở dữ liệu từ chối ghi do vi phạm ràng buộc";
         }
         return switch (status) {
-            case 400 -> "Request validation or format is invalid";
-            case 403 -> "Access to the requested operation was denied";
-            case 404 -> "Requested resource was not found";
-            case 409 -> "Operation conflicts with the current resource state";
-            case 501 -> "Requested operation is not implemented";
-            case 502 -> "Upstream service rejected the request or returned invalid data";
-            case 503 -> "Required service is unavailable or not configured";
-            case 504 -> "Upstream service request timed out";
-            default ->
-                    status >= 500
-                            ? "Unexpected server failure while processing request"
-                            : "Request was rejected";
+            case 400 -> "Dữ liệu hoặc định dạng yêu cầu không hợp lệ";
+            case 403 -> "Thao tác bị từ chối do thiếu quyền";
+            case 404 -> "Không tìm thấy dữ liệu được yêu cầu";
+            case 409 -> "Thao tác không phù hợp với trạng thái hiện tại";
+            case 501 -> "Thao tác chưa được triển khai";
+            case 502 -> "Dịch vụ bên ngoài từ chối yêu cầu hoặc trả dữ liệu không hợp lệ";
+            case 503 -> "Dịch vụ cần thiết chưa được cấu hình hoặc hiện không khả dụng";
+            case 504 -> "Yêu cầu đến dịch vụ bên ngoài đã hết thời gian chờ";
+            default -> status >= 500 ? "Máy chủ gặp lỗi khi xử lý yêu cầu" : "Yêu cầu bị từ chối";
         };
     }
 

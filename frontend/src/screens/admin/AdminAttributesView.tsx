@@ -159,7 +159,7 @@ export const AdminAttributesView: React.FC<Props> = ({ showToast, canWrite }) =>
           sort_order: sortOrder,
         }),
       'Không thể tạo option.',
-      'Đã tạo Attribute Option.',
+      'Đã thêm giá trị lựa chọn.',
     );
     if (succeeded) {
       setOptionDrafts((current) => ({ ...current, [attribute.id]: { value: '', label: '' } }));
@@ -203,7 +203,7 @@ export const AdminAttributesView: React.FC<Props> = ({ showToast, canWrite }) =>
           { label, sort_order: sortOrder },
         ),
       'Không thể cập nhật option.',
-      'Đã cập nhật Attribute Option.',
+      'Đã cập nhật giá trị lựa chọn.',
     );
     if (succeeded) setEditingOption(null);
   };
@@ -283,7 +283,7 @@ export const AdminAttributesView: React.FC<Props> = ({ showToast, canWrite }) =>
             </label>
           </div>
           <div className="flex items-end gap-2">
-            <button type="submit" disabled={busy || loading || !meta} className="admin-primary">
+            <button type="submit" disabled={busy || loading || !meta} className="action-primary">
               {busy ? 'Đang xử lý...' : 'Tạo thuộc tính'}
             </button>
           </div>
@@ -303,7 +303,7 @@ export const AdminAttributesView: React.FC<Props> = ({ showToast, canWrite }) =>
             />
           </label>
           {search.trim() && (
-            <button type="button" className="admin-secondary" onClick={() => setSearch('')}>
+            <button type="button" className="action-secondary" onClick={() => setSearch('')}>
               Xóa tìm kiếm
             </button>
           )}
@@ -354,7 +354,7 @@ export const AdminAttributesView: React.FC<Props> = ({ showToast, canWrite }) =>
                     <button
                       type="button"
                       disabled={busy}
-                      className="admin-secondary"
+                      className="action-secondary"
                       onClick={() => beginAttributeEdit(attribute)}
                     >
                       Sửa thuộc tính
@@ -414,10 +414,10 @@ export const AdminAttributesView: React.FC<Props> = ({ showToast, canWrite }) =>
                     Bắt buộc
                   </label>
                   <div className="flex flex-wrap gap-2 md:col-span-2">
-                    <button type="submit" disabled={busy} className="admin-primary">
+                    <button type="submit" disabled={busy} className="action-primary">
                       Lưu thuộc tính
                     </button>
-                    <button type="button" disabled={busy} className="admin-secondary" onClick={() => setEditingAttributeId(null)}>
+                    <button type="button" disabled={busy} className="action-secondary" onClick={() => setEditingAttributeId(null)}>
                       Hủy
                     </button>
                   </div>
@@ -426,7 +426,7 @@ export const AdminAttributesView: React.FC<Props> = ({ showToast, canWrite }) =>
 
               {(
                 <div className="mt-5 space-y-3 border-t border-[#E8E9E3] pt-4">
-                  <h3 className="text-sm font-semibold">Options</h3>
+                  <h3 className="text-sm font-semibold">Giá trị lựa chọn</h3>
                   {attribute.options.length === 0 && (
                     <p className="text-sm text-[#606863]">Chưa có option cho thuộc tính này.</p>
                   )}
@@ -474,10 +474,10 @@ export const AdminAttributesView: React.FC<Props> = ({ showToast, canWrite }) =>
                               />
                             </label>
                             <div className="flex items-end gap-2">
-                              <button type="submit" disabled={busy} className="admin-primary">
+                              <button type="submit" disabled={busy} className="action-primary">
                                 Lưu
                               </button>
-                              <button type="button" disabled={busy} className="admin-secondary" onClick={() => setEditingOption(null)}>
+                              <button type="button" disabled={busy} className="action-secondary" onClick={() => setEditingOption(null)}>
                                 Hủy
                               </button>
                             </div>
@@ -494,7 +494,7 @@ export const AdminAttributesView: React.FC<Props> = ({ showToast, canWrite }) =>
                               <button
                                 type="button"
                                 disabled={busy}
-                                className="admin-secondary"
+                                className="action-secondary"
                                 onClick={() => beginOptionEdit(attribute.id, option)}
                               >
                                 Sửa
@@ -543,7 +543,7 @@ export const AdminAttributesView: React.FC<Props> = ({ showToast, canWrite }) =>
                         />
                       </label>
                       <div className="flex items-end">
-                        <button type="submit" disabled={busy} className="admin-secondary">
+                        <button type="submit" disabled={busy} className="action-secondary">
                           Thêm option {attribute.code}
                         </button>
                       </div>

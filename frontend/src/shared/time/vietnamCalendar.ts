@@ -19,7 +19,7 @@ const getVietnamCalendarParts = (date: Date): CalendarParts => {
   const parts = vietnamCalendarFormatter.formatToParts(date);
   const read = (type: CalendarPartType): string => {
     const value = parts.find((part) => part.type === type)?.value;
-    if (!value) throw new Error(`Missing ${type} while formatting Vietnam calendar date`);
+    if (!value) throw new Error(`Thiếu trường ${type} khi định dạng ngày theo giờ Việt Nam`);
     return value;
   };
 

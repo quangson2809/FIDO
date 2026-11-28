@@ -225,7 +225,13 @@ jobs:
               --tests com.fido.modules.order.OrderActionContractHttpTests \
               --tests com.fido.modules.order.CheckoutCartTransactionTests \
               --tests com.fido.modules.promotion.service.VoucherManagementContractTests \
-              --tests com.fido.modules.content.ContentPageApiTest
+              --tests com.fido.modules.content.ContentPageApiTest \
+              --tests com.fido.config.security.JwtConfigTests \
+              --tests com.fido.config.devseed.DevDataSeedServiceTests \
+              --tests com.fido.modules.order.service.lifecycle.OrderQueryServiceTests \
+              --tests com.fido.modules.product.service.ImgBbImageStorageClientTests \
+              --tests com.fido.persistence.RemoveShippingInfoMigrationTests \
+              --tests com.fido.persistence.ReusableCartMigrationTests
             ./gradlew --no-daemon checkJavaFormat
           elif [ "$DOMAIN_ENTITY_FOCUSED" = "true" ]; then
             bash scripts/verify-order-without-shipping.sh

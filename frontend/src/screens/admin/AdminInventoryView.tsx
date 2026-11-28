@@ -1,4 +1,5 @@
 import { StocktakePanel } from '../../features/inventory/components/StocktakePanel';
+import { Pagination } from '../../shared/admin/Pagination';
 import { Link, useLocation } from 'react-router-dom';
 import { formatVietnamDateTime } from '../../shared/time/formatVietnamDateTime';
 import { statusLabel } from '../../shared/admin/statusLabels';
@@ -100,7 +101,7 @@ export const AdminInventoryView: React.FC<{
     }
     if (
       !window.confirm(
-        `Điều chỉnh ${selected.product_name ?? selected.sku} · Product #${selected.product_id} tại kho #${selected.warehouse_id} (phiên bản ${selected.version}) từ ${selected.available_quantity} thành ${selected.available_quantity + parsedDelta}?\nMã lý do: ${reasonCode}. Tồn kho sẽ được kiểm tra lại khi lưu.`,
+        `Điều chỉnh ${selected.product_name ?? selected.sku} · Sản phẩm #${selected.product_id} tại kho #${selected.warehouse_id} (phiên bản ${selected.version}) từ ${selected.available_quantity} thành ${selected.available_quantity + parsedDelta}?\nMã lý do: ${reasonCode}. Tồn kho sẽ được kiểm tra lại khi lưu.`,
       )
     )
       return;
@@ -126,7 +127,7 @@ export const AdminInventoryView: React.FC<{
       setError(
         getApiErrorMessage(
           requestError,
-          'Không thể điều chỉnh tồn kho. Kiểm tra quyền, Product ID, mã lý do, phiên bản kho và số lượng khả dụng.',
+          'Không thể điều chỉnh tồn kho. Kiểm tra quyền, mã sản phẩm, mã lý do, phiên bản kho và số lượng khả dụng.',
         ),
       );
     } finally {
@@ -137,12 +138,12 @@ export const AdminInventoryView: React.FC<{
   return (
     <div className="space-y-7">
       <header>
-        <p className="text-xs font-bold uppercase tracking-[0.2em] text-[#1B5038]">Inventory</p>
+        <p className="text-xs font-bold uppercase tracking-[0.2em] text-[#1B5038]">Tồn kho</p>
         <h1 className="mt-1 font-serif text-3xl font-bold text-[#0B2419]">
           {historyMode ? 'Lịch sử giao dịch kho' : 'Tồn kho theo sản phẩm'}
         </h1>
         <p className="mt-2 text-sm text-[#606863]">
-          Kiểm tra số lượng theo Product ID, kho và SKU. Mỗi điều chỉnh cần có lý do cụ thể.
+          Kiểm tra số lượng theo mã sản phẩm, kho và SKU. Mỗi điều chỉnh cần có lý do cụ thể.
         </p>
       </header>
 
@@ -187,7 +188,7 @@ export const AdminInventoryView: React.FC<{
             <table className="min-w-full text-left text-sm">
               <thead className="bg-[#F5F6F2] text-xs uppercase text-[#606863]">
                 <tr>
-                  <th className="px-4 py-3">Product / SKU</th>
+                  <th className="px-4 py-3">Sản phẩm / SKU</th>
                   <th className="px-4 py-3">Tên sản phẩm</th>
                   <th className="px-4 py-3">Kho</th>
                   <th className="px-4 py-3 text-right">Khả dụng</th>
@@ -198,7 +199,7 @@ export const AdminInventoryView: React.FC<{
                 {rows.map((row) => (
                   <tr key={`${row.warehouse_id}-${row.product_id}`}>
                     <td className="px-4 py-3">
-                      <strong className="font-mono">Product #{row.product_id}</strong>
+                      <strong className="font-mono">Sản phẩm #{row.product_id}</strong>
                       <p className="text-xs text-[#606863]">{row.sku}</p>
                     </td>
                     <td className="px-4 py-3"><strong>{row.product_name ?? '—'}</strong></td>
@@ -231,27 +232,7 @@ export const AdminInventoryView: React.FC<{
         </section>
 
         {meta && meta.total_pages > 1 && (
-          <div className="flex justify-center gap-3 text-sm">
-            <button
-              type="button"
-              disabled={page <= 1 || loading}
-              onClick={() => changePage(page - 1)}
-              className="border border-[#D9DDD6] bg-white px-4 py-2 disabled:opacity-40"
-            >
-              Trang trước
-            </button>
-            <span className="py-2">
-              {meta.page} / {meta.total_pages}
-            </span>
-            <button
-              type="button"
-              disabled={page >= meta.total_pages || loading}
-              onClick={() => changePage(page + 1)}
-              className="border border-[#D9DDD6] bg-white px-4 py-2 disabled:opacity-40"
-            >
-              Trang sau
-            </button>
-          </div>
+          <Pagination meta={meta} loading={loading} onPage={changePage} />
         )}
 
         {canWrite && selected && (
@@ -342,7 +323,7 @@ export const AdminInventoryView: React.FC<{
             <thead className="bg-[#F5F6F2] text-xs uppercase text-[#606863]">
               <tr>
                 <th className="px-4 py-3">Thời gian / Mã</th>
-                <th className="px-4 py-3">Product / Kho</th>
+                <th className="px-4 py-3">Sản phẩm / Kho</th>
                 <th className="px-4 py-3">Loại</th>
                 <th className="px-4 py-3 text-right">Thay đổi</th>
                 <th className="px-4 py-3">Nguồn</th>
@@ -356,7 +337,7 @@ export const AdminInventoryView: React.FC<{
                     #{tx.txn_id}
                     <p className="text-xs">{formatVietnamDateTime(tx.created_at)}</p>
                   </td>
-                  <td className="px-4 py-3">Product #{tx.product_id}<p className="text-xs text-[#606863]">Kho #{tx.warehouse_id}</p></td>
+                  <td className="px-4 py-3">Sản phẩm #{tx.product_id}<p className="text-xs text-[#606863]">Kho #{tx.warehouse_id}</p></td>
                   <td className="px-4 py-3">{statusLabel(tx.transaction_type)}</td>
                   <td className="px-4 py-3 text-right font-bold">
                     {tx.quantity_delta > 0 ? '+' : ''}
@@ -376,27 +357,7 @@ export const AdminInventoryView: React.FC<{
           </table>
         </div>
         {transactionMeta && transactionMeta.total_pages > 1 && (
-          <div className="flex justify-center gap-3 text-sm">
-            <button
-              type="button"
-              disabled={transactionPage <= 1}
-              onClick={() => setTransactionPage((value) => value - 1)}
-              className="border border-[#D9DDD6] bg-white px-4 py-2 disabled:opacity-40"
-            >
-              Trang trước
-            </button>
-            <span className="py-2">
-              {transactionMeta.page} / {transactionMeta.total_pages}
-            </span>
-            <button
-              type="button"
-              disabled={transactionPage >= transactionMeta.total_pages}
-              onClick={() => setTransactionPage((value) => value + 1)}
-              className="border border-[#D9DDD6] bg-white px-4 py-2 disabled:opacity-40"
-            >
-              Trang sau
-            </button>
-          </div>
+          <Pagination meta={transactionMeta} loading={history.loading} onPage={setTransactionPage} />
         )}
 
     </section>

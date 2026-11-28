@@ -44,6 +44,7 @@ export function ImageFilePreview({
             <div className="flex flex-wrap gap-2 text-xs">
               <button
                 type="button"
+                className="action-secondary"
                 aria-label={'Đưa ảnh ' + (index + 1) + ' lên trước'}
                 disabled={disabled || index === 0}
                 onClick={() => move(index, index - 1)}
@@ -52,6 +53,7 @@ export function ImageFilePreview({
               </button>
               <button
                 type="button"
+                className="action-secondary"
                 aria-label={'Đưa ảnh ' + (index + 1) + ' ra sau'}
                 disabled={disabled || index === files.length - 1}
                 onClick={() => move(index, index + 1)}
@@ -60,6 +62,7 @@ export function ImageFilePreview({
               </button>
               <button
                 type="button"
+                className="action-secondary"
                 aria-label={'Bỏ ảnh ' + file.name}
                 disabled={disabled}
                 onClick={() => onChange(files.filter((_, i) => i !== index))}

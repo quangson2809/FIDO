@@ -58,7 +58,7 @@ async function check(name, action, width = 1280) {
   try {
     await action(page, state, go);
     assert.deepEqual(errors, [], 'no browser runtime errors');
-    console.log(`PASS: ${name}`);
+    console.log(`Đạt: ${name}`);
   } finally {
     state.release();
     await page.close();

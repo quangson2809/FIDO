@@ -44,7 +44,7 @@ export const AdminRolesView: React.FC<{ showToast: (msg: string) => void }> = ({
     return (
       <div className="border border-red-200 bg-red-50 p-4 text-sm text-red-700">
         {error}
-        <button type="button" onClick={() => void loadAccess()}>
+        <button type="button" className="action-secondary" onClick={() => void loadAccess()}>
           Thử lại
         </button>
       </div>
@@ -58,7 +58,7 @@ export const AdminRolesView: React.FC<{ showToast: (msg: string) => void }> = ({
   return (
     <section className="space-y-6">
       <header>
-        <p className="text-xs font-bold uppercase tracking-[0.2em] text-[#1B5038]">RBAC</p>
+        <p className="text-xs font-bold uppercase tracking-[0.2em] text-[#1B5038]">Quản lý phân quyền</p>
         <h1 className="mt-1 font-serif text-3xl">Vai trò & quyền</h1>
         <p className="mt-2 max-w-3xl text-sm text-[#606863]">
           Quản lý vai trò và các quyền được gán. Kiểm tra kỹ thay đổi vì chúng ảnh hưởng đến tài
@@ -69,7 +69,7 @@ export const AdminRolesView: React.FC<{ showToast: (msg: string) => void }> = ({
       {error && (
         <div className="border border-red-200 bg-red-50 p-3 text-sm text-red-700">
           {error}
-          <button type="button" onClick={() => void loadAccess()}>
+          <button type="button" className="action-secondary" onClick={() => void loadAccess()}>
             Thử lại
           </button>
         </div>

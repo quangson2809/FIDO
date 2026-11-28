@@ -1,5 +1,6 @@
 import { useCallback, useState } from 'react';
 import { useRemoteQuery } from '../../shared/hooks/useRemoteQuery';
+import { Pagination } from '../../shared/admin/Pagination';
 import { QueryFeedback } from '../../shared/admin/QueryFeedback';
 import { voucherService } from '../../features/promotion/api/service';
 import { VoucherForm } from '../../features/promotion/components/VoucherForm';
@@ -22,12 +23,12 @@ export function AdminVouchersView({
     <div className="space-y-6">
       <header className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 className="font-serif text-3xl">Voucher</h1>
+          <h1 className="font-serif text-3xl">Mã giảm giá</h1>
           <p>Quản lý ưu đãi tiền hàng, điều kiện và lượt sử dụng.</p>
         </div>
         {canWrite && (
-          <button className="admin-primary" onClick={() => setEditing({ voucher: null })}>
-            Tạo voucher
+          <button className="action-primary" onClick={() => setEditing({ voucher: null })}>
+            Tạo mã giảm giá
           </button>
         )}
       </header>
@@ -41,13 +42,13 @@ export function AdminVouchersView({
         }}
       >
         <input
-          aria-label="Tìm mã voucher"
+          aria-label="Tìm mã giảm giá"
           className="field-input min-w-0"
           value={search}
           onChange={(e) => setSearch(e.target.value)}
-          placeholder="Tìm mã voucher"
+          placeholder="Tìm mã giảm giá"
         />
-        <button className="admin-secondary">Tìm</button>
+        <button className="action-secondary">Tìm</button>
       </form>
       <QueryFeedback
         loading={list.loading}
@@ -93,7 +94,7 @@ export function AdminVouchersView({
                   </td>
                   <td className="p-3">{v.effective_status === 'EXHAUSTED' ? 'Hết lượt sử dụng' : v.effective_status === 'SCHEDULED' ? 'Chưa đến thời gian' : voucherStatusLabel[v.effective_status ?? v.status]}</td>
                   <td className="p-3">
-                    <button className="underline" onClick={() => setEditing({ voucher: v })}>
+                    <button className="action-secondary" onClick={() => setEditing({ voucher: v })}>
                       {canWrite ? 'Xem / Sửa' : 'Chi tiết'}
                     </button>
                   </td>
@@ -103,23 +104,7 @@ export function AdminVouchersView({
           </table>
         </div>
       )}
-      <nav aria-label="Phân trang voucher" className="flex items-center gap-4">
-        <button
-          className="admin-secondary"
-          disabled={page <= 1 || list.loading}
-          onClick={() => setPage((p) => p - 1)}
-        >
-          Trước
-        </button>
-        <span>Trang {page}</span>
-        <button
-          className="admin-secondary"
-          disabled={list.loading || page >= (list.data?.meta.total_pages ?? 0)}
-          onClick={() => setPage((p) => p + 1)}
-        >
-          Sau
-        </button>
-      </nav>
+      <Pagination meta={list.data?.meta} loading={list.loading} onPage={setPage} />
       {editing && (
         <VoucherForm
           voucher={editing.voucher}
@@ -128,7 +113,7 @@ export function AdminVouchersView({
           onSaved={() => {
             setEditing(null);
             list.reload();
-            showToast('Đã lưu voucher.');
+            showToast('Đã lưu mã giảm giá.');
           }}
         />
       )}

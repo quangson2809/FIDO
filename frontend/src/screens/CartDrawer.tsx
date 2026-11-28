@@ -109,7 +109,7 @@ export const CartDrawer: React.FC = () => {
                 onClick={() => {
                   void refreshCart().catch(() => undefined);
                 }}
-                className="ml-2 underline"
+                className="mt-2 action-secondary"
               >
                 Thử lại
               </button>
@@ -285,7 +285,7 @@ export const CartDrawer: React.FC = () => {
                 onClick={() => {
                   if (window.confirm('Xóa toàn bộ sản phẩm khỏi giỏ hàng?')) clearCart();
                 }}
-                className="min-h-11 px-2 text-xs font-semibold text-red-700 underline disabled:opacity-40"
+                className="action-danger"
               >
                 Xóa toàn bộ giỏ hàng
               </button>

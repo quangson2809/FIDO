@@ -57,7 +57,7 @@ public class SuperadminBootstrapService {
                 || password == null
                 || password.isBlank()) {
             throw new IllegalStateException(
-                    "Bootstrap requires phone and password from configuration");
+                    "Cần cấu hình số điện thoại và mật khẩu để tạo quản trị viên ban đầu");
         }
 
         String canonicalPhone = phoneNumbers.canonicalize(phone);
@@ -66,17 +66,17 @@ public class SuperadminBootstrapService {
         List<Account> matchingAccounts =
                 accounts.findByPhoneIn(phoneNumbers.lookupValues(canonicalPhone));
         if (matchingAccounts.size() > 1) {
-            throw new IllegalStateException("Bootstrap phone matches ambiguous legacy accounts");
+            throw new IllegalStateException("Số điện thoại cấu hình trùng với nhiều tài khoản cũ");
         }
 
         if (!matchingAccounts.isEmpty()) {
             Account existing = matchingAccounts.get(0);
             if (existing.getDeletedAt() != null) {
-                throw new IllegalStateException("Bootstrap phone belongs to a deleted account");
+                throw new IllegalStateException("Số điện thoại thuộc tài khoản đã xóa");
             }
             if (!access.isSuperadmin(existing.getAccountId())) {
                 throw new IllegalStateException(
-                        "Bootstrap phone already belongs to a non-superadmin account");
+                        "Số điện thoại cấu hình thuộc tài khoản thiếu quyền quản trị cao nhất");
             }
 
             // Không đặt lại mật khẩu hoặc tự nâng quyền tài khoản đã tồn tại khi khởi tạo quản trị

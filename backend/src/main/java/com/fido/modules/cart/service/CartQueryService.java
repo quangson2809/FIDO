@@ -131,7 +131,7 @@ public class CartQueryService {
 
     private ResolvedCartItem resolve(CartItem item, CatalogProductReadService.ProductView product) {
         if (product == null) {
-            throw new IllegalStateException("Cart item references missing product");
+            throw new IllegalStateException("Không tìm thấy sản phẩm trong giỏ hàng");
         }
         return new ResolvedCartItem(item, product, 0L);
     }

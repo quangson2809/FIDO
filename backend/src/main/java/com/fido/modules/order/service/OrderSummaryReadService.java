@@ -66,7 +66,7 @@ public class OrderSummaryReadService {
     private Payment payment(Map<Long, Payment> paymentsByOrderId, Long orderId) {
         Payment payment = paymentsByOrderId.get(orderId);
         if (payment == null) {
-            throw new IllegalStateException("Order payment is missing");
+            throw new IllegalStateException("Đơn hàng thiếu thông tin thanh toán");
         }
         return payment;
     }

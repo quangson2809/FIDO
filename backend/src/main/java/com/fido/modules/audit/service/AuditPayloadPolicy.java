@@ -147,7 +147,7 @@ public class AuditPayloadPolicy {
             return OBJECT_MAPPER.writeValueAsString(safe);
         } catch (JsonProcessingException ex) {
             // Không kèm payload đầu vào hoặc lỗi bộ tuần tự hóa vào thông báo công khai.
-            throw new IllegalStateException("Could not encode allowlisted audit fields");
+            throw new IllegalStateException("Không thể mã hóa các trường được phép ghi nhật ký");
         }
     }
 

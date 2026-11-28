@@ -125,7 +125,7 @@ public class InventoryCommandService {
         public StockLine {
             if (productId == null || quantity <= 0) {
                 throw new IllegalArgumentException(
-                        "Stock line requires Product ID and positive quantity");
+                        "Dòng hàng cần mã sản phẩm và số lượng lớn hơn 0");
             }
         }
     }

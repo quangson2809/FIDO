@@ -98,7 +98,7 @@ export const Header: React.FC = () => {
     <>
       <div className="w-full bg-[#0B2419] px-4 py-2 text-center text-[10px] font-semibold uppercase tracking-[0.16em] text-[#FFFDF5] sm:text-[11px]">
         <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-center gap-x-4 gap-y-1">
-          <span>FIDO Ready-to-Wear</span>
+          <span>FIDO Thời trang may sẵn</span>
           <span className="hidden opacity-35 sm:inline">•</span>
           <span>Thanh toán COD</span>
           {!isAuthenticated && (

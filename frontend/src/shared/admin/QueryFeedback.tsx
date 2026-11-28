@@ -29,7 +29,7 @@ export function QueryFeedback({
         </strong>
         <p>{typeof error === 'string' ? error : error.message}</p>
         {onRetry && (
-          <button type="button" onClick={onRetry} className="admin-secondary">
+          <button type="button" onClick={onRetry} className="action-secondary">
             Thử lại
           </button>
         )}

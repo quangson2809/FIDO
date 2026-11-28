@@ -87,8 +87,7 @@ public class OrderProductSnapshotService {
                 }
                 result.put(id, snapshot);
             } catch (JacksonException exception) {
-                throw new IllegalStateException(
-                        "Could not serialize Product attribute snapshot", exception);
+                throw new IllegalStateException("Không thể lưu thuộc tính lúc đặt hàng", exception);
             }
         }
         return Map.copyOf(result);

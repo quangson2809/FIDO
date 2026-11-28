@@ -120,7 +120,7 @@ try {
         fullPage: true,
       });
     }
-    console.log('Summary baseline screenshots captured (controlled fixtures).');
+    console.log('Đã chụp thẻ sản phẩm với dữ liệu kiểm tra.');
   } else {
     const cards = page.locator('.product-summary-card');
     const first = cards.first();
@@ -299,7 +299,7 @@ try {
     await touch.close();
     assert.deepEqual(errors, []);
     console.log(
-      'Product summary browser: PASS — current ProductSummaryDto mapping, no per-card fetch, 8 viewports, ratio/alignment/overflow, missing/broken image, long name, brand/category metadata, SKU, hover/layout, keyboard/touch/dialog/retry/navigation and reduced motion.',
+      'Đã kiểm tra thẻ sản phẩm ở 8 độ rộng, ảnh lỗi, tên dài, bàn phím, cảm ứng, điều hướng và bố cục.',
     );
   }
 } finally {

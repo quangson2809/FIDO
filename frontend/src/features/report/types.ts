@@ -56,3 +56,31 @@ export const reportStatuses: readonly OrderStatus[] = [
   'CANCELLED',
   'RETURNED',
 ];
+
+export interface OperationalMetrics {
+  from: string;
+  to: string;
+  timezone: string;
+  placed_orders: number;
+  average_order_value: number;
+  status_rates_bps: Record<string, number>;
+  slow_moving_from: string;
+  slow_moving_to: string;
+  slow_moving_products: number;
+}
+
+export interface OperationalOrderRow {
+  order_id: number;
+  order_code: string;
+  status: string;
+  total_amount: number;
+  created_at: string;
+}
+
+export interface SlowMovingProduct {
+  product_id: number;
+  sku: string;
+  name: string | null;
+  quantity_on_hand: number;
+  last_sale_at: string | null;
+}

@@ -727,7 +727,7 @@ try {
   malformedLoginResponse = true;
   await assert.rejects(
     () => authService.login('0909000001', 'Fido@123'),
-    /Invalid API response from POST \/auth\/login: data\.access_token must be/,
+    /Phản hồi từ POST \/auth\/login không hợp lệ\. Trường data\.access_token phải là/,
   );
   assert.equal(
     hasApiAccessToken(),
@@ -740,12 +740,12 @@ try {
   malformedMeResponse = true;
   await assert.rejects(
     () => profileService.getMe(),
-    /Invalid API response from GET \/me: data\.permissions\[0\]\.code must be/,
+    /Phản hồi từ GET \/me không hợp lệ\. Trường data\.permissions\[0\]\.code phải là/,
   );
   malformedMeResponse = false;
 
   assert.ok(bearerRequestCount >= 6, 'Authenticated requests must include the bearer token');
-  process.stdout.write('API integration smoke: PASS\n');
+  process.stdout.write('Đã kiểm tra tích hợp API\n');
 } finally {
   authService.logout();
   await new Promise<void>((resolve, reject) => {

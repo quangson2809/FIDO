@@ -134,9 +134,9 @@ export const resolveAdminRoute = (pathname: string): AdminRouteResolution => {
   if (pathname === ADMIN_PATHS.customers) return { menuKey: 'customers', breadcrumb: 'Khách hàng' };
   if (pathname === ADMIN_PATHS.staff) return { menuKey: 'staff', breadcrumb: 'Nhân viên' };
   if (pathname === ADMIN_PATHS.roles) return { menuKey: 'roles', breadcrumb: 'Vai trò & quyền' };
-  if (pathname === ADMIN_PATHS.audit) return { menuKey: 'audit', breadcrumb: 'Audit' };
+  if (pathname === ADMIN_PATHS.audit) return { menuKey: 'audit', breadcrumb: 'Nhật ký thao tác' };
   if (pathname === ADMIN_PATHS.reports) return { menuKey: 'reports', breadcrumb: 'Báo cáo' };
-  if (pathname === ADMIN_PATHS.vouchers) return { menuKey: 'vouchers', breadcrumb: 'Voucher' };
+  if (pathname === ADMIN_PATHS.vouchers) return { menuKey: 'vouchers', breadcrumb: 'Mã giảm giá' };
   if (pathname === ADMIN_PATHS.content)
     return { menuKey: 'content', breadcrumb: 'Nội dung & chính sách' };
   if (pathname === ADMIN_PATHS.settings)

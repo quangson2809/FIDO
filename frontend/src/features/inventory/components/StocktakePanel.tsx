@@ -41,15 +41,15 @@ export function StocktakePanel({ rows, canWrite, onChanged }: { rows: InventoryR
           return next;
         });
       }} /></label>)}</div>
-      {Object.keys(counted).length > 0 && <div className="space-y-2 text-sm"><p>Số đếm sẽ lưu (gồm các trang đã chọn):</p>{Object.entries(counted).map(([id, line]) => <p key={id}>{line.sku}: {line.value} <button type="button" className="underline" aria-label={'Bỏ số đếm ' + line.sku} onClick={() => setCounted(current => { const next = { ...current }; delete next[Number(id)]; return next; })}>Bỏ số đếm</button></p>)}</div>}
+      {Object.keys(counted).length > 0 && <div className="space-y-2 text-sm"><p>Số đếm sẽ lưu (gồm các trang đã chọn):</p>{Object.entries(counted).map(([id, line]) => <p key={id}>{line.sku}: {line.value} <button type="button" className="action-secondary" aria-label={'Bỏ số đếm ' + line.sku} onClick={() => setCounted(current => { const next = { ...current }; delete next[Number(id)]; return next; })}>Bỏ số đếm</button></p>)}</div>}
       <label>Nguyên nhân / ghi chú kiểm kê<textarea className="field-input" required maxLength={500} value={reason} onChange={e => setReason(e.target.value)} /></label>
-      <button type="submit" className="admin-primary">Lưu số đếm, chưa điều chỉnh kho</button>
+      <button type="submit" className="action-primary">Lưu số đếm, chưa điều chỉnh kho</button>
     </fieldset></form>}
     {(query.data ?? []).map(count => <article key={count.id} className="space-y-2 border p-3">
       <h3>Kiểm kê #{count.id} · {count.status}</h3><p>{count.reason} · Người đếm #{count.created_by} · {formatVietnamDateTime(count.created_at)}</p>
       {count.items.map(line => <p key={line.product_id}>Sản phẩm #{line.product_id}: hệ thống {line.expected_quantity}, đếm {line.counted_quantity}, chênh lệch {line.difference > 0 ? '+' : ''}{line.difference}</p>)}
       {count.confirmed_by != null && <p>Xác nhận bởi #{count.confirmed_by} · {formatVietnamDateTime(count.confirmed_at)}</p>}
-      {canWrite && count.status === 'DRAFT' && <div className="flex flex-wrap gap-3"><button type="button" className="admin-primary" disabled={busy} onClick={() => void act(count.id, 'CONFIRM')}>Xác nhận kiểm kê #{count.id}</button><button type="button" className="admin-secondary" disabled={busy} onClick={() => void act(count.id, 'CANCEL')}>Hủy kiểm kê #{count.id}</button></div>}
+      {canWrite && count.status === 'DRAFT' && <div className="flex flex-wrap gap-3"><button type="button" className="action-primary" disabled={busy} onClick={() => void act(count.id, 'CONFIRM')}>Xác nhận kiểm kê #{count.id}</button><button type="button" className="action-secondary" disabled={busy} onClick={() => void act(count.id, 'CANCEL')}>Hủy kiểm kê #{count.id}</button></div>}
     </article>)}
   </section>;
 }

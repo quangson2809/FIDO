@@ -319,7 +319,7 @@ try {
     .waitFor();
   assert.deepEqual(errors, []);
   console.log(
-    'Checkout browser flow: PASS (backend-recalculated total/idempotency/COD confirmation/rejection/stale quote/pending mutation/double click/cart reconciliation/375,768,1440)',
+    'Đã kiểm tra đặt hàng, tính lại tổng tiền, COD, giá thay đổi, bấm lặp và đối chiếu giỏ ở 375, 768 và 1440 px.',
   );
 } catch (error) {
   console.error(await page.locator('body').innerText(), errors);

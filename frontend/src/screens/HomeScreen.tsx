@@ -38,7 +38,7 @@ export const HomeScreen: React.FC = () => {
         <div className="flex items-center gap-2">
           <span className="font-semibold text-[#0B2419]">FIDO</span>
           <span className="text-[#9CA3AF]">/</span>
-          <span>Ready-to-Wear</span>
+          <span>Thời trang may sẵn</span>
         </div>
       </div>
 

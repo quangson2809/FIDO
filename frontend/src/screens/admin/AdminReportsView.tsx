@@ -38,7 +38,7 @@ export function AdminReportsView() {
     <section className="space-y-6 min-w-0">
       <header>
         <p className="text-xs font-bold uppercase tracking-[0.2em] text-[#1B5038]">
-          FIDO Analytics
+          Phân tích kinh doanh
         </p>
         <h1 className="mt-1 font-serif text-3xl text-[#071A12]">Báo cáo kinh doanh</h1>
         <p className="mt-2 max-w-3xl text-sm text-[#606863]">
@@ -57,7 +57,7 @@ export function AdminReportsView() {
             key={tab.key}
             type="button"
             aria-current={tab.key === filters.tab ? 'page' : undefined}
-            className={tab.key === filters.tab ? 'admin-primary' : 'admin-secondary'}
+            className={tab.key === filters.tab ? 'action-primary' : 'action-secondary'}
             onClick={() => change(query, tab.key)}
           >
             {tab.label}

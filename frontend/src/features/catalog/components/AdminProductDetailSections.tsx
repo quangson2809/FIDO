@@ -19,17 +19,17 @@ export const AdminProductInfoSection: React.FC<{
     onEditingChange, onNameChange, onSkuChange, onSlugChange, onDescriptionChange, onSellingPriceChange,
     onCostPriceChange, onStatusChange, onSave, onCancel } = props;
   return <section id="product-info" className="rounded-lg border border-[#E2E5DE] bg-white p-5">
-    <div className="flex items-center justify-between gap-3"><h2 className="font-serif text-xl font-bold">Thông tin sản phẩm</h2>{!editing && canWrite && <button type="button" disabled={busy} onClick={() => onEditingChange(true)} className="text-xs font-bold uppercase underline">Chỉnh sửa</button>}</div>
+    <div className="flex items-center justify-between gap-3"><h2 className="font-serif text-xl font-bold">Thông tin sản phẩm</h2>{!editing && canWrite && <button type="button" disabled={busy} onClick={() => onEditingChange(true)} className="action-secondary">Chỉnh sửa</button>}</div>
     {editing && canWrite ? <fieldset disabled={busy} className="mt-4 space-y-3">
       <label className="block space-y-1"><span className="text-xs font-semibold">SKU</span><input required maxLength={100} value={sku} onChange={(event) => onSkuChange(event.target.value)} className="w-full border border-[#D9DDD6] px-3 py-2 text-sm" /></label>
       <label className="block space-y-1"><span className="text-xs font-semibold">Tên</span><input maxLength={255} value={name} onChange={(event) => onNameChange(event.target.value)} className="w-full border border-[#D9DDD6] px-3 py-2 text-sm" /></label>
-      <label className="block space-y-1"><span className="text-xs font-semibold">Slug</span><input maxLength={200} value={slug} onChange={(event) => onSlugChange(event.target.value)} className="w-full border border-[#D9DDD6] px-3 py-2 text-sm" /></label>
+      <label className="block space-y-1"><span className="text-xs font-semibold">Đường dẫn</span><input maxLength={200} value={slug} onChange={(event) => onSlugChange(event.target.value)} className="w-full border border-[#D9DDD6] px-3 py-2 text-sm" /></label>
       <label className="block space-y-1"><span className="text-xs font-semibold">Mô tả</span><textarea rows={3} value={description} onChange={(event) => onDescriptionChange(event.target.value)} className="w-full border border-[#D9DDD6] px-3 py-2 text-sm" /></label>
       <div className="grid gap-3 sm:grid-cols-2">
         <label className="space-y-1"><span className="text-xs font-semibold">Giá bán (VND)</span><input required type="number" min="0" step="1" value={sellingPrice} onChange={(event) => onSellingPriceChange(event.target.value)} className="w-full border border-[#D9DDD6] px-3 py-2 text-sm" /></label>
         <label className="space-y-1"><span className="text-xs font-semibold">Giá vốn (VND, tùy chọn)</span><input type="number" min="0" step="1" value={costPrice} onChange={(event) => onCostPriceChange(event.target.value)} className="w-full border border-[#D9DDD6] px-3 py-2 text-sm" /></label>
       </div>
-      <label className="block space-y-1"><span className="text-xs font-semibold">Trạng thái</span><select value={status} onChange={(event) => onStatusChange(event.target.value as ProductStatus)} className="w-full border border-[#D9DDD6] px-3 py-2 text-sm"><option value="DRAFT">DRAFT</option><option value="ACTIVE">ACTIVE</option><option value="INACTIVE">INACTIVE</option><option value="ARCHIVED">ARCHIVED</option></select></label>
+      <label className="block space-y-1"><span className="text-xs font-semibold">Trạng thái</span><select value={status} onChange={(event) => onStatusChange(event.target.value as ProductStatus)} className="w-full border border-[#D9DDD6] px-3 py-2 text-sm"><option value="DRAFT">Bản nháp</option><option value="ACTIVE">Đang bán</option><option value="INACTIVE">Ngừng bán</option><option value="ARCHIVED">Đã lưu trữ</option></select></label>
       <div className="flex gap-2"><button type="button" disabled={busy} onClick={onSave} className="bg-[#0B2419] px-4 py-2 text-xs font-bold uppercase text-white disabled:opacity-40">Lưu</button><button type="button" disabled={busy} onClick={onCancel} className="border border-[#0B2419] px-4 py-2 text-xs font-bold uppercase">Hủy</button></div>
     </fieldset> : <dl className="mt-4 grid gap-3 text-sm sm:grid-cols-2">
       <div><dt className="text-xs text-[#606863]">SKU</dt><dd className="font-mono">{product.sku}</dd></div>
@@ -38,8 +38,8 @@ export const AdminProductInfoSection: React.FC<{
       <div><dt className="text-xs text-[#606863]">Thương hiệu</dt><dd>{product.brand?.name ?? '—'}</dd></div>
       <div><dt className="text-xs text-[#606863]">Giá bán</dt><dd className="font-bold">{product.selling_price.toLocaleString('vi-VN')}₫</dd></div>
       <div><dt className="text-xs text-[#606863]">Giá vốn</dt><dd>{product.cost_price === null ? '—' : product.cost_price.toLocaleString('vi-VN') + '₫'}</dd></div>
-      <div><dt className="text-xs text-[#606863]">Product cha</dt><dd>{product.parent_product === null ? '—' : '#' + product.parent_product.product_id + ' · ' + product.parent_product.sku}</dd></div>
-      <div><dt className="text-xs text-[#606863]">Slug</dt><dd>{product.slug ?? '—'}</dd></div>
+      <div><dt className="text-xs text-[#606863]">Sản phẩm cha</dt><dd>{product.parent_product === null ? '—' : '#' + product.parent_product.product_id + ' · ' + product.parent_product.sku}</dd></div>
+      <div><dt className="text-xs text-[#606863]">Đường dẫn</dt><dd>{product.slug ?? '—'}</dd></div>
       <div><dt className="text-xs text-[#606863]">Ngày tạo</dt><dd>{product.created_at.replace('T', ' ')}</dd></div>
       <div><dt className="text-xs text-[#606863]">Cập nhật lần cuối</dt><dd>{product.updated_at.replace('T', ' ')}</dd></div>
       <div className="sm:col-span-2"><dt className="text-xs text-[#606863]">Mô tả</dt><dd className="whitespace-pre-line">{product.description ?? '—'}</dd></div>

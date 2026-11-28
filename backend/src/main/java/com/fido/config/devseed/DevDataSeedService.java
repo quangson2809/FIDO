@@ -45,8 +45,7 @@ public class DevDataSeedService {
         DevSeedStateInspector.SeedState initial = state.inspect();
 
         if (initial.complete()) {
-            log.info(
-                    "FIDO development seed completed and validated against target schema (already present).");
+            log.info("Đã kiểm tra dữ liệu mẫu FIDO có sẵn và xác nhận phù hợp với cấu trúc bảng.");
             return;
         }
 
@@ -54,8 +53,8 @@ public class DevDataSeedService {
         // cũ.
         if (initial.anyPresent()) {
             throw new IllegalStateException(
-                    "Partial FIDO development seed detected. "
-                            + "Refusing to overwrite existing local data. "
+                    "Phát hiện dữ liệu mẫu FIDO chưa đầy đủ. "
+                            + "Dừng để bảo toàn dữ liệu hiện có. "
                             + initial.mismatchSummary());
         }
 
@@ -72,10 +71,10 @@ public class DevDataSeedService {
 
         if (!completed.complete()) {
             throw new IllegalStateException(
-                    "Development seed finished with incomplete data. "
+                    "Đã chạy tác vụ nạp dữ liệu mẫu nhưng dữ liệu còn thiếu. "
                             + completed.mismatchSummary());
         }
 
-        log.info("FIDO development seed completed and validated against target schema.");
+        log.info("Đã tạo dữ liệu mẫu FIDO và xác nhận phù hợp với cấu trúc bảng.");
     }
 }

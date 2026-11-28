@@ -21,6 +21,7 @@ permissions:
 
 env:
   OTP_FOCUSED: ${{ contains(github.event.head_commit.message, '[otp-focus]') || contains(github.event.pull_request.title, '[otp-focus]') }}
+  VIETNAMESE_ERRORS_FOCUSED: ${{ contains(github.event.head_commit.message, '[vietnamese-errors-focus]') || contains(github.event.pull_request.title, '[vietnamese-errors-focus]') }}
   ORDER_MODEL_FOCUSED: ${{ github.ref == 'refs/heads/refactor/domain-entity-behaviors' || github.head_ref == 'refactor/domain-entity-behaviors' }}
   CUSTOMER_CANCEL_FOCUSED: ${{ contains(github.event.head_commit.message, '[customer-cancel-focus]') || contains(github.event.pull_request.title, '[customer-cancel-focus]') }}
   IMAGE_FOCUSED: ${{ contains(github.event.head_commit.message, '[product-images-focus]') || contains(github.event.pull_request.title, '[product-images-focus]') }}
@@ -115,6 +116,12 @@ jobs:
         run: |
           if [ "$OTP_FOCUSED" = "true" ]; then
             node tests/operational-completion-browser.mjs --password-only
+          elif [ "$VIETNAMESE_ERRORS_FOCUSED" = "true" ]; then
+            node tests/operational-completion-browser.mjs
+            node tests/admin-product-management-browser.mjs
+            node tests/admin-attributes-browser.mjs
+            node tests/admin-ux.mjs
+            node tests/storefront-browser.mjs
           elif [ "$ORDER_MODEL_FOCUSED" = "true" ]; then
             node tests/customer-order-cancel-browser.mjs
             node tests/checkout-flow.mjs

@@ -173,12 +173,12 @@ export const RoleManagementPanel: React.FC<{
 
           <div className="grid gap-3 md:grid-cols-3">
             <input
-              aria-label="Code"
+              aria-label="Mã vai trò"
               value={roleDraft.code}
               onChange={(event) =>
                 setRoleDraft((current) => ({ ...current, code: event.target.value }))
               }
-              placeholder="Code"
+              placeholder="Mã vai trò"
               maxLength={80}
               className="border border-[#D9DDD6] px-3 py-2 text-sm"
             />
@@ -272,7 +272,7 @@ export const RoleManagementPanel: React.FC<{
                 type="button"
                 disabled={busy}
                 onClick={() => startEdit(role)}
-                className="text-xs font-semibold underline"
+                className="action-secondary"
               >
                 Chỉnh sửa
               </button>
@@ -280,7 +280,7 @@ export const RoleManagementPanel: React.FC<{
                 type="button"
                 disabled={busy}
                 onClick={() => void deleteRole(role)}
-                className="text-xs font-semibold text-red-700 underline"
+                className="action-danger"
               >
                 Xóa
               </button>

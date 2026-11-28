@@ -48,10 +48,10 @@ public class ProductImageUploadService {
             @Value("${app.image-storage.max-upload-size}") DataSize maxUploadSize,
             @Value("${app.image-storage.max-files-per-request}") int maxFilesPerRequest) {
         if (maxUploadSize.toBytes() <= 0) {
-            throw new IllegalArgumentException("Image upload size limit must be positive");
+            throw new IllegalArgumentException("Giới hạn dung lượng ảnh phải lớn hơn 0");
         }
         if (maxFilesPerRequest <= 0) {
-            throw new IllegalArgumentException("Image upload file count limit must be positive");
+            throw new IllegalArgumentException("Giới hạn số ảnh tải lên phải lớn hơn 0");
         }
 
         this.storage = storage;
@@ -92,7 +92,7 @@ public class ProductImageUploadService {
                 productImages.appendUploadedImages(actor, productId, List.copyOf(uploaded));
 
         log.info(
-                "Product image upload completed productId={} result=success durationMs={}",
+                "Đã tải ảnh sản phẩm productId={} result=success durationMs={}",
                 productId,
                 elapsedMillis(startedAt));
         return result;

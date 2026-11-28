@@ -218,7 +218,7 @@ try {
     await page.getByLabel('Quận / huyện *').fill('Ba Đình');
     await page.getByLabel('Phường / xã *').fill('Liễu Giai');
     await page.getByLabel('Địa chỉ cụ thể *').fill('Địa chỉ cần giữ nguyên');
-    await page.getByLabel('Mã voucher', { exact: true }).fill('VALID');
+    await page.getByLabel('Mã giảm giá', { exact: true }).fill('VALID');
     await page.getByRole('button', { name: 'Kiểm tra & báo giá', exact: true }).click();
     await page.getByRole('button', { name: /^Đặt hàng COD/ }).click();
     const confirmation = page.getByRole('dialog', { name: 'Xác nhận đặt hàng', exact: true });
@@ -245,7 +245,7 @@ try {
       'Quận / huyện *',
       'Phường / xã *',
       'Địa chỉ cụ thể *',
-      'Mã voucher',
+      'Mã giảm giá',
     ]) {
       assert.equal(
         await page.getByLabel(label).isDisabled(),
@@ -312,7 +312,7 @@ try {
     ),
   );
   console.log(
-    `Shopping journey ${phase}: PASS — ${captureCount} screenshots, ${widths.length} widths (controlled HTTP fixtures)`,
+    `Đã kiểm tra luồng mua sắm ${phase}: ${captureCount} ảnh ở ${widths.length} độ rộng màn hình`,
   );
 } finally {
   await browser.close();

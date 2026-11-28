@@ -6,7 +6,6 @@ import { authService } from '../features/auth/api/service';
 import { useAuthSession } from '../features/auth/session/useAuthSession';
 import { isAdminProfile } from '../features/auth/session/sessionAccess';
 import { getStorefrontErrorMessage } from '../services/http/storefrontError';
-import { normalizeApiError } from '../services/http/apiError';
 
 type AuthMode = 'login' | 'register';
 
@@ -93,15 +92,12 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({ adminOnly = false }) => 
         requestedPath && !requestedPath.startsWith('/admin') ? requestedPath : '/account';
       navigate(isInternalUser ? '/admin/dashboard' : customerDestination, { replace: true });
     } catch (requestError: unknown) {
-      const message =
-        mode === 'login' && normalizeApiError(requestError).status === 401
-          ? 'Số điện thoại hoặc mật khẩu chưa đúng. Vui lòng kiểm tra lại.'
-          : getStorefrontErrorMessage(
-              requestError,
-              !adminOnly && mode === 'register'
-                ? 'Đăng ký thất bại. Kiểm tra dữ liệu tài khoản.'
-                : 'Đăng nhập thất bại. Kiểm tra số điện thoại hoặc mật khẩu.',
-            );
+      const message = getStorefrontErrorMessage(
+        requestError,
+        !adminOnly && mode === 'register'
+          ? 'Đăng ký thất bại. Kiểm tra dữ liệu tài khoản.'
+          : 'Đăng nhập thất bại. Kiểm tra số điện thoại hoặc mật khẩu.',
+      );
       setError(message);
       showToast(message);
     } finally {
@@ -223,7 +219,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({ adminOnly = false }) => 
           <button
             type="button"
             onClick={() => navigate('/')}
-            className="mt-5 w-full text-xs font-semibold uppercase tracking-wider text-[#606863] underline underline-offset-4"
+            className="mt-5 w-full action-secondary"
           >
             Quay lại cửa hàng
           </button>

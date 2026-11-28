@@ -45,10 +45,10 @@ async function check(name, action, options = {}) {
   try {
     await action(page, fixture, (path) => page.goto('http://localhost:5185' + path));
     assert.deepEqual(runtimeErrors, [], 'no runtime errors');
-    console.log(`PASS: ${name}`);
+    console.log(`Đạt: ${name}`);
   } catch (error) {
     failures.push(name);
-    console.error(`FAIL: ${name}\n${error.message}`);
+    console.error(`Không đạt: ${name}\n${error.message}`);
   } finally {
     await page.close();
   }

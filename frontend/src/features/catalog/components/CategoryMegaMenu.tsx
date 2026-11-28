@@ -46,7 +46,7 @@ export function CategoryMegaMenu({ nodes, loading, error, onRetry, onNavigate }:
       <aside className="category-mega-visual" aria-label="Khám phá FIDO">
         <Link to={APP_PATHS.about} onClick={onNavigate} className="category-mega-feature">
           <img src="/images/about/wardrobe.svg" alt="" decoding="async" />
-          <span>FIDO Ready-to-Wear</span>
+          <span>FIDO Thời trang may sẵn</span>
         </Link>
         <Link to={APP_PATHS.catalog} onClick={onNavigate} className="category-mega-feature">
           <img src="/images/about/details.svg" alt="" decoding="async" />

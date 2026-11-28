@@ -86,10 +86,8 @@ class ReusableCartMigrationTests {
             var linesBefore = jdbc.queryForList("SELECT * FROM cart_items ORDER BY id");
 
             var failure = assertThrows(DataAccessException.class, database::upgrade);
-            assertTrue(
-                    failure.getMostSpecificCause()
-                            .getMessage()
-                            .contains("Multiple nonempty carts"));
+            String message = failure.getMostSpecificCause().getMessage();
+            assertTrue(message.contains("nhiều giỏ còn hàng"));
             assertEquals(cartsBefore, jdbc.queryForList("SELECT * FROM carts ORDER BY id"));
             assertEquals(linesBefore, jdbc.queryForList("SELECT * FROM cart_items ORDER BY id"));
             assertEquals(

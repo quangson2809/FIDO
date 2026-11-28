@@ -337,7 +337,7 @@ try {
   assert.deepEqual(customer.requests, []);
   await customer.context.close();
   console.log(
-    'Report browser smoke: PASS (HTTP fixtures; viewports, deep link, filters, tabs, keyboard, drilldown, retry, empty, RBAC, stale responses)',
+    'Đã kiểm tra bố cục, bộ lọc, chi tiết, bàn phím, quyền truy cập và xử lý lỗi trên trang báo cáo.',
   );
 } finally {
   await browser.close();

@@ -248,10 +248,10 @@ export const AdminCatalogMetaView: React.FC<Props> = ({
             </label>
           )}
           <div className="flex items-end gap-2">
-            <button type="submit" disabled={busy} className="admin-primary">
+            <button type="submit" disabled={busy} className="action-primary">
               {busy ? 'Đang xử lý...' : 'Tạo mới'}
             </button>
-            <button type="button" disabled={busy} onClick={resetForm} className="admin-secondary">
+            <button type="button" disabled={busy} onClick={resetForm} className="action-secondary">
               Xóa nhập
             </button>
           </div>
@@ -279,7 +279,7 @@ export const AdminCatalogMetaView: React.FC<Props> = ({
                 <option value="child">Danh mục con</option>
               </select>
             </label>
-            {metadataSearch.trim() && <button type="button" className="admin-secondary" onClick={() => setMetadataSearch('')}>Xóa tìm kiếm</button>}
+            {metadataSearch.trim() && <button type="button" className="action-secondary" onClick={() => setMetadataSearch('')}>Xóa tìm kiếm</button>}
           </div>
           <div className="overflow-x-auto rounded-lg border border-[#E2E5DE] bg-white">
           <table className="min-w-full text-left text-sm">
@@ -297,12 +297,12 @@ export const AdminCatalogMetaView: React.FC<Props> = ({
                   <td className="px-4 py-3 text-right">
                     {canWrite && (
                       <div className="flex flex-wrap justify-end gap-2">
-                        <button type="button" disabled={busy} className="admin-secondary" onClick={() => void changeStatus('categories', category.category_id, category.status === 'ACTIVE' ? 'INACTIVE' : 'ACTIVE', category.name)}>{category.status === 'ACTIVE' ? 'Ngừng hiển thị / bán' : 'Kích hoạt lại'}</button>
-                        <button type="button" disabled={busy} className="admin-secondary" onClick={() => {
+                        <button type="button" disabled={busy} className="action-secondary" onClick={() => void changeStatus('categories', category.category_id, category.status === 'ACTIVE' ? 'INACTIVE' : 'ACTIVE', category.name)}>{category.status === 'ACTIVE' ? 'Ngừng hiển thị / bán' : 'Kích hoạt lại'}</button>
+                        <button type="button" disabled={busy} className="action-secondary" onClick={() => {
                           setRenameTarget({ kind: 'categories', id: category.category_id, name: category.name });
                           setRenameValue(category.name);
                         }}>Đổi tên</button>
-                        <button type="button" disabled={busy} className="admin-danger" onClick={() => void removeMaster('categories', category.category_id, category.name)}>Xóa</button>
+                        <button type="button" disabled={busy} className="action-danger" onClick={() => void removeMaster('categories', category.category_id, category.name)}>Xóa</button>
                       </div>
                     )}
                   </td>
@@ -327,7 +327,7 @@ export const AdminCatalogMetaView: React.FC<Props> = ({
                 placeholder="Tên hoặc slug thương hiệu"
               />
             </label>
-            {metadataSearch.trim() && <button type="button" className="admin-secondary" onClick={() => setMetadataSearch('')}>Xóa tìm kiếm</button>}
+            {metadataSearch.trim() && <button type="button" className="action-secondary" onClick={() => setMetadataSearch('')}>Xóa tìm kiếm</button>}
           </div>
           <div className="overflow-x-auto rounded-lg border border-[#E2E5DE] bg-white">
           <table className="min-w-full text-left text-sm">
@@ -342,12 +342,12 @@ export const AdminCatalogMetaView: React.FC<Props> = ({
                   <td className="px-4 py-3 text-right">
                     {canWrite && (
                       <div className="flex flex-wrap justify-end gap-2">
-                        <button type="button" disabled={busy} className="admin-secondary" onClick={() => void changeStatus('brands', brand.brand_id, brand.status === 'ACTIVE' ? 'INACTIVE' : 'ACTIVE', brand.name)}>{brand.status === 'ACTIVE' ? 'Ngừng hiển thị / bán' : 'Kích hoạt lại'}</button>
-                        <button type="button" disabled={busy} className="admin-secondary" onClick={() => {
+                        <button type="button" disabled={busy} className="action-secondary" onClick={() => void changeStatus('brands', brand.brand_id, brand.status === 'ACTIVE' ? 'INACTIVE' : 'ACTIVE', brand.name)}>{brand.status === 'ACTIVE' ? 'Ngừng hiển thị / bán' : 'Kích hoạt lại'}</button>
+                        <button type="button" disabled={busy} className="action-secondary" onClick={() => {
                           setRenameTarget({ kind: 'brands', id: brand.brand_id, name: brand.name });
                           setRenameValue(brand.name);
                         }}>Đổi tên</button>
-                        <button type="button" disabled={busy} className="admin-danger" onClick={() => void removeMaster('brands', brand.brand_id, brand.name)}>Xóa</button>
+                        <button type="button" disabled={busy} className="action-danger" onClick={() => void removeMaster('brands', brand.brand_id, brand.name)}>Xóa</button>
                       </div>
                     )}
                   </td>
@@ -365,8 +365,8 @@ export const AdminCatalogMetaView: React.FC<Props> = ({
             <h2 className="font-semibold">Đổi tên: {renameTarget.name}</h2>
             <input autoFocus value={renameValue} onChange={(event) => setRenameValue(event.target.value)} className="w-full border border-[#D9DDD6] px-3 py-2" maxLength={150} required />
             <div className="flex justify-end gap-2">
-              <button type="button" disabled={busy} className="admin-secondary" onClick={() => setRenameTarget(null)}>Hủy</button>
-              <button type="submit" disabled={busy || !renameValue.trim()} className="admin-primary">Lưu</button>
+              <button type="button" disabled={busy} className="action-secondary" onClick={() => setRenameTarget(null)}>Hủy</button>
+              <button type="submit" disabled={busy || !renameValue.trim()} className="action-primary">Lưu</button>
             </div>
           </form>
         </div>

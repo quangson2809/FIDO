@@ -186,8 +186,7 @@ public class ReportRepository {
         try {
             return value.longValueExact();
         } catch (ArithmeticException exception) {
-            throw new SQLException(
-                    "Report aggregate exceeds the supported integer range", exception);
+            throw new SQLException("Tổng số liệu báo cáo vượt phạm vi số nguyên hỗ trợ", exception);
         }
     }
 }

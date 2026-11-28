@@ -78,7 +78,7 @@ class RemoveShippingInfoMigrationTests {
             var paymentsBefore = jdbc.queryForList("SELECT * FROM payments ORDER BY order_id");
             var ordersBefore = jdbc.queryForList("SELECT * FROM orders ORDER BY id");
             var failure = assertThrows(DataAccessException.class, database::upgrade);
-            assertTrue(failure.getMostSpecificCause().getMessage().contains("mismatch"));
+            assertTrue(failure.getMostSpecificCause().getMessage().contains("chưa khớp"));
             assertEquals(
                     shippingBefore,
                     jdbc.queryForList("SELECT * FROM shipping_infos ORDER BY order_id"));

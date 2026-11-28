@@ -33,9 +33,9 @@ const navItems: NavItem[] = [
   { key: 'customers', label: 'Khách hàng', icon: 'groups', group: 'Tài khoản' },
   { key: 'staff', label: 'Nhân viên', icon: 'badge', group: 'Tài khoản' },
   { key: 'roles', label: 'Vai trò & quyền', icon: 'admin_panel_settings', group: 'Tài khoản' },
-  { key: 'audit', label: 'Audit', icon: 'history', group: 'Hệ thống' },
+  { key: 'audit', label: 'Nhật ký thao tác', icon: 'history', group: 'Hệ thống' },
   { key: 'reports', label: 'Báo cáo', icon: 'monitoring', group: 'Hệ thống' },
-  { key: 'vouchers', label: 'Voucher', icon: 'sell', group: 'Vận hành' },
+  { key: 'vouchers', label: 'Mã giảm giá', icon: 'sell', group: 'Vận hành' },
   { key: 'content', label: 'Nội dung', icon: 'article', group: 'Hệ thống' },
 ];
 
@@ -217,7 +217,7 @@ export const AdminScreen: React.FC = () => {
             <section role="alert" className="admin-state">
               <h1>Không có quyền truy cập</h1>
               <p>Tài khoản của bạn chưa được cấp quyền xem mục này.</p>
-              <button type="button" onClick={() => navigateAdmin('dashboard')}>
+              <button type="button" className="action-secondary" onClick={() => navigateAdmin('dashboard')}>
                 Về tổng quan
               </button>
             </section>

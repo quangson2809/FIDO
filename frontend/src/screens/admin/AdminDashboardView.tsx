@@ -5,7 +5,7 @@ import { DashboardAnalytics } from '../../features/report/components/ReportTabs'
 import { defaultReportRange } from '../../features/report/model/reportFilters';
 
 const modules = [
-  ['vouchers', 'Voucher', 'Chính sách ưu đãi và mã giảm giá', 'sell'],
+  ['vouchers', 'Mã giảm giá', 'Chính sách ưu đãi và mã giảm giá', 'sell'],
   ['categories', 'Danh mục', 'Phân loại sản phẩm', 'category'],
   ['brands', 'Thương hiệu', 'Quản lý thương hiệu', 'verified'],
   ['attributes', 'Thuộc tính', 'Quản lý thuộc tính và lựa chọn của sản phẩm', 'tune'],
@@ -18,7 +18,7 @@ const modules = [
   ['inward', 'Phiếu nhập', 'Đối chiếu phiếu và xác nhận nhập kho', 'move_to_inbox'],
   ['customers', 'Khách hàng', 'Tài khoản khách hàng và lịch sử đơn', 'groups'],
   ['staff', 'Nhân viên', 'Tài khoản nội bộ và vai trò', 'badge'],
-  ['audit', 'Audit', 'Nhật ký hành động hệ thống', 'history'],
+  ['audit', 'Nhật ký thao tác', 'Nhật ký hành động hệ thống', 'history'],
   ['reports', 'Báo cáo', 'Doanh số và số đơn theo trạng thái', 'monitoring'],
 ] as const;
 
@@ -52,7 +52,7 @@ export const AdminDashboardView: React.FC<{
               <p className="text-[9px] font-bold uppercase tracking-wider text-white/45">
                 Workspace
               </p>
-              <p className="text-xs font-semibold text-white">Admin Console</p>
+              <p className="text-xs font-semibold text-white">Trang quản trị</p>
             </div>
           </div>
         </div>

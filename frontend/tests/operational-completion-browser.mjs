@@ -201,7 +201,7 @@ try {
     await reports.getByRole('link', { name: 'OPS-REPORT', exact: true }).waitFor();
     await reports.getByRole('link', { name: /SLOW-10-DAYS/ }).waitFor();
     await page.goto('http://localhost:5196/admin/inventory'); await page.getByLabel('Số đếm COUNT-SKU').fill('3');
-    await page.getByRole('button', { name: 'Trang sau', exact: true }).click();
+    await page.getByRole('button', { name: 'Sau', exact: true }).click();
     await page.getByLabel('Số đếm COUNT-SECOND', { exact: true }).fill('1');
     await page.getByRole('region', { name: 'Kiểm kê hàng thực tế', exact: true }).getByText('COUNT-SKU: 3', { exact: false }).waitFor();
     await page.getByLabel('Nguyên nhân / ghi chú kiểm kê').fill('Đếm lại tại kho');
@@ -234,6 +234,15 @@ try {
     assert.equal(passwordChanges, 2);
     assert.equal(await page.evaluate(() => sessionStorage.getItem('fido.accessToken')), null);
     await page.goto('http://localhost:5196/account-recovery');
+    const sendOtp = page.getByRole('button', { name: 'Gửi mã OTP', exact: true });
+    const sendOtpStyle = await sendOtp.evaluate((button) => {
+      const style = getComputedStyle(button);
+      return { background: style.backgroundColor, height: button.getBoundingClientRect().height };
+    });
+    assert.equal(sendOtpStyle.background, 'rgb(11, 36, 25)');
+    assert.ok(sendOtpStyle.height >= 44);
+    assert.equal(await page.getByRole('main').count(), 1);
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), true);
     await page.getByLabel('Email tài khoản', { exact: true }).fill('owner@example.test');
     await page.getByRole('button', { name: 'Gửi mã OTP', exact: true }).click();
     await page.getByRole('status').filter({ hasText: 'Đã gửi mã OTP' }).waitFor();
@@ -283,5 +292,7 @@ try {
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth), false, `no horizontal overflow at ${width}`);
     assert.deepEqual(errors, []); await page.close();
   }
-  console.log(passwordOnly ? 'Password browser PASS: OTP verification, reset token, expiry/retry, email changes, profile password and logout at 375/1440px.' : 'Operational browser PASS: unavailable Cart recovery, pre-creation price consent, content lifecycle, Category/Brand reactivation, customer lock/unlock, receipt correction chain, report drilldown, counts across inventory pages, physical returns/history, password change and email OTP recovery at 375/1440px.');
+  console.log(passwordOnly
+    ? 'Kiểm tra mật khẩu thành công ở 375 và 1440 px: OTP, hết hạn, gửi lại, đặt mật khẩu và đăng xuất.'
+    : 'Kiểm tra các luồng khách hàng và vận hành thành công ở 375 và 1440 px.');
 } finally { await browser.close(); await server.close(); }

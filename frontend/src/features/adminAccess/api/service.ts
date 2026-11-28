@@ -57,7 +57,7 @@ export const adminAccessService = {
       orders: CustomerDetailDto['orders'];
     }>>(endpoint);
     if (!Array.isArray(response.data.addresses)) {
-      throw new TypeError('GET ' + endpoint + ': addresses must be an array');
+      throw new TypeError('GET ' + endpoint + ': danh sách địa chỉ phải là một mảng');
     }
     return {
       account: parseAccountResponse({ data: response.data.account }, 'GET ' + endpoint),

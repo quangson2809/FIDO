@@ -126,7 +126,7 @@ export function AdminProductCreateForm({
     if (pendingId !== null) {
       const id = pendingId;
       finish(id, true);
-      showToast('Product #' + id + ' đã được lưu. Đóng form không xóa Product.');
+      showToast('Sản phẩm #' + id + ' đã được lưu. Đóng form không xóa sản phẩm.');
     } else if (canDiscard()) onClose();
   };
   const submit = async (event: FormEvent<HTMLFormElement>) => {
@@ -165,12 +165,12 @@ export function AdminProductCreateForm({
           setPhase('upload_failed');
           onSaved(id);
           setError(getApiErrorMessage(failure, 'Chưa xác nhận được kết quả tải ảnh.'));
-          showToast('Product #' + id + ' đã tạo; chưa hoàn tất xác nhận tải ảnh.');
+          showToast('Sản phẩm #' + id + ' đã tạo; chưa hoàn tất xác nhận tải ảnh.');
           return;
         }
       }
       finish(id);
-      showToast('Đã hoàn tất Product #' + id + '.');
+      showToast('Đã hoàn tất Sản phẩm #' + id + '.');
     } catch (failure: unknown) {
       const apiError = normalizeApiError(failure);
       const fieldError = productCreateServerError(apiError.code);
@@ -225,13 +225,13 @@ export function AdminProductCreateForm({
     >
       <header className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h2 className="font-serif text-xl font-bold">Thông tin Product mới</h2>
+          <h2 className="font-serif text-xl font-bold">Thông tin sản phẩm mới</h2>
           <p className="text-sm text-[#606863]">
             Bắt đầu với SKU và giá bán. Lưu nháp để hoàn thiện sau.
           </p>
         </div>
-        <button type="button" disabled={busy} onClick={close} className="admin-secondary">
-          {pendingId !== null ? 'Đóng form (Product đã lưu)' : 'Đóng form'}
+        <button type="button" disabled={busy} onClick={close} className="action-secondary">
+          {pendingId !== null ? 'Đóng form (sản phẩm đã lưu)' : 'Đóng form'}
         </button>
       </header>
       <ol aria-label="Tiến trình tạo sản phẩm" className="flex flex-wrap gap-4 text-xs">
@@ -275,14 +275,14 @@ export function AdminProductCreateForm({
           </p>
           <button
             type="button"
-            className="admin-secondary"
+            className="action-secondary"
             onClick={() => onFindSku(form.sku.trim())}
           >
             Kiểm tra sản phẩm theo SKU
           </button>{' '}
           <button
             type="button"
-            className="admin-secondary"
+            className="action-secondary"
             onClick={() => {
               setPhase('idle');
               setError(null);
@@ -297,12 +297,12 @@ export function AdminProductCreateForm({
           <h3 className="font-semibold">1. Thông tin cơ bản</h3>
           <div className="grid gap-3 sm:grid-cols-2">
             {textField('sku', 'SKU *', 100)}
-            {textField('name', 'Tên Product', 255)}
+            {textField('name', 'Tên sản phẩm', 255)}
             {textField('sellingPrice', 'Giá bán (VND) *')}
             <label className="block space-y-1 text-sm">
-              <span className="block text-xs font-semibold">Trạng thái Product</span>
+              <span className="block text-xs font-semibold">Trạng thái sản phẩm</span>
               <select
-                aria-label="Trạng thái Product"
+                aria-label="Trạng thái sản phẩm"
                 value={form.status}
                 onChange={(event) => {
                   const status = Object.keys(statuses).find((key) => key === event.target.value);
@@ -342,7 +342,7 @@ export function AdminProductCreateForm({
               <span>Danh mục</span>
               <select
                 {...describe('categoryId')}
-                aria-label="Danh mục Product"
+                aria-label="Danh mục sản phẩm"
                 disabled={metaLoading || !catalogMeta}
                 value={form.categoryId}
                 onChange={(event) => field('categoryId', event.target.value)}
@@ -367,7 +367,7 @@ export function AdminProductCreateForm({
               <span>Thương hiệu</span>
               <select
                 {...describe('brandId')}
-                aria-label="Thương hiệu Product"
+                aria-label="Thương hiệu sản phẩm"
                 disabled={metaLoading || !catalogMeta}
                 value={form.brandId}
                 onChange={(event) => field('brandId', event.target.value)}
@@ -410,7 +410,7 @@ export function AdminProductCreateForm({
             id={productCreateControlId('attributes')}
             type="button"
             disabled={metaLoading}
-            className="text-xs underline"
+            className="action-secondary"
             onClick={onReloadMeta}
           >
             Tải lại thuộc tính và danh mục
@@ -440,7 +440,7 @@ export function AdminProductCreateForm({
                 Thuộc tính #{id}: lựa chọn #{value} chưa được tải.{' '}
                 <button
                   type="button"
-                  className="underline"
+                  className="action-secondary"
                   onClick={() => setDraft((current) => ({ ...current, [id]: '' }))}
                 >
                   Bỏ lựa chọn #{id}
@@ -453,7 +453,7 @@ export function AdminProductCreateForm({
             Thông tin bổ sung (slug, giá vốn, mô tả)
           </summary>
           <div className="mt-3 grid gap-3 sm:grid-cols-2">
-            {textField('slug', 'Slug', 200)}
+            {textField('slug', 'Đường dẫn', 200)}
             {textField('costPrice', 'Giá vốn (VND, tùy chọn)')}
           </div>
           <label className="mt-3 block space-y-1 text-sm">
@@ -477,7 +477,7 @@ export function AdminProductCreateForm({
           <span>Thêm ảnh JPEG, PNG hoặc WebP</span>
           <input
             id={productCreateControlId('images')}
-            aria-label="Ảnh Product mới"
+            aria-label="Chọn ảnh sản phẩm mới"
             aria-invalid={Boolean(errors.images || fileError)}
             aria-describedby={
               errors.images || fileError ? productCreateControlId('images') + '-error' : undefined
@@ -521,7 +521,7 @@ export function AdminProductCreateForm({
             type="button"
             disabled={busy}
             onClick={() => updateImages([])}
-            className="text-xs underline"
+            className="action-secondary"
           >
             Bỏ tất cả ảnh
           </button>
@@ -532,11 +532,11 @@ export function AdminProductCreateForm({
           role="status"
           className="space-y-2 rounded border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900"
         >
-          <p>Product #{pendingId} đã được tạo và tồn tại trong hệ thống.</p>
+          <p>Sản phẩm #{pendingId} đã được tạo và tồn tại trong hệ thống.</p>
           <p>
             {phase === 'uploading'
               ? 'Đang tải ảnh...'
-              : 'Chỉ còn bước tải ảnh. Nếu mất kết nối, hãy mở sản phẩm để kiểm tra gallery trước khi thử lại. Đóng form không xóa Product.'}
+              : 'Chỉ còn bước tải ảnh. Nếu mất kết nối, hãy mở sản phẩm để kiểm tra gallery trước khi thử lại. Đóng form không xóa sản phẩm.'}
           </p>
         </div>
       )}
@@ -575,26 +575,26 @@ export function AdminProductCreateForm({
           disabled={
             busy || phase === 'create_unconfirmed' || (pendingId !== null && !images.length)
           }
-          className="admin-primary"
+          className="action-primary"
           onClick={() => {
             if (pendingId === null) createAnother.current = false;
           }}
         >
           {phase === 'creating'
-            ? 'Đang tạo Product...'
+            ? 'Đang tạo sản phẩm...'
             : phase === 'uploading'
               ? 'Đang tải ảnh...'
               : pendingId !== null
                 ? 'Thử tải ảnh lại'
                 : form.status === 'DRAFT'
                   ? 'Lưu nháp'
-                  : 'Tạo Product'}
+                  : 'Tạo sản phẩm'}
         </button>
         {pendingId === null && (
           <button
             type="submit"
             disabled={busy || phase === 'create_unconfirmed'}
-            className="admin-secondary"
+            className="action-secondary"
             onClick={() => {
               createAnother.current = true;
             }}
@@ -602,21 +602,21 @@ export function AdminProductCreateForm({
             Lưu và tạo tiếp
           </button>
         )}
-        <button type="button" disabled={busy} onClick={close} className="admin-secondary">
+        <button type="button" disabled={busy} onClick={close} className="action-secondary">
           {pendingId !== null ? 'Hoàn tất, không tải thêm ảnh' : 'Hủy'}
         </button>
         {pendingId !== null && (
           <button
             type="button"
             disabled={busy}
-            className="admin-secondary"
+            className="action-secondary"
             onClick={() => {
               const id = pendingId;
               finish(id, true);
               onOpen(id);
             }}
           >
-            Mở Product đã tạo
+            Mở sản phẩm đã tạo
           </button>
         )}
       </div>

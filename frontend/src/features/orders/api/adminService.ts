@@ -7,9 +7,30 @@ import type {
   OrderActionInput,
   OrderSummaryDto,
   PaymentAction,
+  OrderOperation,
+  ReceiveReturnInput,
+  ReturnReceipt,
 } from '../types';
 
 export const adminOrderService = {
+  async listReturnReceipts(orderId: number) {
+    const result = await apiClient.get<ApiResponse<ReturnReceipt[]>>(
+      `/admin/orders/${orderId}/return-receipts`,
+    );
+    return result.data;
+  },
+
+  async listHistory(orderId: number) {
+    const result = await apiClient.get<ApiResponse<OrderOperation[]>>(
+      `/admin/orders/${orderId}/history`,
+    );
+    return result.data;
+  },
+
+  async receiveReturn(orderId: number, input: ReceiveReturnInput) {
+    await apiClient.post(`/admin/orders/${orderId}/return-receipts`, input);
+  },
+
   async list(query: AdminOrderListQuery = {}) {
     const response = await apiClient.get<ApiListResponse<OrderSummaryDto>>('/admin/orders', {
       params: query,

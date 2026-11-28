@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useState } from 'react';
+import { Pagination } from '../../shared/admin/Pagination';
 import { QueryFeedback } from '../../shared/admin/QueryFeedback';
 import { useRemoteQuery } from '../../shared/hooks/useRemoteQuery';
 import { catalogService } from '../../features/catalog/api/service';
@@ -101,7 +102,7 @@ export const AdminProductsView: React.FC<AdminProductsViewProps> = ({
     event.preventDefault();
     const parent = optionalId(parentFilterInput);
     if (parent === undefined) {
-      setError('Bộ lọc Product cha phải là số nguyên dương.');
+      setError('Bộ lọc Sản phẩm cha phải là số nguyên dương.');
       return;
     }
     setPage(1);
@@ -113,7 +114,7 @@ export const AdminProductsView: React.FC<AdminProductsViewProps> = ({
   const openProduct = (id: number, edit = false) => {
     const callback = edit ? (onEditProduct ?? onSelectProduct) : (onSelectProduct ?? onEditProduct);
     if (callback) callback(String(id));
-    else onNavigateTab?.('product-detail', 'Chi tiết Product #' + id);
+    else onNavigateTab?.('product-detail', 'Chi tiết Sản phẩm #' + id);
   };
 
   return (
@@ -126,8 +127,8 @@ export const AdminProductsView: React.FC<AdminProductsViewProps> = ({
           </p>
         </div>
         {canWrite && !showCreate && (
-          <button type="button" onClick={() => setShowCreate(true)} className="admin-primary">
-            Thêm Product
+          <button type="button" onClick={() => setShowCreate(true)} className="action-primary">
+            Thêm sản phẩm
           </button>
         )}
       </header>
@@ -142,7 +143,7 @@ export const AdminProductsView: React.FC<AdminProductsViewProps> = ({
           {metaError}
           <button
             type="button"
-            className="ml-2 font-semibold underline"
+            className="mt-2 action-secondary"
             disabled={metaLoading}
             onClick={() => setMetaRevision((value) => value + 1)}
           >
@@ -201,10 +202,10 @@ export const AdminProductsView: React.FC<AdminProductsViewProps> = ({
           className="border border-[#D9DDD6] bg-white px-3 py-2 text-sm"
         >
           <option value="">Tất cả trạng thái</option>
-          <option value="DRAFT">DRAFT</option>
-          <option value="ACTIVE">ACTIVE</option>
-          <option value="INACTIVE">INACTIVE</option>
-          <option value="ARCHIVED">ARCHIVED</option>
+          <option value="DRAFT">Bản nháp</option>
+          <option value="ACTIVE">Đang bán</option>
+          <option value="INACTIVE">Ngừng bán</option>
+          <option value="ARCHIVED">Đã lưu trữ</option>
         </select>
         <select
           aria-label="Lọc danh mục"
@@ -239,11 +240,11 @@ export const AdminProductsView: React.FC<AdminProductsViewProps> = ({
           ))}
         </select>
         <input
-          aria-label="Lọc Product cha ID"
+          aria-label="Lọc theo mã sản phẩm cha"
           type="number"
           min="1"
           step="1"
-          placeholder="Product cha ID"
+          placeholder="Mã sản phẩm cha"
           value={parentFilterInput}
           onChange={(event) => setParentFilterInput(event.target.value)}
           className="w-36 border border-[#D9DDD6] px-3 py-2 text-sm"
@@ -261,7 +262,7 @@ export const AdminProductsView: React.FC<AdminProductsViewProps> = ({
           <option value="20">20 / trang</option>
           <option value="50">50 / trang</option>
         </select>
-        <button type="submit" className="admin-secondary">
+        <button type="submit" className="action-secondary">
           Tìm kiếm
         </button>
       </form>
@@ -269,12 +270,12 @@ export const AdminProductsView: React.FC<AdminProductsViewProps> = ({
       <QueryFeedback
         loading={list.loading}
         error={
-          list.error ? getApiErrorMessage(list.error, 'Không thể tải danh sách Product.') : null
+          list.error ? getApiErrorMessage(list.error, 'Không thể tải danh sách sản phẩm.') : null
         }
         onRetry={list.reload}
       />
       {!list.loading && !list.error && products.length === 0 && (
-        <p className="admin-state">Không có Product phù hợp.</p>
+        <p className="admin-state">Không có sản phẩm phù hợp.</p>
       )}
       {products.length > 0 && (
         <AdminProductTable
@@ -284,38 +285,14 @@ export const AdminProductsView: React.FC<AdminProductsViewProps> = ({
           onEdit={(id) => openProduct(id, true)}
         />
       )}
-      {pagination && (
-        <div className="flex flex-wrap items-center justify-between gap-3 text-sm">
-          <span>
-            Trang {pagination.page} / {pagination.total_pages} · {pagination.total} Product
-          </span>
-          <div className="flex gap-2">
-            <button
-              type="button"
-              disabled={list.loading || page <= 1}
-              onClick={() => setPage((current) => current - 1)}
-              className="admin-secondary"
-            >
-              Trước
-            </button>
-            <button
-              type="button"
-              disabled={list.loading || page >= pagination.total_pages}
-              onClick={() => setPage((current) => current + 1)}
-              className="admin-secondary"
-            >
-              Sau
-            </button>
-          </div>
-        </div>
-      )}
+      <Pagination meta={pagination} loading={list.loading} onPage={setPage} />
       {lastCreatedId !== null && (
         <div className="flex items-center gap-3 border border-[#C8DDCC] bg-[#EEF6EE] p-3 text-sm">
-          <span>Product #{lastCreatedId} đã được tạo.</span>
+          <span>Sản phẩm #{lastCreatedId} đã được tạo.</span>
           <button
             type="button"
             onClick={() => openProduct(lastCreatedId, true)}
-            className="font-bold underline"
+            className="action-secondary"
           >
             Mở chi tiết
           </button>

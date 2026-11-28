@@ -396,7 +396,7 @@ await page.route('**/api/v1/**', async (route) => {
   return send(pagination([]));
 });
 const goto = async (path) => {
-  console.log('Check', path);
+  console.log('Đang kiểm tra', path);
   await page.goto(`http://localhost:5180${path}`, { waitUntil: 'domcontentloaded' });
   await page.getByText('Hệ thống quản trị', { exact: true }).waitFor();
 };
@@ -505,7 +505,7 @@ try {
   await page.getByText('Đã xác nhận nhập kho.', { exact: true }).waitFor();
   assert.equal(writes.length, writeCount + 1);
   await page.getByRole('button', { name: 'Phiếu mới', exact: true }).first().click();
-  assert.equal(await page.getByLabel('Product ID dòng 1', { exact: true }).count(), 0);
+  assert.equal(await page.getByLabel('mã sản phẩm dòng 1', { exact: true }).count(), 0);
   await page.getByLabel('Chọn nhà cung cấp', { exact: true }).selectOption('1');
   await page.getByRole('button', { name: 'Tạo bản nháp', exact: true }).click();
   await page.getByRole('alert').filter({ hasText: 'Chọn nhà cung cấp ACTIVE và SKU' }).waitFor();
@@ -540,29 +540,29 @@ try {
   await page.getByLabel('Số lượng nhận dòng 1', { exact: true }).fill('3');
   await page.getByLabel('Giá vốn VND dòng 1', { exact: true }).fill('25000');
   await page.getByRole('button', { name: 'Tạo bản nháp', exact: true }).click();
-  await page.getByText('Đã tạo phiếu nhập DRAFT.', { exact: true }).waitFor();
+  await page.getByText('Đã tạo bản nháp phiếu nhập.', { exact: true }).waitFor();
   const receiptWrite = writes.find((entry) => entry.path === '/admin/goods-receipts');
   assert.deepEqual(receiptWrite.body, { supplier_id: 1, items: [
     { product_id: 2, quantity_received: 3, unit_cost: 25000 },
     { product_id: 1, quantity_received: 1, unit_cost: 0 },
-  ] }, 'SKU selection persists the exact selected Product IDs through the existing API');
+  ] }, 'SKU selection persists the exact selected mã sản phẩm through the existing API');
   await page.reload();
   await page.getByRole('row').filter({ hasText: 'GR-002' }).getByRole('button', { name: 'Chi tiết', exact: true }).click();
   await page.getByText('SKU: TEE-L-WHITE', { exact: true }).waitFor();
   await page.getByLabel('Số lượng nhận dòng 1', { exact: true }).fill('4');
   await page.getByRole('button', { name: 'Lưu bản nháp', exact: true }).click();
-  await page.getByText('Đã cập nhật phiếu nhập DRAFT.', { exact: true }).waitFor();
+  await page.getByText('Đã cập nhật bản nháp phiếu nhập.', { exact: true }).waitFor();
   assert.equal(writes.filter((entry) => entry.path === '/admin/goods-receipts/2').at(-1).body.items[0].product_id, 2);
   await goto('/admin/reports');
   await page.getByText('123.456₫').first().waitFor();
   reportError = true;
   await page.getByRole('navigation', { name: 'Loại báo cáo' }).getByRole('button', { name: 'Đơn hàng', exact: true }).click();
-  await page.getByRole('alert').waitFor();
-  assert.equal(await page.getByText('123.456₫').count(), 0, 'stale report hidden');
+  await page.getByRole('alert').filter({ hasText: 'Báo cáo lỗi' }).waitFor();
+  assert.equal(await page.getByText('123.456₫').count(), 0, 'Không hiển thị số liệu từ báo cáo trước');
   await goto('/admin/products/1');
   await page.getByRole('button', { name: 'Chỉnh sửa', exact: true }).click();
   assert.equal(await page.getByLabel('Giá trị thuộc tính MATERIAL').inputValue(), '101',
-    'editing an ACTIVE Product preserves its required Option selection');
+    'editing an ACTIVE sản phẩm preserves its required Option selection');
   const price = page.getByRole('spinbutton', { name: 'Giá bán (VND)' });
   await price.fill('250000');
   await page.getByRole('button', { name: 'Lưu', exact: true }).click();
@@ -575,7 +575,7 @@ try {
     && !Object.hasOwn(productPatch, 'attribute_value_ids'),
     'price-only PATCH must omit untouched Option-backed Attribute values');
   assert.equal(product.attribute_values[0].attribute_value_id, 101,
-    'price-only PATCH retains the existing Product Option selection');
+    'price-only PATCH retains the existing sản phẩm Option selection');
   await goto('/admin/orders/1');
   const beforeAction = writes.length;
   await withConfirm(() => page.getByRole('button', { name: 'Xác nhận', exact: true }).click(), 'dismiss');
@@ -693,14 +693,14 @@ try {
   assert.equal(await voucherEditor.getByRole('combobox', { name: 'Loại giảm', exact: true }).isDisabled(), true);
   assert.equal(await voucherEditor.getByLabel('Giá trị giảm (VND)', { exact: true }).isDisabled(), true);
   await voucherEditor.getByRole('combobox', { name: 'Trạng thái', exact: true }).selectOption('INACTIVE');
-  await voucherEditor.getByRole('button', { name: 'Lưu voucher', exact: true }).click();
-  await page.getByText('Đã lưu voucher.', { exact: true }).waitFor();
+  await voucherEditor.getByRole('button', { name: 'Lưu mã giảm giá', exact: true }).click();
+  await page.getByText('Đã lưu mã giảm giá.', { exact: true }).waitFor();
   assert.deepEqual(writes.filter((entry) => entry.path === '/admin/vouchers/27').at(-1).body,
     { status: 'INACTIVE' });
-  await page.getByRole('button', { name: 'Tạo voucher', exact: true }).click();
-  await voucherEditor.getByLabel('Mã voucher', { exact: true }).fill('NEW10K');
+  await page.getByRole('button', { name: 'Tạo mã giảm giá', exact: true }).click();
+  await voucherEditor.getByLabel('Mã giảm giá', { exact: true }).fill('NEW10K');
   await voucherEditor.getByLabel('Giá trị giảm (VND)', { exact: true }).fill('10000');
-  await voucherEditor.getByRole('button', { name: 'Lưu voucher', exact: true }).click();
+  await voucherEditor.getByRole('button', { name: 'Lưu mã giảm giá', exact: true }).click();
   await page.getByRole('cell', { name: 'NEW10K', exact: true }).waitFor();
   assert.deepEqual(writes.filter((entry) => entry.path === '/admin/vouchers').at(-1).body,
     { code: 'NEW10K', discount_type: 'FIXED', discount_value: 10000, minimum_order_value: 0,
@@ -778,7 +778,7 @@ try {
   await goto('/admin/products');
   await page.getByRole('heading', { name: 'Không có quyền truy cập' }).waitFor();
   assert.deepEqual(errors, []);
-  console.log('Admin UX browser regression: PASS');
+  console.log('Đã kiểm tra giao diện quản trị trên trình duyệt');
 } catch (failure) {
   await page.screenshot({ path: '/tmp/fido-admin-failure.png', fullPage: true });
   console.error(await page.locator('body').innerText());
