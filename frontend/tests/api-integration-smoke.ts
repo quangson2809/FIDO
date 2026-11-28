@@ -5,6 +5,7 @@ import assert from 'node:assert/strict';
 import { createServer, type IncomingMessage, type ServerResponse } from 'node:http';
 import { authService } from '../src/features/auth/api/service';
 import { profileService } from '../src/features/auth/api/profileService';
+import { securityService } from '../src/features/auth/api/securityService';
 import { cartService } from '../src/features/cart/api/service';
 import { catalogService } from '../src/features/catalog/api/service';
 import { contentService } from '../src/features/content/api/service';
@@ -42,6 +43,7 @@ const requireBearer = (request: IncomingMessage): void => {
 
 let capturedRegistrationBody: unknown;
 let capturedLoginBody: unknown;
+const passwordRequests: { path: string; body: unknown }[] = [];
 let capturedAttributeCreateBody: unknown;
 let capturedAttributePatchBody: unknown;
 let capturedOptionCreateBody: unknown;
@@ -64,6 +66,22 @@ const contentDetail = { ...contentSummary, content: 'Saved draft text', updated_
 const adminWrites: { path: string; method: string; body: unknown }[] = [];
 const server = createServer((request, response) => {
   const url = new URL(request.url ?? '/', 'http://localhost');
+
+  if (request.method === 'POST' && ['/api/v1/email/send-otp', '/api/v1/auth/email/verify-otp', '/api/v1/auth/password-reset/confirm'].includes(url.pathname)) {
+    assert.equal(request.headers.authorization, undefined);
+    let raw = '';
+    request.on('data', (chunk: Buffer) => { raw += chunk.toString(); });
+    request.on('end', () => {
+      passwordRequests.push({ path: url.pathname, body: JSON.parse(raw) });
+      if (url.pathname.endsWith('/verify-otp')) {
+        writeJson(response, 200, { data: { reset_token: 'reset-smoke-token', expires_in: 120 } });
+      } else {
+        response.writeHead(url.pathname.endsWith('/send-otp') ? 202 : 204);
+        response.end();
+      }
+    });
+    return;
+  }
 
   if (url.pathname === '/api/v1/admin/access-control') {
     requireBearer(request); writeJson(response, 200, { data: { roles: [adminRole], permissions: [adminPermission] } }); return;
@@ -568,6 +586,16 @@ try {
     phone: '0909000001',
     password: 'Fido@123',
   });
+
+  await securityService.sendOtp(account.email);
+  const resetGrant = await securityService.verifyOtp(account.email, '012345');
+  assert.deepEqual(resetGrant, { reset_token: 'reset-smoke-token', expires_in: 120 });
+  await securityService.reset(resetGrant.reset_token, 'Reset-password-123', 'Reset-password-123');
+  assert.deepEqual(passwordRequests, [
+    { path: '/api/v1/email/send-otp', body: { email: account.email } },
+    { path: '/api/v1/auth/email/verify-otp', body: { email: account.email, otp: '012345' } },
+    { path: '/api/v1/auth/password-reset/confirm', body: { reset_token: 'reset-smoke-token', password: 'Reset-password-123', confirm_password: 'Reset-password-123' } },
+  ]);
 
   const optionOnlyMeta = await adminCatalogMetaService.getMeta();
   assert.equal('attribute_types' in optionOnlyMeta, false);

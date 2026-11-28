@@ -59,14 +59,16 @@ Owner amendments, 2026-11-27/28: OTP is used only to prove account ownership bef
 | Method | Route | Request | Access / result |
 |---|---|---|---|
 | POST | `/email/send-otp` | `{email}` in JSON body only | Public; 202 after SMTP send succeeds |
-| POST | `/auth/email/verify-otp` | `{email,otp}` | Public; 204 when the code is valid |
-| POST | `/auth/password-reset/confirm` | `{email,otp,password,confirm_password}` | Public; 204 after replacing the password |
+| POST | `/auth/email/verify-otp` | `{email,otp}` | Public; 200 `{data:{reset_token,expires_in}}` after consuming the OTP |
+| POST | `/auth/password-reset/confirm` | `{reset_token,password,confirm_password}` | Public; 204 after replacing the password; account comes from the reset token |
 | POST | `/me/password` | `{otp,password,confirm_password}` | JWT owner; 204 after replacing their password |
 
 - OTPs have six digits and expire after two minutes. They live only in the existing in-memory storage, bound to account ID and normalized saved email. A successful resend replaces the old code; a failed send leaves the previous code intact.
-- Verification alone does not grant authority to change a password. The final password command must include the OTP and checks it again, then consumes it once. No email-verification flag or login OTP is introduced.
+- Successful verification consumes the OTP and issues a random UUID reset token. TokenService keeps its account ID and expiry in an in-memory Map. The final password command looks up that token, checks expiry and the account's ACTIVE status, then replaces the password and removes the token. Reset tokens cannot authenticate JWT-protected routes. No email-verification flag or login OTP is introduced.
+- The local learning implementation uses the existing TokenService for access JWTs and reset tokens, without another token service or transaction callbacks. PASSWORD_RESET_TOKEN_TTL_SECONDS configures the reset lifetime in seconds (default 120). Restarting the server discards pending reset tokens. Concurrency and commit-failure recovery for these in-memory credentials are outside this requested slice.
 - Public email recovery rejects missing/inactive accounts and ambiguous email matches instead of selecting an arbitrary account. Profile change derives the target account from JWT, never a body email.
 - Both commands reuse the existing password hashing/validation, advance `auth_version`, and audit the password change in its transaction. Public recovery records a system audit event; authenticated callers retain their actual actor. No password or OTP is audited.
+- The recovery form progresses through email, OTP verification and new-password input. Changing email or successfully resending OTP clears the reset token held in the form. The profile password form continues to submit OTP with the new password under its existing JWT owner.
 - No database schema change is needed. Existing historical recovery tables/columns are left in place; the old link-based endpoints and UI are replaced by this OTP contract. Restarting the server discards pending codes.
 
 - `PATCH /admin/customers/{customerId}/status`: `{status:"LOCKED"|"ACTIVE",reason}`; CUSTOMER_WRITE or SUPERADMIN. Reason required; audit records actor/time. Targets must be customers and not privileged ADMIN/SUPERADMIN accounts (those continue through protected staff management). Lock/unlock revokes old JWTs; historical Orders stay intact. CUSTOMER_WRITE is seeded for SUPERADMIN only; no employee grant matrix is invented.

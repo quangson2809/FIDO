@@ -1,12 +1,14 @@
 package com.fido.modules.account.controller;
 
+import com.fido.common.response.ApiResponse;
+import com.fido.modules.account.dto.request.EmailRequest;
+import com.fido.modules.account.dto.request.OtpVerificationRequest;
+import com.fido.modules.account.dto.request.PasswordChangeRequest;
+import com.fido.modules.account.dto.request.PasswordResetRequest;
+import com.fido.modules.account.dto.response.PasswordResetTokenResponse;
 import com.fido.modules.account.service.identity.AccountSecurityService;
 
 import jakarta.validation.Valid;
-import jakarta.validation.constraints.Email;
-import jakarta.validation.constraints.NotBlank;
-import jakarta.validation.constraints.Pattern;
-import jakarta.validation.constraints.Size;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
@@ -26,23 +28,6 @@ public class AccountSecurityController {
         this.security = security;
     }
 
-    public record EmailRequest(@NotBlank @Email @Size(max = 254) String email) {}
-
-    public record OtpVerification(
-            @NotBlank @Email @Size(max = 254) String email,
-            @NotBlank @Pattern(regexp = "[0-9]{6}") String otp) {}
-
-    public record PasswordChange(
-            @NotBlank @Pattern(regexp = "[0-9]{6}") String otp,
-            @NotBlank @Size(min = 8, max = 128) String password,
-            @NotBlank @Size(min = 8, max = 128) String confirm_password) {}
-
-    public record PasswordReset(
-            @NotBlank @Email @Size(max = 254) String email,
-            @NotBlank @Pattern(regexp = "[0-9]{6}") String otp,
-            @NotBlank @Size(min = 8, max = 128) String password,
-            @NotBlank @Size(min = 8, max = 128) String confirm_password) {}
-
     @PostMapping("/email/send-otp")
     @ResponseStatus(HttpStatus.ACCEPTED)
     public void sendOtp(@Valid @RequestBody EmailRequest request) {
@@ -50,26 +35,23 @@ public class AccountSecurityController {
     }
 
     @PostMapping("/auth/email/verify-otp")
-    @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void verify(@Valid @RequestBody OtpVerification request) {
-        security.verifyOtp(request.email(), request.otp());
+    public ApiResponse<PasswordResetTokenResponse> verify(
+            @Valid @RequestBody OtpVerificationRequest request) {
+        return ApiResponse.of(security.verifyOtp(request.email(), request.otp()));
     }
 
     @PostMapping("/auth/password-reset/confirm")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void reset(@AuthenticationPrincipal Jwt jwt, @Valid @RequestBody PasswordReset request) {
+    public void reset(
+            @AuthenticationPrincipal Jwt jwt, @Valid @RequestBody PasswordResetRequest request) {
         security.resetPassword(
-                request.email(),
-                request.otp(),
-                request.password(),
-                request.confirm_password(),
-                jwt != null);
+                request.reset_token(), request.password(), request.confirm_password(), jwt != null);
     }
 
     @PostMapping("/me/password")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void change(
-            @AuthenticationPrincipal Jwt jwt, @Valid @RequestBody PasswordChange request) {
+            @AuthenticationPrincipal Jwt jwt, @Valid @RequestBody PasswordChangeRequest request) {
         security.changePassword(
                 Long.parseLong(jwt.getSubject()),
                 request.otp(),

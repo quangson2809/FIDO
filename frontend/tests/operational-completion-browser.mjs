@@ -13,14 +13,17 @@ try {
     const errors = []; page.on('pageerror', e => errors.push(e.message));
     // The fixture deliberately returns 400/409; external artwork/fonts may be unavailable in CI.
     page.on('console', message => { if (message.type() === 'error' && !message.text().startsWith('Failed to load resource:')) errors.push(message.text()); });
-    await page.addInitScript(() => sessionStorage.setItem('fido.accessToken', 'fixture'));
+    await page.addInitScript(() => sessionStorage.setItem(
+      'fido.accessToken', location.pathname === '/account-recovery' ? 'expired-token' : 'fixture',
+    ));
     const fixture = storefrontFixture(); fixture.state.quantity = 1;
     const profile = { ...structuredClone(me), roles: [{ id: 1, code: 'SUPERADMIN', name: 'Quản trị', description: null, status: 'ACTIVE' }] };
     profile.account.email = 'owner@example.test';
     const metadata = structuredClone(meta);
     const customer = { ...structuredClone(me.account), id: 2 };
     const receipt = { receipt_id: 1, receipt_code: 'GR-OPS', supplier_id: 1, warehouse_id: 1, receipt_status: 'CONFIRMED', confirmed_at: date, created_at: date, updated_at: date, created_by_account_id: 1, confirmed_by_account_id: 1, items: [{ receipt_item_id: 1, product_id: 1, quantity_received: 2, unit_cost: 1000 }] };
-    const corrections = []; let verificationRequests = 0, passwordChanges = 0, passwordResets = 0;
+    const corrections = []; let verificationRequests = 0, otpVerifications = 0, passwordChanges = 0, passwordResets = 0;
+    let resetToken = null;
     const orderFilters = [];
     const pagination = data => ({ data, meta: { page: 1, page_size: 20, total: data.length, total_pages: 1 } });
     let blocked = true, price = 200000, attempts = 0, committed = 0, count = null;
@@ -41,6 +44,15 @@ try {
         assert.ok([profile.account.email, 'owner@example.test'].includes(data.email));
         verificationRequests++;
         return route.fulfill({ status: 202, body: '' });
+      }
+      if (path === '/auth/email/verify-otp') {
+        assert.equal(request.headers().authorization, undefined);
+        assert.equal(data.email, 'owner@example.test');
+        otpVerifications++;
+        if (data.otp === '999999') return send({ code: 'OTP_EXPIRED', message: 'Mã xác nhận đã hết hạn sau 2 phút.' }, 400);
+        assert.equal(data.otp, '012345');
+        resetToken = `reset-fixture-${otpVerifications}`;
+        return send({ data: { reset_token: resetToken, expires_in: 120 } });
       }
       if (path === '/me/password') {
         passwordChanges++;
@@ -115,12 +127,11 @@ try {
       if (path === '/admin/stocktakes/1/actions') { assert.equal(data.action, 'CONFIRM'); count.status = 'CONFIRMED'; count.confirmed_by = 1; count.confirmed_at = date; return send({ data: count }); }
       if (path === '/auth/password-reset/confirm') {
         assert.equal(request.headers().authorization, undefined);
-        assert.equal(data.email, 'owner@example.test');
-        assert.equal(data.password, 'Reset-password-123');
-        assert.equal(data.confirm_password, data.password);
+        assert.deepEqual(data, {
+          reset_token: resetToken, password: 'Reset-password-123', confirm_password: 'Reset-password-123',
+        });
         passwordResets++;
-        if (data.otp === '999999') return send({ code: 'OTP_EXPIRED', message: 'Mã xác nhận đã hết hạn sau 2 phút.' }, 400);
-        assert.equal(data.otp, '012345');
+        if (passwordResets === 1) return send({ code: 'PASSWORD_RESET_TOKEN_EXPIRED', message: 'Phiên đặt lại mật khẩu đã hết hạn. Vui lòng yêu cầu OTP mới.' }, 400);
         return route.fulfill({ status: 204, body: '' });
       }
       return fixture.handler(route);
@@ -222,25 +233,55 @@ try {
     await page.waitForURL('**/login');
     assert.equal(passwordChanges, 2);
     assert.equal(await page.evaluate(() => sessionStorage.getItem('fido.accessToken')), null);
-    await page.evaluate(() => sessionStorage.setItem('fido.accessToken', 'expired-token'));
     await page.goto('http://localhost:5196/account-recovery');
     await page.getByLabel('Email tài khoản', { exact: true }).fill('owner@example.test');
     await page.getByRole('button', { name: 'Gửi mã OTP', exact: true }).click();
     await page.getByRole('status').filter({ hasText: 'Đã gửi mã OTP' }).waitFor();
+    assert.equal(await page.getByLabel('Mật khẩu mới', { exact: true }).count(), 0);
     await page.getByLabel('Mã OTP', { exact: true }).fill('999999');
-    await page.getByLabel('Mật khẩu mới', { exact: true }).fill('Reset-password-123');
-    await page.getByLabel('Nhập lại mật khẩu mới', { exact: true }).fill('Reset-password-123');
-    await page.getByRole('button', { name: 'Đặt mật khẩu mới', exact: true }).click();
+    await page.getByRole('button', { name: 'Xác minh OTP', exact: true }).click();
     await page.getByRole('alert').filter({ hasText: 'Mã xác nhận đã hết hạn' }).waitFor();
+    assert.equal(await page.getByLabel('Mật khẩu mới', { exact: true }).count(), 0);
     await page.getByRole('button', { name: 'Gửi lại mã OTP', exact: true }).click();
     await page.getByRole('status').filter({ hasText: 'Đã gửi mã OTP' }).waitFor();
     await page.getByLabel('Mã OTP', { exact: true }).fill('012345');
+    await page.getByRole('button', { name: 'Xác minh OTP', exact: true }).click();
+    await page.getByRole('status').filter({ hasText: 'Đã xác minh email' }).waitFor();
+    assert.equal(await page.getByLabel('Mã OTP', { exact: true }).count(), 0);
+    assert.equal(await page.evaluate(() => sessionStorage.getItem('fido.accessToken')), 'expired-token');
+
+    // Đổi email phải quay về bước gửi OTP và bỏ quyền reset đang giữ trong form.
+    await page.getByLabel('Email tài khoản', { exact: true }).fill('other@example.test');
+    await page.getByLabel('Mật khẩu mới', { exact: true }).waitFor({ state: 'detached' });
+    await page.getByLabel('Email tài khoản', { exact: true }).fill('owner@example.test');
+    await page.getByRole('button', { name: 'Gửi mã OTP', exact: true }).click();
+    await page.getByRole('status').filter({ hasText: 'Đã gửi mã OTP' }).waitFor();
+    await page.getByLabel('Mã OTP', { exact: true }).fill('012345');
+    await page.getByRole('button', { name: 'Xác minh OTP', exact: true }).click();
+    await page.getByRole('status').filter({ hasText: 'Đã xác minh email' }).waitFor();
+    await page.getByLabel('Mật khẩu mới', { exact: true }).fill('Reset-password-123');
+    await page.getByLabel('Nhập lại mật khẩu mới', { exact: true }).fill('Different-password-123');
+    await page.getByRole('button', { name: 'Đặt mật khẩu mới', exact: true }).click();
+    await page.getByRole('alert').filter({ hasText: 'Hai mật khẩu mới chưa khớp.' }).waitFor();
+    assert.equal(passwordResets, 0);
+    await page.getByLabel('Nhập lại mật khẩu mới', { exact: true }).fill('Reset-password-123');
+    await page.getByRole('button', { name: 'Đặt mật khẩu mới', exact: true }).click();
+    await page.getByRole('alert').filter({ hasText: 'Phiên đặt lại mật khẩu đã hết hạn' }).waitFor();
+    await page.getByRole('button', { name: 'Gửi lại mã OTP', exact: true }).click();
+    await page.getByRole('status').filter({ hasText: 'Đã gửi mã OTP' }).waitFor();
+    assert.equal(await page.getByLabel('Mật khẩu mới', { exact: true }).count(), 0);
+    await page.getByLabel('Mã OTP', { exact: true }).fill('012345');
+    await page.getByRole('button', { name: 'Xác minh OTP', exact: true }).click();
+    await page.getByRole('status').filter({ hasText: 'Đã xác minh email' }).waitFor();
+    await page.getByLabel('Mật khẩu mới', { exact: true }).fill('Reset-password-123');
+    await page.getByLabel('Nhập lại mật khẩu mới', { exact: true }).fill('Reset-password-123');
     await page.getByRole('button', { name: 'Đặt mật khẩu mới', exact: true }).click();
     await page.getByRole('status').filter({ hasText: 'Đã đổi mật khẩu.' }).waitFor();
     assert.equal(passwordResets, 2);
-    assert.equal(verificationRequests, 3);
+    assert.equal(otpVerifications, 4);
+    assert.equal(verificationRequests, 5);
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth), false, `no horizontal overflow at ${width}`);
     assert.deepEqual(errors, []); await page.close();
   }
-  console.log('Operational browser PASS: unavailable Cart recovery, pre-creation price consent, content lifecycle, Category/Brand reactivation, customer lock/unlock, receipt correction chain, report drilldown, counts across inventory pages, physical returns/history, password change and email OTP recovery at 375/1440px.');
+  console.log(passwordOnly ? 'Password browser PASS: OTP verification, reset token, expiry/retry, email changes, profile password and logout at 375/1440px.' : 'Operational browser PASS: unavailable Cart recovery, pre-creation price consent, content lifecycle, Category/Brand reactivation, customer lock/unlock, receipt correction chain, report drilldown, counts across inventory pages, physical returns/history, password change and email OTP recovery at 375/1440px.');
 } finally { await browser.close(); await server.close(); }

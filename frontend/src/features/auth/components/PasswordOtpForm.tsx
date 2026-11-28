@@ -12,6 +12,7 @@ export function PasswordOtpForm({ email, authenticated = false, onComplete }: Pr
   const [enteredEmail, setEnteredEmail] = useState('');
   const [sentTo, setSentTo] = useState<string | null>(null);
   const [otp, setOtp] = useState('');
+  const [resetToken, setResetToken] = useState<string | null>(null);
   const [password, setPassword] = useState('');
   const [repeat, setRepeat] = useState('');
   const [busy, setBusy] = useState(false);
@@ -30,6 +31,9 @@ export function PasswordOtpForm({ email, authenticated = false, onComplete }: Pr
       await securityService.sendOtp(targetEmail);
       setSentTo(targetEmail);
       setOtp('');
+      setResetToken(null);
+      setPassword('');
+      setRepeat('');
       setMessage('Đã gửi mã OTP về email. Mã có hiệu lực trong 2 phút.');
     } catch (cause: unknown) {
       setError(getStorefrontErrorMessage(cause, 'Chưa gửi được mã OTP. Vui lòng thử lại.'));
@@ -46,7 +50,8 @@ export function PasswordOtpForm({ email, authenticated = false, onComplete }: Pr
       await sendOtp();
       return;
     }
-    if (password !== repeat) {
+    const verifyingOtp = !authenticated && !resetToken;
+    if (!verifyingOtp && password !== repeat) {
       setError('Hai mật khẩu mới chưa khớp.');
       return;
     }
@@ -54,14 +59,24 @@ export function PasswordOtpForm({ email, authenticated = false, onComplete }: Pr
     setBusy(true);
     setError(null);
     try {
+      if (verifyingOtp) {
+        const response = await securityService.verifyOtp(targetEmail, otp);
+        setResetToken(response.reset_token);
+        setOtp('');
+        setMessage('Đã xác minh email. Vui lòng nhập mật khẩu mới.');
+        return;
+      }
       if (authenticated) await securityService.changePassword(otp, password, repeat);
-      else await securityService.reset(targetEmail, otp, password, repeat);
+      else if (resetToken) await securityService.reset(resetToken, password, repeat);
       setOtp('');
+      setResetToken(null);
       setPassword('');
       setRepeat('');
       onComplete();
     } catch (cause: unknown) {
-      setError(getStorefrontErrorMessage(cause, 'Chưa đổi được mật khẩu. Vui lòng kiểm tra mã OTP.'));
+      setError(getStorefrontErrorMessage(cause, verifyingOtp
+        ? 'Chưa xác minh được mã OTP. Vui lòng kiểm tra lại.'
+        : 'Chưa đổi được mật khẩu. Vui lòng thử lại.'));
     } finally {
       pending.current = false;
       setBusy(false);
@@ -83,16 +98,21 @@ export function PasswordOtpForm({ email, authenticated = false, onComplete }: Pr
               setEnteredEmail(event.target.value);
               setSentTo(null);
               setOtp('');
+              setResetToken(null);
+              setPassword('');
+              setRepeat('');
+              setError(null);
               setMessage(null);
             }} />
         </label>}
       {sentTo === targetEmail ? <>
         <button type="button" className="admin-secondary" onClick={() => void sendOtp()}>Gửi lại mã OTP</button>
-        <label className="block">Mã OTP
+        {(authenticated || !resetToken) && <label className="block">Mã OTP
           <input className="field-input" type="text" inputMode="numeric" autoComplete="one-time-code"
             required pattern="[0-9]{6}" minLength={6} maxLength={6}
             value={otp} onChange={event => setOtp(event.target.value)} />
-        </label>
+        </label>}
+        {(authenticated || resetToken) ? <>
         <label className="block">Mật khẩu mới
           <input className="field-input" type="password" autoComplete="new-password" required minLength={8}
             maxLength={128} value={password} onChange={event => setPassword(event.target.value)} />
@@ -103,6 +123,7 @@ export function PasswordOtpForm({ email, authenticated = false, onComplete }: Pr
         </label>
         <p className="text-sm">Mật khẩu từ 8 ký tự, tối đa 72 byte. Đổi thành công sẽ đăng xuất các phiên hiện tại.</p>
         <button className="admin-primary" type="submit">{busy ? 'Đang xử lý…' : authenticated ? 'Đổi mật khẩu' : 'Đặt mật khẩu mới'}</button>
+        </> : <button className="admin-primary" type="submit">{busy ? 'Đang xác minh…' : 'Xác minh OTP'}</button>}
       </> : <button className="admin-primary" type="submit">{busy ? 'Đang gửi…' : 'Gửi mã OTP'}</button>}
     </fieldset>
   </form>;

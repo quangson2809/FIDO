@@ -246,3 +246,12 @@ Owner-approved behavior and target schema are recorded; application/DTO/frontend
 - OTP là lớp Java thông thường với getter/constructor Lombok. OtpStorageService giữ Map/HashMap và ba phương thức lưu, lấy, xóa; bỏ quét toàn bộ mã hết hạn khi gửi. Các thao tác Map được thực hiện lần lượt bằng synchronized của Java để mã không bị tiêu thụ hai lần.
 - Controller lấy principal qua AuthenticationPrincipal; service không tự đọc SecurityContextHolder hay kiểm tra kiểu JwtAuthenticationToken. Giữ cơ chế ghi audit và đổi mật khẩu sẵn có của dự án.
 - Giữ OTP sáu số, hạn hai phút, kiểm tra đúng tài khoản, gửi lại và lỗi SMTP. Không thêm thư viện, công nghệ lưu trữ, bảng hoặc cột. Bỏ hàm FE verifyOtp không có nơi gọi.
+
+## 2026-11-28 — Quên mật khẩu ba bước cho local
+
+- Theo yêu cầu chủ dự án, triển khai bản đơn giản để học/chạy local: nhập email, xác minh OTP rồi nhập mật khẩu mới. Không thêm xử lý tranh chấp, giữ chỗ hay callback giao dịch cho token.
+- Gộp việc tạo, kiểm tra và xóa reset token vào TokenService hiện có. Token là UUID ngẫu nhiên; Map giữ account ID và thời hạn. TTL đọc ngay trong constructor bằng @Value, từ PASSWORD_RESET_TOKEN_TTL_SECONDS; giá trị mặc định 120 giây. JwtConfig tiếp tục cấu hình encoder/decoder của access JWT.
+- POST /auth/email/verify-otp tiêu thụ OTP hợp lệ và trả 200 ApiResponse với reset_token/expires_in. POST /auth/password-reset/confirm nhận reset_token/password/confirm_password; tài khoản lấy từ Map và kiểm tra đang hoạt động. Sau lệnh đổi mật khẩu, xóa token để từ chối dùng lại. Không nhận email, OTP hoặc account ID ở bước cuối.
+- DTO chuyển về thư mục request/response của module account. Tái sử dụng hashPassword, revokeAccessTokens và audit hiện có. Đổi mật khẩu trong hồ sơ vẫn dùng OTP và account ID từ access JWT. Không đổi schema hoặc thêm dependency.
+- FE gọi API xác minh trước khi hiện form mật khẩu. Reset token chỉ nằm trong state của form, được xóa khi đổi email, gửi lại OTP thành công hoặc hoàn tất. Các API public tiếp tục bỏ Bearer header để không mang JWT hết hạn vào khôi phục mật khẩu.
+- Nhóm kiểm tra [otp-focus] bổ sung test TokenService, cập nhật HTTP contract và các hành trình trình duyệt mật khẩu ở 375/1440px. Không chạy toàn bộ test dự án.

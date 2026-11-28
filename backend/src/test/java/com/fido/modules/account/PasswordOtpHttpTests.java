@@ -46,20 +46,16 @@ class PasswordOtpHttpTests extends AccountHttpSupport {
                 Duration.between(Instant.now(), storage.getOtp(owner.email()).getExpiresAt())
                         .getSeconds();
         assertTrue(ttl >= 115 && ttl <= 120);
-        assertEquals(
-                204,
-                call(
-                                "POST",
-                                "/api/v1/auth/email/verify-otp",
-                                null,
-                                Map.of("email", owner.email(), "otp", code))
-                        .status());
         assertEquals(400, reset(owner, wrong(code), "Changed-password-123").status());
-        assertEquals(200, call("GET", "/api/v1/me", owner.token(), null).status());
-        assertEquals(204, reset(owner, code, "Changed-password-123").status());
+        String token = verifyOtp(owner, code);
         assertNull(storage.getOtp(owner.email()));
+        assertEquals(400, reset(owner, code, "Changed-password-123").status());
+        assertEquals(200, call("GET", "/api/v1/me", owner.token(), null).status());
+        assertEquals(
+                204, confirm(token, "Changed-password-123", "Changed-password-123", null).status());
         assertEquals(401, call("GET", "/api/v1/me", owner.token(), null).status());
-        assertEquals(400, reset(owner, code, "Second-password-123").status());
+        assertEquals(
+                400, confirm(token, "Second-password-123", "Second-password-123", null).status());
         assertEquals(
                 401,
                 call(
@@ -92,22 +88,10 @@ class PasswordOtpHttpTests extends AccountHttpSupport {
     void publicRecoveryAlsoWorksWhenCallerHasAValidJwt() throws Exception {
         var owner = identity();
         var caller = identity();
-        String code = issue(owner);
+        String token = verifyOtp(owner, issue(owner));
         assertEquals(
                 204,
-                call(
-                                "POST",
-                                "/api/v1/auth/password-reset/confirm",
-                                caller.token(),
-                                Map.of(
-                                        "email",
-                                        owner.email(),
-                                        "otp",
-                                        code,
-                                        "password",
-                                        "Changed-password-123",
-                                        "confirm_password",
-                                        "Changed-password-123"))
+                confirm(token, "Changed-password-123", "Changed-password-123", caller.token())
                         .status());
         assertEquals(200, call("GET", "/api/v1/me", caller.token(), null).status());
         assertEquals(
@@ -200,7 +184,7 @@ class PasswordOtpHttpTests extends AccountHttpSupport {
     }
 
     @Test
-    void validationAndMismatchedPasswordsDoNotConsumeOtp() throws Exception {
+    void validationAndMismatchedPasswordsDoNotConsumeResetToken() throws Exception {
         var owner = identity();
         assertEquals(
                 400,
@@ -213,27 +197,59 @@ class PasswordOtpHttpTests extends AccountHttpSupport {
                                 null,
                                 Map.of("email", "missing-" + UUID.randomUUID() + "@example.test"))
                         .status());
-        String code = issue(owner);
-        var mismatch =
-                call(
-                        "POST",
-                        "/api/v1/auth/password-reset/confirm",
-                        null,
-                        Map.of(
-                                "email",
-                                owner.email(),
-                                "otp",
-                                code,
-                                "password",
-                                "Changed-password-123",
-                                "confirm_password",
-                                "Different-password-123"));
+        String token = verifyOtp(owner, issue(owner));
+        var mismatch = confirm(token, "Changed-password-123", "Different-password-123", null);
         assertEquals(400, mismatch.status());
         assertEquals("PASSWORDS_DO_NOT_MATCH", mismatch.data().get("code").asText());
-        assertNotNull(storage.getOtp(owner.email()));
-        assertEquals(400, reset(owner, code, "é".repeat(40)).status());
-        assertNotNull(storage.getOtp(owner.email()));
-        assertEquals(204, reset(owner, code, "Changed-password-123").status());
+        assertEquals(400, confirm(token, "é".repeat(40), "é".repeat(40), null).status());
+        assertEquals(
+                204, confirm(token, "Changed-password-123", "Changed-password-123", null).status());
+    }
+
+    @Test
+    void resetTokenCannotAuthenticateAndTheFinalBodyCannotChooseAnAccount() throws Exception {
+        var owner = identity();
+        String code = issue(owner);
+        assertEquals(
+                400,
+                call(
+                                "POST",
+                                "/api/v1/auth/password-reset/confirm",
+                                null,
+                                Map.of(
+                                        "email",
+                                        owner.email(),
+                                        "otp",
+                                        code,
+                                        "password",
+                                        "Changed-password-123",
+                                        "confirm_password",
+                                        "Changed-password-123"))
+                        .status());
+        String token = verifyOtp(owner, code);
+        assertEquals(401, call("GET", "/api/v1/me", token, null).status());
+        assertEquals(
+                400,
+                confirm(owner.token(), "Changed-password-123", "Changed-password-123", null)
+                        .status());
+        assertEquals(
+                400,
+                call(
+                                "POST",
+                                "/api/v1/auth/password-reset/confirm",
+                                null,
+                                Map.of(
+                                        "reset_token",
+                                        token,
+                                        "account_id",
+                                        owner.id(),
+                                        "password",
+                                        "Changed-password-123",
+                                        "confirm_password",
+                                        "Changed-password-123"))
+                        .status());
+        assertEquals(
+                204, confirm(token, "Changed-password-123", "Changed-password-123", null).status());
     }
 
     @Test
@@ -287,19 +303,45 @@ class PasswordOtpHttpTests extends AccountHttpSupport {
     }
 
     private Result reset(Identity owner, String code, String password) throws Exception {
+        Result verification =
+                call(
+                        "POST",
+                        "/api/v1/auth/email/verify-otp",
+                        null,
+                        Map.of("email", owner.email(), "otp", code));
+        if (verification.status() != 200) return verification;
+        String token = verification.data().get("data").get("reset_token").asText();
+        return confirm(token, password, password, null);
+    }
+
+    private String verifyOtp(Identity owner, String code) throws Exception {
+        Result response =
+                call(
+                        "POST",
+                        "/api/v1/auth/email/verify-otp",
+                        null,
+                        Map.of("email", owner.email(), "otp", code));
+        assertEquals(200, response.status(), response.body());
+        assertEquals(120, response.data().get("data").get("expires_in").asLong());
+        String token = response.data().get("data").get("reset_token").asText();
+        assertNotNull(UUID.fromString(token));
+        return token;
+    }
+
+    private Result confirm(
+            String token, String password, String confirmPassword, String callerToken)
+            throws Exception {
         return call(
                 "POST",
                 "/api/v1/auth/password-reset/confirm",
-                null,
+                callerToken,
                 Map.of(
-                        "email",
-                        owner.email(),
-                        "otp",
-                        code,
+                        "reset_token",
+                        token,
                         "password",
                         password,
                         "confirm_password",
-                        password));
+                        confirmPassword));
     }
 
     private Map<String, String> passwordBody(String code, String password) {

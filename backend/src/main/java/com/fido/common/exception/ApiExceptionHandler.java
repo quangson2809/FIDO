@@ -189,6 +189,10 @@ public class ApiExceptionHandler {
             case "OTP_MISSING" -> "Chưa có mã xác nhận. Vui lòng yêu cầu gửi mã về email.";
             case "OTP_EXPIRED" -> "Mã xác nhận đã hết hạn sau 2 phút. Vui lòng yêu cầu mã mới.";
             case "OTP_INVALID" -> "Mã xác nhận không đúng hoặc đã sử dụng. Vui lòng kiểm tra lại.";
+            case "PASSWORD_RESET_TOKEN_INVALID" ->
+                    "Phiên đặt lại mật khẩu không hợp lệ hoặc đã sử dụng. Vui lòng xác minh OTP lại.";
+            case "PASSWORD_RESET_TOKEN_EXPIRED" ->
+                    "Phiên đặt lại mật khẩu đã hết hạn. Vui lòng yêu cầu OTP mới.";
             case "PASSWORDS_DO_NOT_MATCH" -> "Hai mật khẩu mới chưa khớp. Vui lòng nhập lại.";
             case "RECOVERY_ACCOUNT_NOT_FOUND" ->
                     "Không tìm thấy tài khoản đang hoạt động với email này.";

@@ -1,5 +1,6 @@
 package com.fido.modules.account.service.identity;
 
+import com.fido.modules.account.dto.response.PasswordResetTokenResponse;
 import com.fido.modules.account.entity.Account;
 import com.fido.modules.account.entity.Otp;
 import com.fido.modules.account.repository.AccountRepository;
@@ -23,6 +24,7 @@ public class AccountSecurityService {
     private final AuthenticationService authentication;
     private final EmailService mail;
     private final OtpStorageService storage;
+    private final TokenService tokens;
     private final AuditWriteService audit;
     private final SecureRandom random = new SecureRandom();
 
@@ -31,11 +33,13 @@ public class AccountSecurityService {
             AuthenticationService authentication,
             EmailService mail,
             OtpStorageService storage,
+            TokenService tokens,
             AuditWriteService audit) {
         this.accounts = accounts;
         this.authentication = authentication;
         this.mail = mail;
         this.storage = storage;
+        this.tokens = tokens;
         this.audit = audit;
     }
 
@@ -49,46 +53,44 @@ public class AccountSecurityService {
                 new Otp(account.getAccountId(), normalized, code, Instant.now().plusSeconds(120)));
     }
 
-    public void verifyOtp(String email, String code) {
+    public PasswordResetTokenResponse verifyOtp(String email, String code) {
         String normalized = normalizeEmail(email);
         Account account = requireEmailAccount(normalized);
-        requireOtp(account, normalized, code);
+        Otp otp = requireOtp(account, normalized, code);
+        if (!storage.removeOtp(normalized, otp)) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "OTP_INVALID");
+        }
+        return tokens.issuePasswordResetToken(account.getAccountId());
     }
 
     @Transactional
     public void resetPassword(
-            String email,
-            String code,
-            String password,
-            String confirmPassword,
-            boolean authenticated) {
-        Account account = requireEmailAccount(normalizeEmail(email));
-        replacePassword(account, code, password, confirmPassword, authenticated);
+            String resetToken, String password, String confirmPassword, boolean authenticated) {
+        long accountId = tokens.requirePasswordResetAccountId(resetToken);
+        Account account = requireActiveAccount(accountId);
+        String hash = requirePasswordHash(password, confirmPassword);
+        replacePassword(account, hash, authenticated);
+        tokens.removePasswordResetToken(resetToken);
     }
 
     @Transactional
     public void changePassword(long actor, String code, String password, String confirmPassword) {
         Account account = requireActiveAccount(actor);
-        replacePassword(account, code, password, confirmPassword, true);
+        String email = normalizeEmail(account.getEmail());
+        Otp otp = requireOtp(account, email, code);
+        String hash = requirePasswordHash(password, confirmPassword);
+        replacePassword(account, hash, true);
+        storage.removeOtp(email, otp);
     }
 
-    private void replacePassword(
-            Account account,
-            String code,
-            String password,
-            String confirmPassword,
-            boolean authenticated) {
+    private String requirePasswordHash(String password, String confirmPassword) {
         if (password == null || !password.equals(confirmPassword)) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "PASSWORDS_DO_NOT_MATCH");
         }
-        String hash = authentication.hashPassword(password);
-        String email = normalizeEmail(account.getEmail());
-        Otp otp = requireOtp(account, email, code);
-        // So sánh và xóa cùng lúc để một mã không đổi mật khẩu thành công hai lần.
-        if (!storage.removeOtp(email, otp)) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "OTP_INVALID");
-        }
+        return authentication.hashPassword(password);
+    }
 
+    private void replacePassword(Account account, String hash, boolean authenticated) {
         account.setPasswordHash(hash);
         account.revokeAccessTokens();
         accounts.save(account);
