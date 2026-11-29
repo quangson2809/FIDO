@@ -1,3 +1,4 @@
+import { Button } from '../../../shared/ui/button';
 import { useNavigate } from 'react-router-dom';
 import { useAuthSession } from '../session/useAuthSession';
 
@@ -14,7 +15,8 @@ export function LogoutButton({
   const navigate = useNavigate();
   if (!isAuthenticated) return null;
   return (
-    <button
+    <Button
+      variant="ghost"
       type="button"
       className={`shrink-0 action-secondary ${className}`}
       onClick={() => {
@@ -24,6 +26,6 @@ export function LogoutButton({
       }}
     >
       Đăng xuất
-    </button>
+    </Button>
   );
 }

@@ -1,110 +1,30 @@
-import React, { useState } from 'react';
-import { useLocation, useNavigate } from 'react-router-dom';
-import { useCart } from '../features/cart/hooks/useCart';
-import { useToast } from '../shared/components/toast/useToast';
-import { authService } from '../features/auth/api/service';
-import { useAuthSession } from '../features/auth/session/useAuthSession';
-import { isAdminProfile } from '../features/auth/session/sessionAccess';
-import { getStorefrontErrorMessage } from '../services/http/storefrontError';
-
-type AuthMode = 'login' | 'register';
+import { useAuthForm } from '@/features/auth/hooks/useAuthForm';
+import React from 'react';
+import { Button } from '../shared/ui/button';
+import { Input } from '../shared/ui/input';
+import { Label } from '../shared/ui/label';
 
 interface AuthScreenProps {
   adminOnly?: boolean;
 }
 
 export const AuthScreen: React.FC<AuthScreenProps> = ({ adminOnly = false }) => {
-  const { refreshCart } = useCart();
-  const { showToast } = useToast();
-  const { login, logout, refreshProfile } = useAuthSession();
-  const navigate = useNavigate();
-  const location = useLocation();
-  const [mode, setMode] = useState<AuthMode>('login');
-  const [phone, setPhone] = useState('');
-  const [fullName, setFullName] = useState('');
-  const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
-  const [error, setError] = useState<string | null>(null);
-  const [submitting, setSubmitting] = useState(false);
-
-  const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
-    const identifier = phone.trim();
-    const registrationName = fullName.trim();
-    if (!identifier || !password || (!adminOnly && mode === 'register' && !registrationName)) {
-      showToast(
-        !identifier
-          ? 'Vui lòng nhập số điện thoại.'
-          : !password
-            ? 'Vui lòng nhập mật khẩu.'
-            : 'Vui lòng nhập họ và tên.',
-      );
-      return;
-    }
-
-    if (submitting) return;
-    setError(null);
-    setSubmitting(true);
-    try {
-      if (!adminOnly && mode === 'register') {
-        await authService.register(
-          identifier,
-          registrationName,
-          email.trim() || null,
-          password,
-        );
-        const registeredProfile = await refreshProfile();
-        if (!registeredProfile) {
-          throw new Error('Không thể xác minh phiên đăng ký.');
-        }
-        try {
-          await refreshCart();
-        } catch {
-          // Cart has its own recoverable UI path.
-        }
-        showToast('Đăng ký thành công.');
-        navigate('/account', { replace: true });
-        return;
-      }
-
-      const me = await login(identifier, password);
-      const isInternalUser = isAdminProfile(me);
-
-      if (adminOnly && !isInternalUser) {
-        logout();
-        showToast('Tài khoản này không có quyền truy cập khu vực quản trị.');
-        return;
-      }
-
-      try {
-        await refreshCart();
-      } catch {
-        // Cart has its own recoverable UI path.
-      }
-
-      showToast('Đăng nhập thành công.');
-      const state = location.state;
-      const requestedPath =
-        state && typeof state === 'object' && 'from' in state && typeof state.from === 'string'
-          ? state.from
-          : null;
-      const customerDestination =
-        requestedPath && !requestedPath.startsWith('/admin') ? requestedPath : '/account';
-      navigate(isInternalUser ? '/admin/dashboard' : customerDestination, { replace: true });
-    } catch (requestError: unknown) {
-      const message = getStorefrontErrorMessage(
-        requestError,
-        !adminOnly && mode === 'register'
-          ? 'Đăng ký thất bại. Kiểm tra dữ liệu tài khoản.'
-          : 'Đăng nhập thất bại. Kiểm tra số điện thoại hoặc mật khẩu.',
-      );
-      setError(message);
-      showToast(message);
-    } finally {
-      setSubmitting(false);
-    }
-  };
-
+  const {
+    navigate,
+    mode,
+    setMode,
+    phone,
+    setPhone,
+    fullName,
+    setFullName,
+    email,
+    setEmail,
+    password,
+    setPassword,
+    error,
+    submitting,
+    handleSubmit,
+  } = useAuthForm(adminOnly);
   return (
     <div
       className={`flex min-h-screen items-center justify-center px-4 py-12 text-[#0B2419] ${adminOnly ? 'bg-[#071A12]' : 'bg-[#FAF9F5]'}`}
@@ -128,20 +48,22 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({ adminOnly = false }) => 
 
         {!adminOnly && (
           <div className="mb-6 flex border-b border-[#0B2419]/10 text-xs font-semibold uppercase tracking-wider">
-            <button
+            <Button
+              variant="ghost"
               type="button"
               onClick={() => setMode('login')}
               className={`flex-1 border-b-2 py-3 ${mode === 'login' ? 'border-[#0B2419]' : 'border-transparent text-[#0B2419]/40'}`}
             >
               Đăng nhập
-            </button>
-            <button
+            </Button>
+            <Button
+              variant="ghost"
               type="button"
               onClick={() => setMode('register')}
               className={`flex-1 border-b-2 py-3 ${mode === 'register' ? 'border-[#0B2419]' : 'border-transparent text-[#0B2419]/40'}`}
             >
               Đăng ký
-            </button>
+            </Button>
           </div>
         )}
 
@@ -151,58 +73,59 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({ adminOnly = false }) => 
           </p>
         )}
         <form onSubmit={handleSubmit} className="space-y-5">
-          <label className="block space-y-1">
+          <Label className="block space-y-1">
             <span className="text-xs font-medium">Số điện thoại *</span>
-            <input
+            <Input
+              variant="auth"
               type="tel"
               required
               value={phone}
               onChange={(event) => setPhone(event.target.value)}
               autoComplete="tel"
-              className="w-full border border-[#0B2419]/20 bg-[#FAF9F5] px-3.5 py-2.5 text-sm"
             />
-          </label>
+          </Label>
           {!adminOnly && mode === 'register' && (
-            <label className="block space-y-1">
+            <Label className="block space-y-1">
               <span className="text-xs font-medium">Họ và tên *</span>
-              <input
+              <Input
+                variant="auth"
                 type="text"
                 required
                 maxLength={150}
                 value={fullName}
                 onChange={(event) => setFullName(event.target.value)}
                 autoComplete="name"
-                className="w-full border border-[#0B2419]/20 bg-[#FAF9F5] px-3.5 py-2.5 text-sm"
               />
-            </label>
+            </Label>
           )}
           {!adminOnly && mode === 'register' && (
-            <label className="block space-y-1">
+            <Label className="block space-y-1">
               <span className="text-xs font-medium">Email</span>
-              <input
+              <Input
+                variant="auth"
                 type="email"
                 value={email}
                 onChange={(event) => setEmail(event.target.value)}
                 autoComplete="email"
-                className="w-full border border-[#0B2419]/20 bg-[#FAF9F5] px-3.5 py-2.5 text-sm"
               />
-            </label>
+            </Label>
           )}
-          <label className="block space-y-1">
+          <Label className="block space-y-1">
             <span className="text-xs font-medium">Mật khẩu *</span>
-            <input
+            <Input
+              variant="auth"
               type="password"
               required
               value={password}
               onChange={(event) => setPassword(event.target.value)}
               autoComplete={mode === 'login' ? 'current-password' : 'new-password'}
-              className="w-full border border-[#0B2419]/20 bg-[#FAF9F5] px-3.5 py-2.5 text-sm"
             />
-          </label>
-          <button
+          </Label>
+          <Button
+            variant="storefront"
             type="submit"
             disabled={submitting}
-            className="w-full bg-[#0B2419] py-3 text-xs font-bold uppercase tracking-widest text-white disabled:opacity-50"
+            className="w-full py-3 tracking-widest disabled:opacity-50"
           >
             {submitting
               ? 'Đang xử lý...'
@@ -211,18 +134,23 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({ adminOnly = false }) => 
                 : mode === 'login'
                   ? 'Đăng nhập'
                   : 'Tạo tài khoản'}
-          </button>
-          {mode === 'login' && <a href="/account-recovery" className="block py-3 text-sm underline">Quên mật khẩu?</a>}
+          </Button>
+          {mode === 'login' && (
+            <a href="/account-recovery" className="block py-3 text-sm underline">
+              Quên mật khẩu?
+            </a>
+          )}
         </form>
 
         {adminOnly && (
-          <button
+          <Button
+            variant="secondary"
             type="button"
             onClick={() => navigate('/')}
-            className="mt-5 w-full action-secondary"
+            className="mt-5 w-full"
           >
             Quay lại cửa hàng
-          </button>
+          </Button>
         )}
       </div>
     </div>

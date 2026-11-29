@@ -1,3 +1,4 @@
+import { Button } from '../shared/ui/button';
 import { StorefrontIcon } from '../components/StorefrontIcon';
 import { ImageWithFallback } from '../shared/components/ImageWithFallback';
 import React, { useRef, useState } from 'react';
@@ -26,7 +27,7 @@ export const CartDrawer: React.FC = () => {
     setIsCartOpen(false);
   };
   const removalTrigger = useRef<HTMLButtonElement | null>(null);
-  const unavailable = cartItems.some(item => !item.purchasable);
+  const unavailable = cartItems.some((item) => !item.purchasable);
   const itemCount = cartItems.reduce((sum, item) => sum + item.quantity, 0);
 
   const handleCheckout = () => {
@@ -58,7 +59,8 @@ export const CartDrawer: React.FC = () => {
                 {itemCount} sản phẩm · lưu trên tài khoản FIDO
               </p>
             </div>
-            <button
+            <Button
+              variant="ghost"
               type="button"
               aria-label="Đóng giỏ hàng"
               autoFocus
@@ -66,7 +68,7 @@ export const CartDrawer: React.FC = () => {
               className="flex h-9 w-9 items-center justify-center rounded-full text-[#424844] transition hover:bg-[#F3F4EF] hover:text-[#0B2419]"
             >
               <StorefrontIcon name="close" className="h-5 w-5 text-[20px]" />
-            </button>
+            </Button>
           </div>
         </header>
 
@@ -103,16 +105,17 @@ export const CartDrawer: React.FC = () => {
               className="mb-4 border border-red-200 bg-red-50 p-4 text-sm text-red-700"
             >
               {cartError}
-              <button
+              <Button
+                variant="secondary"
                 type="button"
                 disabled={isCartBusy}
                 onClick={() => {
                   void refreshCart().catch(() => undefined);
                 }}
-                className="mt-2 action-secondary"
+                className="mt-2"
               >
                 Thử lại
-              </button>
+              </Button>
             </div>
           )}
           {cartItems.length === 0 && !cartLoading && !cartError ? (
@@ -127,16 +130,17 @@ export const CartDrawer: React.FC = () => {
               <p className="mt-2 max-w-xs text-xs leading-5">
                 Chọn sản phẩm từ danh mục để thêm vào giỏ hàng.
               </p>
-              <button
+              <Button
+                variant="storefront"
                 type="button"
                 onClick={() => {
                   close();
                   navigate('/products');
                 }}
-                className="mt-5 bg-[#0B2419] px-5 py-3 text-xs font-bold uppercase tracking-widest text-white transition hover:bg-[#1B5038]"
+                className="mt-5 px-5 py-3 tracking-widest transition hover:bg-[#1B5038]"
               >
                 Khám phá sản phẩm
-              </button>
+              </Button>
             </div>
           ) : (
             <div className="divide-y divide-[#E8E9E3]">
@@ -167,7 +171,8 @@ export const CartDrawer: React.FC = () => {
                             {item.name}
                           </h3>
                         </div>
-                        <button
+                        <Button
+                          variant="ghost"
                           type="button"
                           disabled={isCartBusy}
                           aria-label="Xóa sản phẩm"
@@ -178,7 +183,7 @@ export const CartDrawer: React.FC = () => {
                           className="shrink-0 p-1 text-[#687069] transition hover:bg-red-50 hover:text-[#BA1A1A]"
                         >
                           <StorefrontIcon name="delete_outline" className="h-5 w-5 text-[18px]" />
-                        </button>
+                        </Button>
                       </div>
                       {deletingId === item.id && (
                         <div
@@ -188,7 +193,8 @@ export const CartDrawer: React.FC = () => {
                         >
                           <p>Xóa {item.name} khỏi giỏ hàng?</p>
                           <div className="mt-3 flex flex-wrap gap-2">
-                            <button
+                            <Button
+                              variant="ghost"
                               type="button"
                               disabled={isCartBusy}
                               onClick={() => {
@@ -198,8 +204,9 @@ export const CartDrawer: React.FC = () => {
                               className="min-h-11 border border-red-700 px-3 text-red-700"
                             >
                               Xác nhận xóa
-                            </button>
-                            <button
+                            </Button>
+                            <Button
+                              variant="ghost"
                               type="button"
                               onClick={() => {
                                 setDeletingId(null);
@@ -208,11 +215,17 @@ export const CartDrawer: React.FC = () => {
                               className="min-h-11 border px-3"
                             >
                               Giữ sản phẩm
-                            </button>
+                            </Button>
                           </div>
                         </div>
                       )}
-                      {!item.purchasable && <p role="status" className="mt-2 text-sm text-amber-800">{item.unavailableReason === 'PRODUCT_NOT_AVAILABLE' ? 'Sản phẩm đã ngừng bán. Vui lòng xóa khỏi giỏ để mua các mặt hàng còn lại.' : 'Không đủ tồn kho. Hãy giảm số lượng hoặc xóa sản phẩm.'}</p>}
+                      {!item.purchasable && (
+                        <p role="status" className="mt-2 text-sm text-amber-800">
+                          {item.unavailableReason === 'PRODUCT_NOT_AVAILABLE'
+                            ? 'Sản phẩm đã ngừng bán. Vui lòng xóa khỏi giỏ để mua các mặt hàng còn lại.'
+                            : 'Không đủ tồn kho. Hãy giảm số lượng hoặc xóa sản phẩm.'}
+                        </p>
+                      )}
                       <div className="mt-2 flex flex-wrap gap-1.5 text-[10px] font-semibold uppercase tracking-wide text-[#424844]">
                         {item.sku && (
                           <span className="border border-[#D9DDD6] bg-white px-2 py-1">
@@ -224,7 +237,8 @@ export const CartDrawer: React.FC = () => {
 
                     <div className="mt-3 flex flex-wrap items-end justify-between gap-3 border-t border-[#E8E9E3]/70 pt-3">
                       <div className="flex h-11 items-center border border-[#D9DDD6] bg-white">
-                        <button
+                        <Button
+                          variant="ghost"
                           type="button"
                           disabled={isCartBusy || item.quantity <= 1}
                           aria-label="Giảm số lượng"
@@ -232,11 +246,12 @@ export const CartDrawer: React.FC = () => {
                           className="flex h-full w-11 items-center justify-center transition hover:bg-[#F3F4EF]"
                         >
                           <StorefrontIcon name="remove" className="h-5 w-5 text-[15px]" />
-                        </button>
+                        </Button>
                         <span className="w-9 text-center text-[13px] font-semibold">
                           {item.quantity}
                         </span>
-                        <button
+                        <Button
+                          variant="ghost"
                           type="button"
                           disabled={isCartBusy || item.quantity >= item.availableQuantity}
                           aria-label="Tăng số lượng"
@@ -244,7 +259,7 @@ export const CartDrawer: React.FC = () => {
                           className="flex h-full w-11 items-center justify-center transition hover:bg-[#F3F4EF]"
                         >
                           <StorefrontIcon name="add" className="h-5 w-5 text-[15px]" />
-                        </button>
+                        </Button>
                       </div>
                       <div className="min-w-0 max-w-full text-right">
                         <p className="text-[10px] text-[#687069]">
@@ -279,16 +294,16 @@ export const CartDrawer: React.FC = () => {
           </div>
           {cartItems.length > 0 && (
             <div className="mb-3 flex justify-end">
-              <button
+              <Button
+                variant="destructive"
                 type="button"
                 disabled={isCartBusy || cartError !== null}
                 onClick={() => {
                   if (window.confirm('Xóa toàn bộ sản phẩm khỏi giỏ hàng?')) clearCart();
                 }}
-                className="action-danger"
               >
                 Xóa toàn bộ giỏ hàng
-              </button>
+              </Button>
             </div>
           )}
           <div className="mt-4 flex flex-wrap items-end justify-between gap-3 border-t border-[#E8E9E3] pt-4">
@@ -297,16 +312,18 @@ export const CartDrawer: React.FC = () => {
               {cartSubtotal.toLocaleString('vi-VN')}₫
             </span>
           </div>
-          <button
+          <Button
+            variant="storefront"
             type="button"
             disabled={cartItems.length === 0 || unavailable || isCartBusy || Boolean(cartError)}
             onClick={handleCheckout}
-            className="mt-4 flex w-full items-center justify-center gap-2 bg-[#0B2419] py-3.5 text-xs font-bold uppercase tracking-[0.18em] text-white transition hover:bg-[#1B5038] disabled:cursor-not-allowed disabled:opacity-40"
+            className="mt-4 flex w-full items-center justify-center gap-2 py-3.5 tracking-[0.18em] transition hover:bg-[#1B5038] disabled:cursor-not-allowed disabled:opacity-40"
           >
             <span>Tiếp tục đặt hàng</span>
             <StorefrontIcon name="arrow_forward" className="h-5 w-5 text-[18px]" />
-          </button>
-          <button
+          </Button>
+          <Button
+            variant="ghost"
             type="button"
             onClick={() => {
               close();
@@ -315,7 +332,7 @@ export const CartDrawer: React.FC = () => {
             className="mt-2 w-full py-2 text-[11px] font-bold uppercase tracking-wider text-[#606863] transition hover:text-[#0B2419]"
           >
             Tiếp tục mua sắm
-          </button>
+          </Button>
         </footer>
       </aside>
     </StorefrontDialog>

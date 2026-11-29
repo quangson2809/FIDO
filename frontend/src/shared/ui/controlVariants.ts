@@ -8,6 +8,7 @@ export const buttonVariants = cva('', {
       destructive: 'action-danger',
       outline: 'action-secondary',
       ghost: '',
+      storefront: 'bg-[#0B2419] text-xs font-bold uppercase text-white',
       link: 'underline',
     },
     size: {
@@ -26,6 +27,9 @@ export const fieldVariants = cva('', {
       default: 'field-input',
       compact: 'w-full border border-[#D9DDD6] px-3 py-2 text-sm',
       plain: '',
+      auth: 'w-full border border-[#0B2419]/20 bg-[#FAF9F5] px-3.5 py-2.5 text-sm',
+      storefront:
+        'w-full border border-[#D9DDD6] bg-[#FAF9F5] px-3.5 py-3 text-sm outline-none transition focus:border-[#0B2419]',
     },
   },
   defaultVariants: { variant: 'default' },

@@ -1,21 +1,19 @@
-import { AccountSecurityPanel } from '../features/auth/components/AccountSecurityPanel';
+import { useProfile } from '@/features/auth/hooks/useProfile';
+import React from 'react';
 import { StorefrontIcon } from '../components/StorefrontIcon';
+import { AccountSecurityPanel } from '../features/auth/components/AccountSecurityPanel';
 import { LogoutButton } from '../features/auth/components/LogoutButton';
+import {
+  addressInputFromDto,
+  emptyAddressInput,
+  normalizeAddressInput,
+  type AddressFieldKey,
+} from '../features/auth/model/addressForm';
+import type { AddressInput } from '../features/auth/types';
 import { QueryFeedback } from '../shared/components/QueryFeedback';
-import React, { useEffect, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
-import { useToast } from '../shared/components/toast/useToast';
-import { profileService } from '../features/auth/api/profileService';
-import type { AddressDto, AddressInput, MeDto } from '../features/auth/types';
-import { getStorefrontErrorMessage } from '../services/http/storefrontError';
-
-type AddressFieldKey =
-  | 'recipient_name'
-  | 'recipient_phone'
-  | 'province'
-  | 'district'
-  | 'ward'
-  | 'address_line';
+import { Button } from '../shared/ui/button';
+import { Input } from '../shared/ui/input';
+import { Label } from '../shared/ui/label';
 
 const addressFieldDefinitions: ReadonlyArray<{
   key: AddressFieldKey;
@@ -31,41 +29,6 @@ const addressFieldDefinitions: ReadonlyArray<{
   { key: 'address_line', label: 'Địa chỉ cụ thể', maxLength: 500, autoComplete: 'street-address' },
 ];
 
-const emptyAddressInput = (): AddressInput => ({
-  recipient_name: '',
-  recipient_phone: '',
-  province: '',
-  district: '',
-  ward: '',
-  address_line: '',
-});
-
-const addressInputFromDto = (address: AddressDto): AddressInput => ({
-  recipient_name: address.recipient_name ?? '',
-  recipient_phone: address.recipient_phone ?? '',
-  province: address.province ?? '',
-  district: address.district ?? '',
-  ward: address.ward ?? '',
-  address_line: address.address_line ?? '',
-  is_default: address.is_default,
-});
-
-const normalizeAddressInput = (input: AddressInput): AddressInput | null => {
-  const normalized: AddressInput = {
-    recipient_name: input.recipient_name.trim(),
-    recipient_phone: input.recipient_phone.trim(),
-    province: input.province.trim(),
-    district: input.district.trim(),
-    ward: input.ward.trim(),
-    address_line: input.address_line.trim(),
-    ...(typeof input.is_default === 'boolean' ? { is_default: input.is_default } : {}),
-  };
-  const required: AddressFieldKey[] = [
-    'recipient_name', 'recipient_phone', 'province', 'district', 'ward', 'address_line',
-  ];
-  return required.every((field) => normalized[field].length > 0) ? normalized : null;
-};
-
 const AddressFields: React.FC<{
   value: AddressInput;
   onChange: (field: AddressFieldKey, value: string) => void;
@@ -74,9 +37,10 @@ const AddressFields: React.FC<{
 }> = ({ value, onChange, disabled, inputPrefix }) => (
   <div className="grid gap-3 sm:grid-cols-2">
     {addressFieldDefinitions.map((field) => (
-      <label key={field.key} className="space-y-1.5 text-xs font-medium">
+      <Label key={field.key} className="space-y-1.5 text-xs font-medium">
         <span>{field.label} *</span>
-        <input
+        <Input
+          variant="storefront"
           aria-label={field.label + ' (' + inputPrefix + ')'}
           autoComplete={field.autoComplete}
           required
@@ -84,153 +48,37 @@ const AddressFields: React.FC<{
           disabled={disabled}
           value={value[field.key]}
           onChange={(event) => onChange(field.key, event.target.value)}
-          className="w-full border border-[#D9DDD6] bg-[#FAF9F5] px-3.5 py-3 text-sm outline-none transition focus:border-[#0B2419] disabled:opacity-60"
+          className="disabled:opacity-60"
         />
-      </label>
+      </Label>
     ))}
   </div>
 );
 
 export const ProfileScreen: React.FC = () => {
-  const { showToast } = useToast();
-  const navigate = useNavigate();
-  const [profile, setProfile] = useState<MeDto | null>(null);
-  const [fullName, setFullName] = useState('');
-  const [email, setEmail] = useState('');
-  const [newAddress, setNewAddress] = useState<AddressInput>(emptyAddressInput);
-  const [editingAddressId, setEditingAddressId] = useState<number | null>(null);
-  const [editingAddress, setEditingAddress] = useState<AddressInput>(emptyAddressInput);
-  const [retry, setRetry] = useState(0);
-  const [loading, setLoading] = useState(true);
-  const [savingProfile, setSavingProfile] = useState(false);
-  const [savingAddress, setSavingAddress] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-
-  useEffect(() => {
-    let active = true;
-    const loadProfile = async () => {
-      setLoading(true);
-      try {
-        const me = await profileService.getMe();
-        if (!active) return;
-        setProfile(me);
-        setFullName(me.account.full_name ?? '');
-        setEmail(me.account.email ?? '');
-        setError(null);
-      } catch (requestError: unknown) {
-        if (active)
-          setError(
-            getStorefrontErrorMessage(
-              requestError,
-              'Không thể tải hồ sơ. Vui lòng đăng nhập lại nếu phiên đã hết hạn.',
-            ),
-          );
-      } finally {
-        if (active) setLoading(false);
-      }
-    };
-    void loadProfile();
-    return () => {
-      active = false;
-    };
-  }, [retry]);
-
-  const handleSaveProfile = async (event: React.FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
-    const normalizedName = fullName.trim();
-    const normalizedEmail = email.trim();
-    if (!normalizedName) {
-      showToast('Họ và tên không được để trống.');
-      return;
-    }
-    setSavingProfile(true);
-    try {
-      const account = await profileService.updateProfile({
-        full_name: normalizedName,
-        ...(normalizedEmail ? { email: normalizedEmail } : {}),
-      });
-      setProfile((current) => (current ? { ...current, account } : current));
-      setFullName(account.full_name ?? normalizedName);
-      setEmail(account.email ?? '');
-      showToast('Đã cập nhật hồ sơ.');
-    } catch (requestError: unknown) {
-      showToast(getStorefrontErrorMessage(requestError, 'Không thể cập nhật hồ sơ.'));
-    } finally {
-      setSavingProfile(false);
-    }
-  };
-
-  const handleAddAddress = async (event: React.FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
-    const normalized = normalizeAddressInput(newAddress);
-    if (!normalized) {
-      showToast('Vui lòng nhập đầy đủ thông tin người nhận và địa chỉ.');
-      return;
-    }
-    setSavingAddress(true);
-    try {
-      const address = await profileService.addAddress(normalized);
-      setProfile((current) =>
-        current ? { ...current, addresses: [...current.addresses, address] } : current,
-      );
-      setNewAddress(emptyAddressInput());
-      showToast('Đã thêm địa chỉ.');
-    } catch (requestError: unknown) {
-      showToast(getStorefrontErrorMessage(requestError, 'Không thể thêm địa chỉ.'));
-    } finally {
-      setSavingAddress(false);
-    }
-  };
-
-  const handleUpdateAddress = async (addressId: number) => {
-    const normalized = normalizeAddressInput(editingAddress);
-    if (!normalized) {
-      showToast('Vui lòng nhập đầy đủ thông tin người nhận và địa chỉ.');
-      return;
-    }
-    setSavingAddress(true);
-    try {
-      const updated = await profileService.updateAddress(addressId, normalized);
-      setProfile((current) =>
-        current
-          ? {
-              ...current,
-              addresses: current.addresses.map((address) =>
-                address.address_id === addressId ? updated : address,
-              ),
-            }
-          : current,
-      );
-      setEditingAddressId(null);
-      setEditingAddress(emptyAddressInput());
-      showToast('Đã cập nhật địa chỉ.');
-    } catch (requestError: unknown) {
-      showToast(getStorefrontErrorMessage(requestError, 'Không thể cập nhật địa chỉ.'));
-    } finally {
-      setSavingAddress(false);
-    }
-  };
-
-  const handleDeleteAddress = async (addressId: number) => {
-    setSavingAddress(true);
-    try {
-      await profileService.deleteAddress(addressId);
-      setProfile((current) =>
-        current
-          ? {
-              ...current,
-              addresses: current.addresses.filter((address) => address.address_id !== addressId),
-            }
-          : current,
-      );
-      showToast('Đã xóa địa chỉ.');
-    } catch (requestError: unknown) {
-      showToast(getStorefrontErrorMessage(requestError, 'Không thể xóa địa chỉ.'));
-    } finally {
-      setSavingAddress(false);
-    }
-  };
-
+  const {
+    navigate,
+    profile,
+    fullName,
+    setFullName,
+    email,
+    setEmail,
+    newAddress,
+    setNewAddress,
+    editingAddressId,
+    setEditingAddressId,
+    editingAddress,
+    setEditingAddress,
+    setRetry,
+    loading,
+    savingProfile,
+    savingAddress,
+    error,
+    handleSaveProfile,
+    handleAddAddress,
+    handleUpdateAddress,
+    handleDeleteAddress,
+  } = useProfile();
   if (loading)
     return (
       <div
@@ -243,17 +91,19 @@ export const ProfileScreen: React.FC = () => {
   if (error || !profile) {
     return (
       <div className="min-h-screen bg-[#FAF9F5] px-6 py-20 text-center text-[#0B2419]">
-        <QueryFeedback variant="storefront"
+        <QueryFeedback
+          variant="storefront"
           error={error ?? 'Không có dữ liệu hồ sơ.'}
           onRetry={() => setRetry((value) => value + 1)}
         />
-        <button
+        <Button
+          variant="storefront"
           type="button"
           onClick={() => navigate('/login')}
-          className="mt-5 bg-[#0B2419] px-5 py-2.5 text-xs font-bold uppercase tracking-wider text-white"
+          className="mt-5 px-5 py-2.5 tracking-wider"
         >
           Đến trang đăng nhập
-        </button>
+        </Button>
       </div>
     );
   }
@@ -277,13 +127,14 @@ export const ProfileScreen: React.FC = () => {
                 <p className="mt-1 text-xs text-white/55">{profile.account.full_name}</p>
               </div>
             </div>
-            <button
+            <Button
+              variant="ghost"
               type="button"
               onClick={() => navigate('/orders')}
               className="border border-white/25 bg-white/5 px-4 py-2.5 text-xs font-bold uppercase tracking-wider text-white backdrop-blur transition hover:bg-white/10"
             >
               Đơn hàng của tôi
-            </button>
+            </Button>
           </div>
         </div>
       </section>
@@ -311,14 +162,15 @@ export const ProfileScreen: React.FC = () => {
               </div>
             </div>
           </div>
-          <button
+          <Button
+            variant="storefront"
             type="button"
             onClick={() => navigate('/products')}
-            className="flex w-full items-center justify-between border border-[#0B2419] bg-[#0B2419] px-4 py-3 text-left text-xs font-bold uppercase tracking-wider text-white"
+            className="flex w-full items-center justify-between border border-[#0B2419] px-4 py-3 text-left tracking-wider"
           >
             <span>Tiếp tục mua sắm</span>
             <StorefrontIcon name="arrow_forward" className="h-5 w-5 text-[18px]" />
-          </button>
+          </Button>
           <LogoutButton className="w-full border border-border-subtle bg-white text-left" />
         </aside>
 
@@ -336,36 +188,37 @@ export const ProfileScreen: React.FC = () => {
               </div>
             </div>
             <form onSubmit={handleSaveProfile} className="mt-6 grid gap-5 sm:grid-cols-2">
-              <label className="space-y-1.5 text-xs font-medium">
+              <Label className="space-y-1.5 text-xs font-medium">
                 <span>Họ và tên *</span>
-                <input
+                <Input
+                  variant="storefront"
                   type="text"
                   autoComplete="name"
                   value={fullName}
                   onChange={(event) => setFullName(event.target.value)}
                   maxLength={150}
                   required
-                  className="w-full border border-[#D9DDD6] bg-[#FAF9F5] px-3.5 py-3 text-sm outline-none transition focus:border-[#0B2419]"
                 />
-              </label>
-              <label className="space-y-1.5 text-xs font-medium">
+              </Label>
+              <Label className="space-y-1.5 text-xs font-medium">
                 <span>Email</span>
-                <input
+                <Input
+                  variant="storefront"
                   type="email"
                   value={email}
                   onChange={(event) => setEmail(event.target.value)}
                   maxLength={254}
-                  className="w-full border border-[#D9DDD6] bg-[#FAF9F5] px-3.5 py-3 text-sm outline-none transition focus:border-[#0B2419]"
                 />
-              </label>
+              </Label>
               <div className="sm:col-span-2">
-                <button
+                <Button
+                  variant="storefront"
                   type="submit"
                   disabled={savingProfile}
-                  className="bg-[#0B2419] px-5 py-3 text-xs font-bold uppercase tracking-wider text-white transition hover:bg-[#1B5038] disabled:opacity-50"
+                  className="px-5 py-3 tracking-wider transition hover:bg-[#1B5038] disabled:opacity-50"
                 >
                   {savingProfile ? 'Đang lưu...' : 'Lưu thay đổi'}
-                </button>
+                </Button>
               </div>
             </form>
           </section>
@@ -391,17 +244,20 @@ export const ProfileScreen: React.FC = () => {
             <form onSubmit={handleAddAddress} className="mt-5 space-y-3">
               <AddressFields
                 value={newAddress}
-                onChange={(field, value) => setNewAddress((current) => ({ ...current, [field]: value }))}
+                onChange={(field, value) =>
+                  setNewAddress((current) => ({ ...current, [field]: value }))
+                }
                 disabled={savingAddress}
                 inputPrefix="địa chỉ mới"
               />
-              <button
+              <Button
+                variant="storefront"
                 type="submit"
                 disabled={savingAddress || !normalizeAddressInput(newAddress)}
-                className="bg-[#0B2419] px-5 py-3 text-xs font-bold uppercase tracking-wider text-white disabled:opacity-50"
+                className="px-5 py-3 tracking-wider disabled:opacity-50"
               >
                 {savingAddress ? 'Đang thêm...' : 'Thêm địa chỉ'}
-              </button>
+              </Button>
             </form>
 
             <div className="mt-6 grid gap-3">
@@ -421,20 +277,24 @@ export const ProfileScreen: React.FC = () => {
                     <div className="space-y-3">
                       <AddressFields
                         value={editingAddress}
-                        onChange={(field, value) => setEditingAddress((current) => ({ ...current, [field]: value }))}
+                        onChange={(field, value) =>
+                          setEditingAddress((current) => ({ ...current, [field]: value }))
+                        }
                         disabled={savingAddress}
                         inputPrefix="sửa địa chỉ"
                       />
                       <div className="flex gap-2">
-                        <button
+                        <Button
+                          variant="storefront"
                           type="button"
                           disabled={savingAddress || !normalizeAddressInput(editingAddress)}
                           onClick={() => void handleUpdateAddress(address.address_id)}
-                          className="bg-[#0B2419] px-4 py-2.5 text-xs font-semibold text-white disabled:opacity-50"
+                          className="px-4 py-2.5 font-semibold disabled:opacity-50"
                         >
                           {savingAddress ? 'Đang lưu...' : 'Lưu'}
-                        </button>
-                        <button
+                        </Button>
+                        <Button
+                          variant="ghost"
                           type="button"
                           disabled={savingAddress}
                           onClick={() => {
@@ -444,7 +304,7 @@ export const ProfileScreen: React.FC = () => {
                           className="border border-[#D9DDD6] bg-white px-4 py-2.5 text-xs font-semibold"
                         >
                           Hủy
-                        </button>
+                        </Button>
                       </div>
                     </div>
                   ) : (
@@ -456,7 +316,8 @@ export const ProfileScreen: React.FC = () => {
                         <p className="pt-1 text-sm leading-6">{address.address_text}</p>
                       </div>
                       <div className="flex shrink-0 gap-2">
-                        <button
+                        <Button
+                          variant="ghost"
                           type="button"
                           disabled={savingAddress}
                           onClick={() => {
@@ -466,15 +327,16 @@ export const ProfileScreen: React.FC = () => {
                           className="border border-[#D9DDD6] bg-white px-3 py-1.5 text-xs font-semibold"
                         >
                           Sửa
-                        </button>
-                        <button
+                        </Button>
+                        <Button
+                          variant="ghost"
                           type="button"
                           disabled={savingAddress}
                           onClick={() => void handleDeleteAddress(address.address_id)}
                           className="border border-red-200 bg-white px-3 py-1.5 text-xs font-semibold text-red-700 disabled:opacity-50"
                         >
                           Xóa
-                        </button>
+                        </Button>
                       </div>
                     </div>
                   )}

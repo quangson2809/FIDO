@@ -1,3 +1,4 @@
+import { Label } from '../../../shared/ui/label';
 import { Button } from '../../../shared/ui/button';
 import { Input } from '../../../shared/ui/input';
 import { useRef, useState, type FormEvent } from 'react';
@@ -106,7 +107,7 @@ export function PasswordOtpForm({ email, authenticated = false, onComplete }: Pr
         {authenticated ? (
           <p>Mã xác nhận được gửi tới {targetEmail}.</p>
         ) : (
-          <label className="block">
+          <Label className="block">
             Email tài khoản
             <Input
               type="email"
@@ -125,7 +126,7 @@ export function PasswordOtpForm({ email, authenticated = false, onComplete }: Pr
                 setMessage(null);
               }}
             />
-          </label>
+          </Label>
         )}
         {sentTo === targetEmail ? (
           <>
@@ -133,7 +134,7 @@ export function PasswordOtpForm({ email, authenticated = false, onComplete }: Pr
               Gửi lại mã OTP
             </Button>
             {(authenticated || !resetToken) && (
-              <label className="block">
+              <Label className="block">
                 Mã OTP
                 <Input
                   type="text"
@@ -146,11 +147,11 @@ export function PasswordOtpForm({ email, authenticated = false, onComplete }: Pr
                   value={otp}
                   onChange={(event) => setOtp(event.target.value)}
                 />
-              </label>
+              </Label>
             )}
             {authenticated || resetToken ? (
               <>
-                <label className="block">
+                <Label className="block">
                   Mật khẩu mới
                   <Input
                     type="password"
@@ -161,8 +162,8 @@ export function PasswordOtpForm({ email, authenticated = false, onComplete }: Pr
                     value={password}
                     onChange={(event) => setPassword(event.target.value)}
                   />
-                </label>
-                <label className="block">
+                </Label>
+                <Label className="block">
                   Nhập lại mật khẩu mới
                   <Input
                     type="password"
@@ -173,7 +174,7 @@ export function PasswordOtpForm({ email, authenticated = false, onComplete }: Pr
                     value={repeat}
                     onChange={(event) => setRepeat(event.target.value)}
                   />
-                </label>
+                </Label>
                 <p className="text-sm">
                   Mật khẩu từ 8 ký tự, tối đa 72 byte. Đổi thành công sẽ đăng xuất các phiên hiện
                   tại.
