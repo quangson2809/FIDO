@@ -255,3 +255,9 @@ Owner-approved behavior and target schema are recorded; application/DTO/frontend
 - DTO chuyển về thư mục request/response của module account. Tái sử dụng hashPassword, revokeAccessTokens và audit hiện có. Đổi mật khẩu trong hồ sơ vẫn dùng OTP và account ID từ access JWT. Không đổi schema hoặc thêm dependency.
 - FE gọi API xác minh trước khi hiện form mật khẩu. Reset token chỉ nằm trong state của form, được xóa khi đổi email, gửi lại OTP thành công hoặc hoàn tất. Các API public tiếp tục bỏ Bearer header để không mang JWT hết hạn vào khôi phục mật khẩu.
 - Nhóm kiểm tra [otp-focus] bổ sung test TokenService, cập nhật HTTP contract và các hành trình trình duyệt mật khẩu ở 375/1440px. Không chạy toàn bộ test dự án.
+
+## 2026-11-28 — Thông báo tiếng Việt và nút hành động dùng chung
+
+- `ApiExceptionHandler.publicMessage` sở hữu câu lỗi công khai. Giữ mã lỗi và trạng thái do luồng nghiệp vụ chọn, dùng thông báo dự phòng cho mã không công khai và lỗi kỹ thuật.
+- Nút tác vụ cửa hàng và quản trị dùng các kiểu `action-primary`, `action-secondary`, `action-danger` trong CSS chung. Link điều hướng giữ ngữ nghĩa link.
+- Luồng nhận hàng trả về và báo cáo vận hành gọi API qua service của tính năng. React component giữ trạng thái giao diện và hiển thị dữ liệu.

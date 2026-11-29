@@ -92,7 +92,7 @@ export const AboutScreen = () => (
   <div className="fido-about">
     <section className="about-hero about-container" aria-labelledby="about-title">
       <div className="about-hero-copy">
-        <p className="about-eyebrow">FIDO Fashion / Ready-to-Wear</p>
+        <p className="about-eyebrow">FIDO Fashion / Thời trang may sẵn</p>
         <h1 id="about-title">
           FIDO — Thời trang dành cho <em>phong cách của bạn</em>
         </h1>
@@ -124,7 +124,7 @@ export const AboutScreen = () => (
         <p className="about-eyebrow">Về FIDO</p>
         <h2 id="about-story-title">Câu chuyện FIDO</h2>
         <p>
-          FIDO Fashion mang tinh thần Ready-to-Wear: trang phục để bạn lựa chọn, kết hợp và đưa vào
+          FIDO Fashion mang tinh thần Thời trang may sẵn: trang phục để bạn lựa chọn, kết hợp và đưa vào
           cuộc sống thường ngày.
         </p>
         <p>

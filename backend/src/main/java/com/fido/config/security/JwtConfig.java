@@ -38,7 +38,7 @@ public class JwtConfig {
     @Bean
     SecretKey jwtKey(@Value("${app.jwt.secret-base64}") String secret) {
         if (secret == null || secret.isBlank()) {
-            throw new IllegalStateException("JWT_SECRET_BASE64 is required");
+            throw new IllegalStateException("Cần cấu hình JWT_SECRET_BASE64");
         }
 
         byte[] bytes;
@@ -46,22 +46,21 @@ public class JwtConfig {
         try {
             bytes = Base64.getDecoder().decode(secret);
         } catch (IllegalArgumentException ex) {
-            throw new IllegalStateException("JWT key must be base64 encoded");
+            throw new IllegalStateException("Khóa JWT phải được mã hóa Base64");
         }
 
         if (bytes.length < 32) {
-            throw new IllegalStateException("JWT key requires at least 256 bits");
+            throw new IllegalStateException("Khóa JWT phải có ít nhất 256 bit");
         }
 
         try {
             byte[] digest = MessageDigest.getInstance("SHA-256").digest(bytes);
             if (HexFormat.of().formatHex(digest).equals(REVOKED_PUBLIC_KEY_SHA256)) {
                 throw new IllegalStateException(
-                        "Previously published development JWT key is not permitted");
+                        "Khóa JWT phát triển đã công khai không được phép dùng");
             }
         } catch (NoSuchAlgorithmException ex) {
-            throw new IllegalStateException(
-                    "SHA-256 is required for JWT signing-key validation", ex);
+            throw new IllegalStateException("Cần SHA-256 để kiểm tra khóa ký JWT", ex);
         }
 
         return new SecretKeySpec(bytes, "HmacSHA256");

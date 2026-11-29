@@ -57,7 +57,7 @@ export function ProductParentPicker({
           <button
             type="button"
             disabled={disabled}
-            className="text-sm underline"
+            className="action-secondary"
             onClick={() => onChange('')}
           >
             Bỏ sản phẩm cha
@@ -75,7 +75,7 @@ export function ProductParentPicker({
         aria-invalid={Boolean(error)}
         aria-describedby={error ? id + '-error' : undefined}
         aria-expanded={searching}
-        className="admin-secondary"
+        className="action-secondary"
         onClick={() => setSearching((current) => !current)}
       >
         {searching ? 'Ẩn tìm sản phẩm cha' : 'Chọn sản phẩm cha'}
@@ -106,7 +106,7 @@ export function ProductParentPicker({
             <button
               type="button"
               disabled={disabled}
-              className="admin-secondary"
+              className="action-secondary"
               onClick={() => {
                 setSearch(input.trim());
                 setPage(1);
@@ -120,7 +120,7 @@ export function ProductParentPicker({
           {matches.error && (
             <p role="alert">
               Không thể tải danh sách cha.{' '}
-              <button type="button" className="underline" onClick={matches.reload}>
+              <button type="button" className="action-secondary" onClick={matches.reload}>
                 Thử tìm lại
               </button>
             </p>

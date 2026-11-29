@@ -160,7 +160,7 @@ export const AdminOrderDetailView: React.FC<Props> = ({ orderId, onBack }) => {
       <div className="space-y-4">
         <div className="rounded-lg border border-red-200 bg-red-50 p-5 text-sm text-red-700">
           {error ?? 'Không tìm thấy đơn hàng.'}
-          <button type="button" onClick={() => setRevision((value) => value + 1)}>
+          <button type="button" className="action-secondary" onClick={() => setRevision((value) => value + 1)}>
             Thử lại
           </button>
         </div>
@@ -186,7 +186,7 @@ export const AdminOrderDetailView: React.FC<Props> = ({ orderId, onBack }) => {
           <button
             type="button"
             onClick={onBack}
-            className="mb-3 text-xs font-bold uppercase tracking-wider underline"
+            className="mb-3 action-secondary"
           >
             ← Danh sách đơn
           </button>
@@ -306,8 +306,8 @@ export const AdminOrderDetailView: React.FC<Props> = ({ orderId, onBack }) => {
                   className={
                     action === 'CANCEL' ||
                     action === 'MARK_DELIVERY_FAILED'
-                      ? 'admin-danger'
-                      : 'admin-primary'
+                      ? 'action-danger'
+                      : 'action-primary'
                   }
                 >
                   {actionLabel[action]}

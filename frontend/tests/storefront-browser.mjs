@@ -116,12 +116,12 @@ try {
   await page.getByLabel('Địa chỉ đã lưu').selectOption('2');
   assert.equal(await page.getByLabel('Tỉnh / thành phố *').inputValue(), 'Nghệ An');
   assert.equal(await page.getByLabel('Địa chỉ cụ thể *').inputValue(), '15 Nguyễn Trãi');
-  await page.getByLabel('Mã voucher').fill('INVALID');
+  await page.getByLabel('Mã giảm giá').fill('INVALID');
   await quoteButton.click();
   await page.getByRole('alert').filter({ hasText: 'Mã ưu đãi không hợp lệ' }).waitFor();
   assert.equal(fixture.state.orders, 0);
-  assert.equal(await page.getByLabel('Mã voucher').inputValue(), 'INVALID');
-  await page.getByLabel('Mã voucher').fill('VALID');
+  assert.equal(await page.getByLabel('Mã giảm giá').inputValue(), 'INVALID');
+  await page.getByLabel('Mã giảm giá').fill('VALID');
   await quoteButton.click();
   await orderButton.waitFor();
   const request = fixture.state.requests
@@ -614,7 +614,7 @@ try {
   await staleSession.close();
   assert.deepEqual(errors, []);
   console.log(
-    'Storefront browser: PASS — cart keyboard/quantity/delete/failure recovery, saved/new addresses, validation/voucher/expiry, localized order detail state and SKU, hidden payment status, order-list status labels, empty/retry/network recovery, gallery/fallback, login and fail-closed session retry, continuous purchase/lost response journey, 10 pages × 4 viewports, touch/contrast/reduced motion, no unexpected console errors.',
+    'Đã kiểm tra cửa hàng: 10 trang ở 4 độ rộng, gồm giỏ, địa chỉ, mã giảm giá, đơn hàng, đăng nhập, ảnh và xử lý lỗi.',
   );
 } finally {
   await browser.close();

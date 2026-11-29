@@ -106,7 +106,7 @@ export function PasswordOtpForm({ email, authenticated = false, onComplete }: Pr
             }} />
         </label>}
       {sentTo === targetEmail ? <>
-        <button type="button" className="admin-secondary" onClick={() => void sendOtp()}>Gửi lại mã OTP</button>
+        <button type="button" className="action-secondary" onClick={() => void sendOtp()}>Gửi lại mã OTP</button>
         {(authenticated || !resetToken) && <label className="block">Mã OTP
           <input className="field-input" type="text" inputMode="numeric" autoComplete="one-time-code"
             required pattern="[0-9]{6}" minLength={6} maxLength={6}
@@ -122,9 +122,9 @@ export function PasswordOtpForm({ email, authenticated = false, onComplete }: Pr
             maxLength={128} value={repeat} onChange={event => setRepeat(event.target.value)} />
         </label>
         <p className="text-sm">Mật khẩu từ 8 ký tự, tối đa 72 byte. Đổi thành công sẽ đăng xuất các phiên hiện tại.</p>
-        <button className="admin-primary" type="submit">{busy ? 'Đang xử lý…' : authenticated ? 'Đổi mật khẩu' : 'Đặt mật khẩu mới'}</button>
-        </> : <button className="admin-primary" type="submit">{busy ? 'Đang xác minh…' : 'Xác minh OTP'}</button>}
-      </> : <button className="admin-primary" type="submit">{busy ? 'Đang gửi…' : 'Gửi mã OTP'}</button>}
+        <button className="action-primary" type="submit">{busy ? 'Đang xử lý…' : authenticated ? 'Đổi mật khẩu' : 'Đặt mật khẩu mới'}</button>
+        </> : <button className="action-primary" type="submit">{busy ? 'Đang xác minh…' : 'Xác minh OTP'}</button>}
+      </> : <button className="action-primary" type="submit">{busy ? 'Đang gửi…' : 'Gửi mã OTP'}</button>}
     </fieldset>
   </form>;
 }

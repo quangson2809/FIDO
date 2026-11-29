@@ -137,7 +137,7 @@ export const Footer: React.FC = () => {
 
         <div className="flex flex-col gap-3 pt-6 text-[11px] text-white/45 sm:flex-row sm:items-center sm:justify-between">
           <p>© 2026 FIDO Fashion. All rights reserved.</p>
-          <p className="uppercase tracking-[0.16em]">Ready-to-Wear • COD</p>
+          <p className="uppercase tracking-[0.16em]">Thời trang may sẵn • COD</p>
         </div>
       </div>
     </footer>

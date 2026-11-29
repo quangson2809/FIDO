@@ -47,7 +47,7 @@ export function ProductPicker({
             placeholder="Để trống để duyệt tất cả"
           />
         </label>
-        <button type="submit" className="admin-primary">Tìm SKU</button>
+        <button type="submit" className="action-primary">Tìm SKU</button>
       </form>
       <p className="mb-3 text-xs text-[#606863]">Nhập đầy đủ SKU để tìm chính xác, hoặc để trống để duyệt sản phẩm. Có thể chọn sản phẩm chưa có tồn kho.</p>
       <QueryFeedback

@@ -463,7 +463,7 @@ class DevDataSeedServiceTests extends OperationsHttpSupport {
                 """);
 
         IllegalStateException failure = assertThrows(IllegalStateException.class, seeder::seed);
-        assertTrue(failure.getMessage().contains("Partial FIDO development seed detected"));
+        assertTrue(failure.getMessage().contains("Phát hiện dữ liệu mẫu FIDO chưa đầy đủ"));
         assertEquals(
                 1,
                 jdbc.queryForObject(

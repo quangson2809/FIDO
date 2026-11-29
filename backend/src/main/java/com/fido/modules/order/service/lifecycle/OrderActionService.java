@@ -53,10 +53,10 @@ public class OrderActionService {
         for (var handler : handlers)
             for (var action : handler.supportedActions()) {
                 if (registry.putIfAbsent(action, handler) != null)
-                    throw new IllegalStateException("Duplicate Order action handler: " + action);
+                    throw new IllegalStateException("Trùng bộ xử lý thao tác đơn: " + action);
             }
         if (!registry.keySet().equals(EnumSet.allOf(OrderAction.class)))
-            throw new IllegalStateException("Every Order action requires a handler");
+            throw new IllegalStateException("Mỗi thao tác đơn hàng phải có bộ xử lý");
         this.handlers = Map.copyOf(registry);
     }
 

@@ -19,8 +19,8 @@ export function AdminProductTable({
         <thead>
           <tr>
             <th>Sản phẩm / SKU</th>
-            <th>Category / Brand</th>
-            <th>Product cha</th>
+            <th>Danh mục / Thương hiệu</th>
+            <th>Sản phẩm cha</th>
             <th>Giá bán</th>
             <th>Trạng thái</th>
             <th aria-label="Thao tác" />
@@ -41,7 +41,7 @@ export function AdminProductTable({
                     <div className="min-w-0">
                       <strong className="block break-words">{product.name ?? product.sku}</strong>
                       <p className="mt-1 font-mono text-xs text-[#606863]">{product.sku}</p>
-                      <p className="text-xs text-[#606863]">Product #{product.product_id}</p>
+                      <p className="text-xs text-[#606863]">Sản phẩm #{product.product_id}</p>
                     </div>
                   </div>
                 </td>
@@ -69,7 +69,7 @@ export function AdminProductTable({
                   <div className="flex flex-wrap gap-2">
                     <button
                       type="button"
-                      className="admin-secondary"
+                      className="action-secondary"
                       onClick={() => onOpen(product.product_id)}
                     >
                       Chi tiết
@@ -77,7 +77,7 @@ export function AdminProductTable({
                     {onEdit && (
                       <button
                         type="button"
-                        className="admin-secondary"
+                        className="action-secondary"
                         onClick={() => onEdit(product.product_id)}
                       >
                         Sửa

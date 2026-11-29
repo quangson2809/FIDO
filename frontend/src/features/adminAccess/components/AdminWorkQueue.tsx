@@ -37,7 +37,7 @@ function PendingOrders({ showAmounts }: { showAmounts: boolean }) {
           </ul>
           <button
             type="button"
-            className="admin-secondary"
+            className="action-secondary"
             onClick={() => navigate('/admin/orders?status=PENDING')}
           >
             Xem tất cả đơn chờ
@@ -70,7 +70,7 @@ function DraftReceipts() {
           <p>Các phiếu đang chờ kiểm tra và xác nhận nhập kho.</p>
           <button
             type="button"
-            className="admin-secondary"
+            className="action-secondary"
             onClick={() => navigate('/admin/goods-receipts?status=DRAFT')}
           >
             Kiểm tra phiếu nháp

@@ -208,6 +208,6 @@ public class OrderQueryService {
     }
 
     private IllegalStateException missingPayment() {
-        return new IllegalStateException("Order payment is missing");
+        return new IllegalStateException("Đơn hàng thiếu thông tin thanh toán");
     }
 }

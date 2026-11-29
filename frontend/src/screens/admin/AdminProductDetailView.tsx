@@ -152,7 +152,7 @@ export const AdminProductDetailView: React.FC<Props> = ({
           setError(
             getApiErrorMessage(
               detailResult.reason,
-              'Không thể tải chi tiết Product quản trị.',
+              'Không thể tải chi tiết sản phẩm.',
             ),
           );
         }
@@ -193,7 +193,7 @@ export const AdminProductDetailView: React.FC<Props> = ({
   }, [productId, validId, revision, populateForm]);
 
   const orderedImages = useMemo(() => sortProductImages(product?.images ?? []), [product]);
-  if (!validId) return <div className="admin-state" role="alert">Mã Product không hợp lệ.</div>;
+  if (!validId) return <div className="admin-state" role="alert">Mã sản phẩm không hợp lệ.</div>;
 
   const saveProduct = async () => {
     if (!canWrite || !product || busy) return;
@@ -208,7 +208,7 @@ export const AdminProductDetailView: React.FC<Props> = ({
     const price = Number(sellingPrice);
     const cost = costPrice.trim() ? Number(costPrice) : null;
     if (parent === undefined) {
-      setError('Product cha ID phải là số nguyên dương hoặc để trống.');
+      setError('Mã sản phẩm cha phải là số nguyên dương hoặc để trống.');
       return;
     }
     if (
@@ -294,9 +294,9 @@ export const AdminProductDetailView: React.FC<Props> = ({
       populateForm(detail, adminMeta);
       setEditing(false);
       setImageFiles([]);
-      showToast('Đã cập nhật Product.');
+      showToast('Đã cập nhật sản phẩm.');
     } catch (requestError: unknown) {
-      setError(getApiErrorMessage(requestError, 'Không thể cập nhật Product.'));
+      setError(getApiErrorMessage(requestError, 'Không thể cập nhật sản phẩm.'));
     } finally {
       setBusy(false);
     }
@@ -322,9 +322,9 @@ export const AdminProductDetailView: React.FC<Props> = ({
       const detail = await adminProductService.uploadImages(product.product_id, imageFiles);
       setProduct(detail);
       setImageFiles([]);
-      showToast('Đã tải ảnh Product.');
+      showToast('Đã tải ảnh sản phẩm.');
     } catch (requestError: unknown) {
-      setError(getApiErrorMessage(requestError, 'Không thể tải ảnh Product.'));
+      setError(getApiErrorMessage(requestError, 'Không thể tải ảnh sản phẩm.'));
     } finally {
       setBusy(false);
     }
@@ -349,7 +349,7 @@ export const AdminProductDetailView: React.FC<Props> = ({
 
   const deleteImage = async (imageId: number) => {
     if (!canWrite || !product || busy || editing) return;
-    if (!window.confirm('Xóa ảnh #' + imageId + ' khỏi Product?')) return;
+    if (!window.confirm('Xóa ảnh #' + imageId + ' khỏi sản phẩm?')) return;
     setBusy(true);
     setError(null);
     try {
@@ -357,9 +357,9 @@ export const AdminProductDetailView: React.FC<Props> = ({
       const detail = await adminProductService.getProduct(product.product_id);
       setProduct(detail);
       populateForm(detail, adminMeta);
-      showToast('Đã xóa ảnh Product.');
+      showToast('Đã xóa ảnh sản phẩm.');
     } catch (requestError: unknown) {
-      setError(getApiErrorMessage(requestError, 'Không thể xóa ảnh Product.'));
+      setError(getApiErrorMessage(requestError, 'Không thể xóa ảnh sản phẩm.'));
     } finally {
       setBusy(false);
     }
@@ -367,28 +367,28 @@ export const AdminProductDetailView: React.FC<Props> = ({
 
   const deleteProduct = async () => {
     if (!canWrite || !product || busy) return;
-    if (!window.confirm('Xóa Product ' + product.sku + '? Thao tác có thể bị từ chối nếu Product có sản phẩm con.')) return;
+    if (!window.confirm('Xóa sản phẩm ' + product.sku + '? Thao tác có thể bị từ chối nếu sản phẩm có sản phẩm con.')) return;
     setBusy(true);
     setError(null);
     try {
       await adminProductService.deleteProduct(product.product_id);
-      showToast('Đã xóa Product ' + product.sku + '.');
+      showToast('Đã xóa sản phẩm ' + product.sku + '.');
       onNavigateTab('products', 'Sản phẩm');
     } catch (requestError: unknown) {
-      setError(getApiErrorMessage(requestError, 'Không thể xóa Product.'));
+      setError(getApiErrorMessage(requestError, 'Không thể xóa sản phẩm.'));
     } finally {
       setBusy(false);
     }
   };
 
   if (loading) {
-    return <div role="status" className="admin-state">Đang tải chi tiết Product...</div>;
+    return <div role="status" className="admin-state">Đang tải chi tiết sản phẩm...</div>;
   }
   if (!product) {
     return (
       <div className="admin-state" role="alert">
-        <p>{error ?? 'Không tìm thấy Product.'}</p>
-        <button type="button" onClick={() => setRevision((value) => value + 1)} className="admin-secondary">
+        <p>{error ?? 'Không tìm thấy sản phẩm.'}</p>
+        <button type="button" onClick={() => setRevision((value) => value + 1)} className="action-secondary">
           Thử lại
         </button>
       </div>
@@ -399,16 +399,16 @@ export const AdminProductDetailView: React.FC<Props> = ({
     <div className="space-y-5">
       <header className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <button type="button" onClick={() => onNavigateTab('products', 'Sản phẩm')} className="text-xs font-bold uppercase underline">
+          <button type="button" onClick={() => onNavigateTab('products', 'Sản phẩm')} className="action-secondary">
             ← Danh sách Product
           </button>
           <h1 className="mt-2 font-serif text-2xl font-bold">{product.name ?? product.sku}</h1>
-          <p className="mt-1 font-mono text-xs text-[#606863]">Product #{product.product_id} · {product.sku}</p>
+          <p className="mt-1 font-mono text-xs text-[#606863]">Sản phẩm #{product.product_id} · {product.sku}</p>
         </div>
         <div className="flex flex-wrap items-center gap-3">
           <StatusBadge status={product.status} />
           {canWrite && !editing && product.parent_product_id === null && onCreateChild && (
-            <button type="button" disabled={busy} className="admin-secondary" onClick={() => {
+            <button type="button" disabled={busy} className="action-secondary" onClick={() => {
               if (canDiscard()) onCreateChild(product.product_id);
             }}>Tạo sản phẩm con</button>
           )}
@@ -417,14 +417,14 @@ export const AdminProductDetailView: React.FC<Props> = ({
               type="button"
               disabled={busy || !catalogMeta || !adminMeta}
               onClick={() => setEditing(true)}
-              className="admin-secondary disabled:opacity-40"
+              className="action-secondary disabled:opacity-40"
             >
               Chỉnh sửa
             </button>
           )}
           {canWrite && !editing && (
-            <button type="button" disabled={busy} onClick={() => void deleteProduct()} className="admin-secondary text-red-700">
-              Xóa Product
+            <button type="button" disabled={busy} onClick={() => void deleteProduct()} className="action-danger">
+              Xóa sản phẩm
             </button>
           )}
         </div>
@@ -434,7 +434,7 @@ export const AdminProductDetailView: React.FC<Props> = ({
 
       {editing && canWrite ? (
         <section className="rounded-lg border border-[#E2E5DE] bg-white p-5">
-          <h2 className="font-serif text-xl font-bold">Chỉnh sửa Product</h2>
+          <h2 className="font-serif text-xl font-bold">Chỉnh sửa sản phẩm</h2>
           <fieldset disabled={busy} className="mt-4 space-y-3">
             <div className="grid gap-3 sm:grid-cols-2">
               <label className="block space-y-1">
@@ -442,21 +442,21 @@ export const AdminProductDetailView: React.FC<Props> = ({
                 <input required maxLength={100} value={sku} onChange={(event) => setSku(event.target.value)} className="w-full border border-[#D9DDD6] px-3 py-2 text-sm" />
               </label>
               <label className="block space-y-1">
-                <span className="text-xs font-semibold">Tên Product</span>
+                <span className="text-xs font-semibold">Tên sản phẩm</span>
                 <input maxLength={255} value={name} onChange={(event) => setName(event.target.value)} className="w-full border border-[#D9DDD6] px-3 py-2 text-sm" />
               </label>
               <label className="block space-y-1">
-                <span className="text-xs font-semibold">Slug</span>
+                <span className="text-xs font-semibold">Đường dẫn</span>
                 <input maxLength={200} value={slug} onChange={(event) => setSlug(event.target.value)} className="w-full border border-[#D9DDD6] px-3 py-2 text-sm" />
               </label>
               <label className="block space-y-1">
-                <span className="text-xs font-semibold">Product cha ID</span>
+                <span className="text-xs font-semibold">Mã sản phẩm cha</span>
                 <input type="number" min="1" step="1" value={parentProductId} onChange={(event) => setParentProductId(event.target.value)} className="w-full border border-[#D9DDD6] px-3 py-2 text-sm" />
                 <span className="block text-xs text-[#606863]">Để trống nếu là sản phẩm độc lập.</span>
               </label>
               <label className="block space-y-1">
                 <span className="text-xs font-semibold">Danh mục</span>
-                <select aria-label="Danh mục Product" value={categoryId} onChange={(event) => setCategoryId(event.target.value)} className="w-full border border-[#D9DDD6] bg-white px-3 py-2 text-sm">
+                <select aria-label="Danh mục sản phẩm" value={categoryId} onChange={(event) => setCategoryId(event.target.value)} className="w-full border border-[#D9DDD6] bg-white px-3 py-2 text-sm">
                   <option value="">Không chọn danh mục</option>
                   {catalogMeta?.categories.filter((item) => item.status === 'ACTIVE' || item.category_id === product.category_id).map((item) => (
                     <option key={item.category_id} value={item.category_id}>{item.name}</option>
@@ -465,7 +465,7 @@ export const AdminProductDetailView: React.FC<Props> = ({
               </label>
               <label className="block space-y-1">
                 <span className="text-xs font-semibold">Thương hiệu</span>
-                <select aria-label="Thương hiệu Product" value={brandId} onChange={(event) => setBrandId(event.target.value)} className="w-full border border-[#D9DDD6] bg-white px-3 py-2 text-sm">
+                <select aria-label="Thương hiệu sản phẩm" value={brandId} onChange={(event) => setBrandId(event.target.value)} className="w-full border border-[#D9DDD6] bg-white px-3 py-2 text-sm">
                   <option value="">Không chọn thương hiệu</option>
                   {catalogMeta?.brands.filter((item) => item.status === 'ACTIVE' || item.brand_id === product.brand_id).map((item) => (
                     <option key={item.brand_id} value={item.brand_id}>{item.name}</option>
@@ -481,9 +481,9 @@ export const AdminProductDetailView: React.FC<Props> = ({
                 <input type="number" min="0" step="1" value={costPrice} onChange={(event) => setCostPrice(event.target.value)} className="w-full border border-[#D9DDD6] px-3 py-2 text-sm" />
               </label>
               <label className="block space-y-1">
-                <span className="text-xs font-semibold">Trạng thái Product</span>
-                <select aria-label="Trạng thái Product" value={status} onChange={(event) => setStatus(event.target.value as ProductStatus)} className="w-full border border-[#D9DDD6] bg-white px-3 py-2 text-sm">
-                  <option value="DRAFT">DRAFT</option><option value="ACTIVE">ACTIVE</option><option value="INACTIVE">INACTIVE</option><option value="ARCHIVED">ARCHIVED</option>
+                <span className="text-xs font-semibold">Trạng thái sản phẩm</span>
+                <select aria-label="Trạng thái sản phẩm" value={status} onChange={(event) => setStatus(event.target.value as ProductStatus)} className="w-full border border-[#D9DDD6] bg-white px-3 py-2 text-sm">
+                  <option value="DRAFT">Bản nháp</option><option value="ACTIVE">Đang bán</option><option value="INACTIVE">Ngừng bán</option><option value="ARCHIVED">Đã lưu trữ</option>
                 </select>
               </label>
             </div>
@@ -502,8 +502,8 @@ export const AdminProductDetailView: React.FC<Props> = ({
               />
             </div>
             <div className="flex flex-wrap gap-2">
-              <button type="button" disabled={busy} onClick={() => void saveProduct()} className="admin-primary disabled:opacity-40">{busy ? 'Đang lưu...' : 'Lưu'}</button>
-              <button type="button" disabled={busy} onClick={cancelProductEdit} className="admin-secondary">Hủy</button>
+              <button type="button" disabled={busy} onClick={() => void saveProduct()} className="action-primary disabled:opacity-40">{busy ? 'Đang lưu...' : 'Lưu'}</button>
+              <button type="button" disabled={busy} onClick={cancelProductEdit} className="action-secondary">Hủy</button>
             </div>
           </fieldset>
         </section>

@@ -113,13 +113,13 @@ public class ReportService {
         try {
             long net = Math.subtractExact(completed, returned);
             if (net < 0) {
-                throw new ArithmeticException("Returned adjustment exceeds completed sales");
+                throw new ArithmeticException("Điều chỉnh hàng trả vượt doanh số đã hoàn tất");
             }
             return net;
         } catch (ArithmeticException exception) {
             throw new ResponseStatusException(
                     HttpStatus.INTERNAL_SERVER_ERROR,
-                    "Report totals are inconsistent or exceed the supported integer VND range",
+                    "Tổng báo cáo không khớp hoặc vượt giới hạn số nguyên đồng",
                     exception);
         }
     }
@@ -130,7 +130,7 @@ public class ReportService {
         } catch (ArithmeticException exception) {
             throw new ResponseStatusException(
                     HttpStatus.INTERNAL_SERVER_ERROR,
-                    "Report totals exceed the supported integer VND range",
+                    "Tổng báo cáo vượt giới hạn số nguyên đồng",
                     exception);
         }
     }

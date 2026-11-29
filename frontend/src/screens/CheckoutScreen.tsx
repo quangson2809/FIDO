@@ -340,7 +340,7 @@ export const CheckoutScreen: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => setProfileRetry((value) => value + 1)}
-                  className="ml-2 underline"
+                  className="mt-2 action-secondary"
                 >
                   Thử tải thông tin lại
                 </button>
@@ -505,7 +505,7 @@ export const CheckoutScreen: React.FC = () => {
               </div>
             </div>
             <div className="mb-5 space-y-3">
-              <Field label="Mã voucher">
+              <Field label="Mã giảm giá">
                 <input
                   maxLength={80}
                   value={voucherCode}
@@ -519,10 +519,10 @@ export const CheckoutScreen: React.FC = () => {
                 <button
                   type="button"
                   disabled={orderSubmitting || quoteLoading || Boolean(uncertainOrder)}
-                  className="text-sm underline"
+                  className="action-secondary"
                   onClick={() => { setVoucherCode(''); invalidateQuote(); }}
                 >
-                  Xóa mã voucher
+                  Xóa mã giảm giá
                 </button>
               )}
               {quoteIsCurrent && quote?.voucher && (
@@ -600,7 +600,7 @@ export const CheckoutScreen: React.FC = () => {
                   type="button"
                   disabled={isCartBusy}
                   onClick={() => { void refreshCart().catch(() => undefined); }}
-                  className="ml-2 underline"
+                  className="mt-2 action-secondary"
                 >
                   Thử lại giỏ hàng
                 </button>
@@ -611,7 +611,7 @@ export const CheckoutScreen: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => navigate('/products')}
-                  className="mt-3 block underline"
+                  className="mt-3 action-secondary"
                 >
                   Khám phá sản phẩm
                 </button>

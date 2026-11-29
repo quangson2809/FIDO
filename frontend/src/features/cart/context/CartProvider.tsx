@@ -12,7 +12,7 @@ const toCartItems = (cart: CartDto): CartViewItem[] =>
   cart.items.map((item) => ({
     id: item.cart_item_id,
     productId: item.product_id,
-    name: item.product_name ?? item.sku ?? `Product #${item.product_id}`,
+    name: item.product_name ?? item.sku ?? `Sản phẩm #${item.product_id}`,
     sku: item.sku ?? '',
     price: item.unit_price,
     lineTotal: item.line_total,

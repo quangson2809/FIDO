@@ -119,7 +119,7 @@ export const ProductDetailScreen: React.FC = () => {
   };
 
   // Optimistically use already-fetched family data while the selected Product detail loads.
-  // Keep Cart disabled until the matching Product ID is confirmed by the detail API.
+  // Keep Cart disabled until the matching mã sản phẩm is confirmed by the detail API.
   const routedMember = product?.family.members.find((member) =>
     String(member.product_id) === productId);
   const detailReady = product !== null && String(product.product_id) === productId;

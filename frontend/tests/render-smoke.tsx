@@ -255,7 +255,7 @@ assert.match(purchasePanelHtml, /FIDO Essential Tee/);
 assert.match(purchasePanelHtml, /199\.000₫/);
 assert.match(purchasePanelHtml, /Thêm vào giỏ hàng/);
 assert.doesNotMatch(purchasePanelHtml, /Chất liệu|Cotton/,
-  'descriptive Attributes appear in the separate Product specs grid');
+  'descriptive Attributes appear in the separate sản phẩm specs grid');
 assert.match(purchasePanelHtml, /Còn 8 sản phẩm/);
 const soldOutPanel = renderToStaticMarkup(
   <ProductPurchasePanel product={product} quantity={1} onQuantityChange={noOp}
@@ -349,9 +349,9 @@ assert.match(homeHtml, /data-benefit-artwork="cod"/);
 assert.match(homeHtml, /thanh toán khi nhận hàng/i);
 assert.match(homeHtml, /images\/about\/palette.svg/);
 assert.match(homeHtml, /không phải hình ảnh sản phẩm đang bán/);
-process.stdout.write('Homepage artwork render checks: PASS\\n');
+process.stdout.write('Đã kiểm tra kết xuất hình minh họa trang chủ\\n');
 
-process.stdout.write('Frontend render smoke: PASS\n');
+process.stdout.write('Đã kiểm tra kết xuất frontend\n');
 
 // Admin query/permission states are distinct and actionable even without data.
 const { QueryFeedback } = await import('../src/shared/admin/QueryFeedback');
@@ -449,7 +449,7 @@ assert.match(
   /<a[^>]*aria-current="page"[^>]*href="\/about"/,
 );
 assert.match(renderWithShell(<Footer />), /href="\/about"/);
-console.log('About render and navigation checks passed');
+console.log('Đã kiểm tra kết xuất và điều hướng trang giới thiệu');
 
 const footerHtml = renderWithShell(<Footer />);
 assert.match(footerHtml, /Chăm sóc khách hàng/);
@@ -473,4 +473,4 @@ assert.ok(orderedAttributeMarkup.indexOf('First option') < orderedAttributeMarku
 assert.ok(orderedAttributeMarkup.indexOf('Second option') < orderedAttributeMarkup.indexOf('Third option'));
 assert.ok(orderedAttributeMarkup.includes('Giá trị đã lưu #29'));
 assert.match(orderedAttributeMarkup, /<option(?=[^>]*value="29")(?=[^>]*selected="")[^>]*>/);
-console.log('Product Attribute/Option ordering and unavailable saved option rendering: PASS');
+console.log('Đã kiểm tra thứ tự thuộc tính và hiển thị giá trị đã lưu nhưng không còn khả dụng');

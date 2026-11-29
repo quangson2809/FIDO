@@ -1,4 +1,5 @@
 import { StatusBadge } from '../../shared/admin/StatusBadge';
+import { Pagination } from '../../shared/admin/Pagination';
 import { useSearchParams } from 'react-router-dom';
 import { formatVietnamDateTime } from '../../shared/time/formatVietnamDateTime';
 import { statusLabel } from '../../shared/admin/statusLabels';
@@ -138,7 +139,7 @@ export const AdminOrdersView: React.FC<Props> = ({ onSelectOrder }) => {
           {!dateFiltersValid && <strong> · Khoảng thời gian không hợp lệ.</strong>}{' '}
           <button
             type="button"
-            className="admin-secondary"
+            className="action-secondary"
             onClick={() =>
               setParams((current) => {
                 const next = new URLSearchParams(current);
@@ -211,27 +212,7 @@ export const AdminOrdersView: React.FC<Props> = ({ onSelectOrder }) => {
       )}
 
       {data && data.meta.total_pages > 1 && (
-        <div className="flex items-center justify-center gap-3 text-sm">
-          <button
-            type="button"
-            disabled={page <= 1 || loading}
-            onClick={() => setPage(Math.max(1, page - 1))}
-            className="border border-[#D9DDD6] bg-white px-4 py-2 disabled:opacity-40"
-          >
-            Trang trước
-          </button>
-          <span>
-            Trang {data.meta.page} / {data.meta.total_pages}
-          </span>
-          <button
-            type="button"
-            disabled={page >= data.meta.total_pages || loading}
-            onClick={() => setPage(page + 1)}
-            className="border border-[#D9DDD6] bg-white px-4 py-2 disabled:opacity-40"
-          >
-            Trang sau
-          </button>
-        </div>
+        <Pagination meta={data.meta} loading={loading} onPage={setPage} />
       )}
     </div>
   );

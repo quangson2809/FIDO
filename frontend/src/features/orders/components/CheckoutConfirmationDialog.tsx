@@ -71,7 +71,7 @@ export function CheckoutConfirmationDialog({
             <dd>{money(quote.subtotal)}</dd>
           </div>
           <div className="flex justify-between gap-3">
-            <dt>Giảm giá voucher</dt>
+            <dt>Giảm giá theo mã</dt>
             <dd>-{money(quote.discount_amount)}</dd>
           </div>
           <div className="flex justify-between gap-3">

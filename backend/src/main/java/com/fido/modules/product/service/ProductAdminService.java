@@ -289,7 +289,7 @@ public class ProductAdminService {
         } catch (DataIntegrityViolationException exception) {
             throw new ResponseStatusException(
                     HttpStatus.CONFLICT,
-                    "Product violates a unique or foreign-key constraint",
+                    "Sản phẩm vi phạm ràng buộc khóa duy nhất hoặc khóa ngoại",
                     exception);
         }
     }

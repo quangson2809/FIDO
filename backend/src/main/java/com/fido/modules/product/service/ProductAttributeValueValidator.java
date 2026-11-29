@@ -38,7 +38,7 @@ public class ProductAttributeValueValidator {
     public List<ProductAttributeValue> validateCompleteSet(
             Long productId, String productStatus, List<Long> attributeValueIds) {
         if (productId == null || productId <= 0) {
-            throw badRequest("A persisted Product ID is required to validate attribute values");
+            throw badRequest("Cần mã sản phẩm đã lưu để kiểm tra giá trị thuộc tính");
         }
         List<Long> ids = attributeValueIds == null ? List.of() : attributeValueIds;
         Set<Long> seenOptionIds = new HashSet<>();

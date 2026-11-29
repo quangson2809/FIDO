@@ -28,7 +28,7 @@ export function CatalogBrowse({
       {metadata.error && (
         <p role="alert" className="p-4 text-sm text-red-700">
           {metadata.error}
-          <button type="button" onClick={metadata.reload} className="ml-2 underline">
+          <button type="button" onClick={metadata.reload} className="mt-2 action-secondary">
             Thử lại
           </button>
         </p>
@@ -165,7 +165,7 @@ export function CatalogBrowse({
           <button
             type="button"
             onClick={catalog.clearFilters}
-            className="min-h-11 px-3 text-sm underline"
+            className="action-secondary"
           >
             Xóa tất cả
           </button>

@@ -102,7 +102,7 @@ public class StaffQueryService {
             Role role = rolesById.get(assignment.getRoleId());
 
             if (role == null) {
-                throw new IllegalStateException("Account role references missing role");
+                throw new IllegalStateException("Không tìm thấy vai trò đã gán cho tài khoản");
             }
 
             result.computeIfAbsent(assignment.getAccountId(), ignored -> new ArrayList<>())

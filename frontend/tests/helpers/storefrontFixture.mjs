@@ -172,11 +172,16 @@ export function storefrontFixture() {
       body: request.postData() ? request.postDataJSON() : null,
       headers: request.headers(),
     });
-    if (state.failures.has(path))
-      return send(
-        { message: 'java.sql.SQLException: private internal detail' },
-        state.failures.get(path),
-      );
+    const failureStatus = state.failures.get(path);
+    if (failureStatus !== undefined) {
+      if (path === '/auth/login' && failureStatus === 401) {
+        return send({
+          code: 'INVALID_CREDENTIALS',
+          message: 'Số điện thoại hoặc mật khẩu chưa đúng. Vui lòng kiểm tra lại.',
+        }, 401);
+      }
+      return send({ message: 'java.sql.SQLException: private internal detail' }, failureStatus);
+    }
     if (path === '/me') return send({ data: profile });
     if (path === '/auth/login')
       return send({

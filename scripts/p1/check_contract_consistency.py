@@ -38,7 +38,7 @@ def close_paren(text, start):
             if depth == 0:
                 return i
         i += 1
-    raise ValueError("Unclosed parenthesis")
+    raise ValueError("Thiếu dấu ngoặc đóng")
 
 
 def split_fields(body):
@@ -203,7 +203,7 @@ def main():
     if schema_sql_files != sorted(approved_migrations):
         observed = [path.relative_to(ROOT).as_posix() for path in schema_sql_files]
         issues.append(
-            "Expected the canonical V1 plus the approved V2–V4 operational migrations: "
+            "Danh sách phải gồm bản V1 chuẩn và các bản V2–V4 đã duyệt: "
             + repr(observed)
         )
 
@@ -223,50 +223,50 @@ def main():
         "related_constraint_index",
     }
     if required - set(headers):
-        issues.append("Dictionary missing headers: " + ", ".join(sorted(required - set(headers))))
+        issues.append("Từ điển dữ liệu thiếu tiêu đề cột: " + ", ".join(sorted(required - set(headers))))
     if len(create_order) != len(set(create_order)):
         duplicates = sorted({table for table in create_order if create_order.count(table) > 1})
-        issues.append("Duplicate CREATE TABLE statements: " + repr(duplicates))
+        issues.append("Câu lệnh CREATE TABLE bị trùng: " + repr(duplicates))
     if len(sql) != len(erd):
-        issues.append("SQL table count is " + str(len(sql)) + "; canonical ERD table count is " + str(len(erd)))
+        issues.append("Số bảng SQL là " + str(len(sql)) + "; số bảng ERD chuẩn là " + str(len(erd)))
     if set(erd) != set(sql):
-        issues.append("ERD/SQL table set differs: ERD-only=" + repr(sorted(set(erd) - set(sql))) + ", SQL-only=" + repr(sorted(set(sql) - set(erd))))
+        issues.append("Danh sách bảng ERD và SQL khác nhau: chỉ có trong ERD=" + repr(sorted(set(erd) - set(sql))) + ", chỉ có trong SQL=" + repr(sorted(set(sql) - set(erd))))
 
     dictionary = {}
     for line, row in enumerate(rows, 2):
         key = ((row.get("table") or "").strip().lower(), (row.get("column") or "").strip().lower())
         if not all(key):
-            issues.append("Blank table/column in dictionary line " + str(line))
+            issues.append("Thiếu tên bảng hoặc cột trong từ điển tại dòng " + str(line))
         elif key in dictionary:
-            issues.append("Duplicate dictionary field " + key[0] + "." + key[1])
+            issues.append("Trùng trường trong từ điển: " + key[0] + "." + key[1])
         dictionary[key] = row
 
     sql_keys = {(t, c) for t, cols in sql.items() for c in cols}
     erd_keys = {(t, c) for t, cols in erd.items() for c in cols}
     dict_keys = set(dictionary)
     for t, c in sorted(sql_keys - dict_keys):
-        issues.append("SQL field missing from dictionary: " + t + "." + c)
+        issues.append("Từ điển thiếu trường SQL: " + t + "." + c)
     for t, c in sorted(dict_keys - sql_keys):
-        issues.append("Dictionary field absent from SQL: " + t + "." + c)
+        issues.append("SQL thiếu trường trong từ điển: " + t + "." + c)
     for t, c in sorted(sql_keys & dict_keys):
         ddl, row = sql[t][c], dictionary[(t, c)]
         if norm(row.get("sql_type_proposal")) != norm(ddl["type"]):
-            issues.append("Type mismatch " + t + "." + c + ": SQL=" + ddl["type"] + "; dictionary=" + str(row.get("sql_type_proposal")))
+            issues.append("Kiểu dữ liệu không khớp: " + t + "." + c + ": SQL=" + ddl["type"] + "; dictionary=" + str(row.get("sql_type_proposal")))
         if norm(row.get("physical_sql_nullability")) != norm(ddl["nullable"]):
-            issues.append("Nullability mismatch " + t + "." + c)
+            issues.append("Quy tắc cho phép null không khớp: " + t + "." + c)
         if norm(row.get("physical_sql_default")) != norm(ddl["default"]):
-            issues.append("Default mismatch " + t + "." + c)
+            issues.append("Giá trị mặc định không khớp: " + t + "." + c)
         if norm(row.get("generated_expression")) != norm(ddl["generated"]):
-            issues.append("Generated expression mismatch " + t + "." + c)
+            issues.append("Biểu thức cột sinh tự động không khớp: " + t + "." + c)
         if c not in erd.get(t, {}):
             if not ddl["generated"] or row.get("current_implementation_status") != "DATABASE_GENERATED_NOT_ENTITY_MAPPED":
-                issues.append("Undocumented SQL-only column " + t + "." + c)
+                issues.append("Cột SQL chưa có tài liệu: " + t + "." + c)
         elif erd[t][c]["base"] != ddl["base"]:
-            issues.append("ERD/SQL logical type mismatch " + t + "." + c + ": ERD=" + erd[t][c]["type"] + "; SQL=" + ddl["type"])
+            issues.append("Kiểu dữ liệu giữa ERD và SQL không khớp: " + t + "." + c + ": ERD=" + erd[t][c]["type"] + "; SQL=" + ddl["type"])
     for t, cols in erd.items():
         for c in cols:
             if c not in sql.get(t, {}):
-                issues.append("ERD field absent from SQL: " + t + "." + c)
+                issues.append("SQL thiếu trường trong ERD: " + t + "." + c)
 
     money = {
         "selling_price", "cost_price", "discount_value", "minimum_order_value",
@@ -277,7 +277,7 @@ def main():
     for t, cols in sql.items():
         for c in money & set(cols):
             if cols[c]["base"] != "BIGINT":
-                issues.append("VND field not BIGINT: " + t + "." + c + " (" + cols[c]["type"] + ")")
+                issues.append("Trường tiền đồng chưa dùng BIGINT: " + t + "." + c + " (" + cols[c]["type"] + ")")
 
     normalized = re.sub(r"\s+", " ", SQL.read_text(encoding="utf-8").lower())
     critical = {
@@ -294,11 +294,11 @@ def main():
     }
     for label, fragment in critical.items():
         if fragment not in normalized:
-            issues.append("Missing critical constraint: " + label)
+            issues.append("Thiếu ràng buộc bắt buộc: " + label)
     if "status" in sql.get("carts", {}):
-        issues.append("Reusable Cart must not have a lifecycle status column")
+        issues.append("Giỏ hàng dùng lại không có cột trạng thái vòng đời")
     if "shipping_infos" in sql:
-        issues.append("ShippingInfo persistence was removed by the owner amendment")
+        issues.append("Lưu trữ riêng thông tin giao hàng đã được loại bỏ theo quyết định dự án")
     # Validate every physical FK target, column mapping, and dependency order.
     create_position = {table: index for index, table in enumerate(create_order)}
     sql_relationships = Counter()
@@ -314,7 +314,7 @@ def main():
                 re.I,
             )
             if not match:
-                issues.append("Could not parse FK constraint in " + child_table + ": " + part)
+                issues.append("Không đọc được ràng buộc khóa ngoại trong " + child_table + ": " + part)
                 continue
             child_columns = [
                 token.strip().strip(chr(96)).strip('"').lower()
@@ -327,25 +327,25 @@ def main():
             ]
             if parent_table not in sql:
                 issues.append(
-                    "Foreign key points to a missing table: "
+                    "Khóa ngoại trỏ đến bảng không tồn tại: "
                     + child_table + " -> " + parent_table
                 )
                 continue
             if len(child_columns) != len(parent_columns):
                 issues.append(
-                    "Foreign key column count differs: "
+                    "Số cột của khóa ngoại không khớp: "
                     + child_table + " -> " + parent_table
                 )
             missing_child_columns = sorted(set(child_columns) - set(sql[child_table]))
             missing_parent_columns = sorted(set(parent_columns) - set(sql[parent_table]))
             if missing_child_columns:
                 issues.append(
-                    "Foreign key uses missing child columns in " + child_table + ": "
+                    "Khóa ngoại dùng cột con không tồn tại trong " + child_table + ": "
                     + repr(missing_child_columns)
                 )
             if missing_parent_columns:
                 issues.append(
-                    "Foreign key points to missing parent columns in " + parent_table + ": "
+                    "Khóa ngoại trỏ đến cột cha không tồn tại trong " + parent_table + ": "
                     + repr(missing_parent_columns)
                 )
             if (
@@ -353,8 +353,8 @@ def main():
                 and create_position.get(parent_table, -1) >= create_position.get(child_table, -1)
             ):
                 issues.append(
-                    "Foreign-key dependency order invalid: create "
-                    + parent_table + " before " + child_table
+                    "Thứ tự tạo bảng theo khóa ngoại không hợp lệ: hãy tạo "
+                    + parent_table + " trước " + child_table
                 )
             sql_relationships[tuple(sorted((child_table, parent_table)))] += 1
 
@@ -372,9 +372,9 @@ def main():
         missing_relationships = erd_relationships - sql_relationships
         unexpected_relationships = sql_relationships - erd_relationships
         issues.append(
-            "ERD/SQL foreign-key relationships differ: ERD-only="
+            "Quan hệ khóa ngoại giữa ERD và SQL khác nhau: chỉ có trong ERD="
             + repr(dict(missing_relationships))
-            + "; SQL-only="
+            + "; chỉ có trong SQL="
             + repr(dict(unexpected_relationships))
         )
 
@@ -396,7 +396,7 @@ def main():
                     physical_match = True
                 if not physical_match:
                     issues.append(
-                        "ERD key annotation has no matching SQL constraint: "
+                        "Ký hiệu khóa trên ERD thiếu ràng buộc SQL tương ứng: "
                         + table + "." + column + " (" + annotation + ")"
                     )
 
@@ -413,9 +413,9 @@ def main():
         })
         if expected_labels != observed_labels:
             issues.append(
-                "Constraint/index evidence mismatch " + table + "." + column
+                "Khai báo ràng buộc hoặc chỉ mục không khớp: " + table + "." + column
                 + ": SQL=" + repr(expected_labels)
-                + "; Dictionary=" + repr(observed_labels)
+                + "; từ điển=" + repr(observed_labels)
             )
 
 
@@ -426,19 +426,19 @@ def main():
         if item and item != "NONE"
     }
     for name in sorted(named_constraints - dict_constraint_names):
-        issues.append("Named SQL constraint absent from dictionary evidence: " + name)
+        issues.append("Từ điển thiếu ràng buộc SQL có tên: " + name)
 
-    print("ERD tables=" + str(len(erd)) + "; SQL tables=" + str(len(sql)) +
+    print("Số bảng ERD=" + str(len(erd)) + "; số bảng SQL=" + str(len(sql)) +
           "; ERD fields=" + str(len(erd_keys)) + "; SQL columns=" + str(len(sql_keys)) +
           "; Dictionary rows=" + str(len(dict_keys)))
-    print("Foreign keys=" + str(foreign_key_count) + "; ERD relationships=" + str(sum(erd_relationships.values())))
-    print("Named constraints=" + str(len(named_constraints)) + "; standalone indexes=" + str(len(indexes)))
+    print("Số khóa ngoại=" + str(foreign_key_count) + "; số quan hệ ERD=" + str(sum(erd_relationships.values())))
+    print("Số ràng buộc có tên=" + str(len(named_constraints)) + "; số chỉ mục riêng=" + str(len(indexes)))
     if issues:
         for issue in issues:
-            print("FAIL: " + issue, file=sys.stderr)
-        print("Contract consistency FAILED: " + str(len(issues)) + " finding(s).", file=sys.stderr)
+            print("LỖI: " + issue, file=sys.stderr)
+        print("Kiểm tra đối chiếu thất bại: " + str(len(issues)) + " vấn đề.", file=sys.stderr)
         return 1
-    print("Contract consistency PASS (static only; MySQL runtime and application behavior are not proven).")
+    print("Đối chiếu tĩnh thành công. Kết quả chạy MySQL và ứng dụng cần kiểm tra riêng.")
     return 0
 
 

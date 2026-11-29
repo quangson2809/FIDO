@@ -26,8 +26,7 @@ public class CheckoutCalculationService {
             @Value("${app.checkout.shipping-fee}") Long shippingFee,
             PricingService pricing) {
         if (shippingFee == null || shippingFee < 0) {
-            throw new IllegalArgumentException(
-                    "Checkout shipping fee must be a non-negative integer VND amount");
+            throw new IllegalArgumentException("Phí giao hàng phải là số nguyên đồng và không âm");
         }
         this.cart = cart;
         this.vouchers = vouchers;

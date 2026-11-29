@@ -17,6 +17,7 @@ export function Pagination({
       <div>
         <button
           type="button"
+          className="action-secondary"
           disabled={loading || meta.page <= 1}
           onClick={() => onPage(meta.page - 1)}
         >
@@ -24,6 +25,7 @@ export function Pagination({
         </button>
         <button
           type="button"
+          className="action-secondary"
           disabled={loading || meta.page >= meta.total_pages}
           onClick={() => onPage(meta.page + 1)}
         >

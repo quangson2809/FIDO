@@ -65,6 +65,6 @@ public class RegisterRequest {
 
     @JsonAnySetter
     public void rejectUnsupportedField(String fieldName, Object ignoredValue) {
-        throw new IllegalArgumentException("Unsupported registration field");
+        throw new IllegalArgumentException("Trường đăng ký này không được hỗ trợ");
     }
 }

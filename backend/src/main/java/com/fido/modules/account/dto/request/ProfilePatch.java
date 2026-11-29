@@ -39,6 +39,6 @@ public class ProfilePatch {
 
     @JsonAnySetter
     public void rejectUnsupportedField(String fieldName, Object ignoredValue) {
-        throw new IllegalArgumentException("Unsupported profile field");
+        throw new IllegalArgumentException("Trường hồ sơ này không được hỗ trợ");
     }
 }

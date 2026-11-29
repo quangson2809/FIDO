@@ -90,7 +90,7 @@ try {
     assert.deepEqual(errors, []);
     await context.close();
     console.log(
-      `About ${width}px public/refresh/navigation/keyboard/CTAs/footer/no overflow/API PASS`,
+      `Trang giới thiệu ${width}px: đạt kiểm tra điều hướng, bàn phím, nút hành động, chân trang, bố cục và API`,
     );
   }
   const page = await browser.newPage();
@@ -98,7 +98,7 @@ try {
   await page.goto('http://127.0.0.1:5173/about');
   await page.locator('.about-art-fallback').waitFor();
   assert.equal(await page.locator('.about-art-fallback').getAttribute('role'), 'img');
-  console.log('Illustration failure fallback PASS');
+  console.log('Đã kiểm tra hiển thị dự phòng khi ảnh minh họa lỗi');
 } finally {
   await browser.close();
   await server.close();

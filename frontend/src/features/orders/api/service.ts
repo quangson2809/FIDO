@@ -19,10 +19,10 @@ const mockOrderService: OrderService = {
     return emptyOrderPage;
   },
   async getOrder(orderId) {
-    throw new Error(`Mock order ${orderId} is not configured`);
+    throw new Error(`Chưa cấu hình đơn hàng mẫu ${orderId}`);
   },
   async cancelOrder(orderId) {
-    throw new Error(`Mock order ${orderId} is not configured`);
+    throw new Error(`Chưa cấu hình đơn hàng mẫu ${orderId}`);
   },
 };
 

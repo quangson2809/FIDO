@@ -104,43 +104,6 @@
 .admin-ui table td {
   overflow-wrap: anywhere;
 }
-.admin-ui .admin-primary,
-.admin-ui .admin-secondary,
-.admin-ui .admin-danger {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  padding: 10px 15px;
-  min-height: 42px;
-  font-size: 13px;
-  font-weight: 650;
-  border: 1px solid transparent;
-  border-radius: 8px;
-}
-.admin-ui .admin-primary {
-  background: #0b2419;
-  color: white;
-}
-.admin-ui .admin-primary:hover:not(:disabled) {
-  background: #1b5038;
-}
-.admin-ui .admin-secondary {
-  background: white;
-  color: #153f29;
-  border-color: #cbd7c8;
-}
-.admin-ui .admin-secondary:hover:not(:disabled) {
-  background: #f4f7ee;
-}
-.admin-ui .admin-danger {
-  background: #fff9f7;
-  color: #a73131;
-  border-color: #e7c7c0;
-}
-.admin-ui .admin-danger:hover:not(:disabled) {
-  background: #fceae5;
-}
 .admin-ui .admin-filter {
   display: flex;
   flex-wrap: wrap;
@@ -189,11 +152,6 @@
 .admin-ui .admin-pagination div {
   display: flex;
   gap: 8px;
-}
-.admin-ui .admin-pagination button {
-  background: white;
-  border: 1px solid #cbd7c8;
-  padding: 9px 16px;
 }
 .admin-ui .admin-badge {
   display: inline-flex;

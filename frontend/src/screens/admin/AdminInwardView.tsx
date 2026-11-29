@@ -125,7 +125,7 @@ export const AdminInwardView: React.FC<{
         : await inventoryAdminService.createReceipt({ supplier_id: parsedSupplier, items: normalized });
       editDetail(detail);
       list.reload();
-      showToast(selected ? 'Đã cập nhật phiếu nhập DRAFT.' : 'Đã tạo phiếu nhập DRAFT.');
+      showToast(selected ? 'Đã cập nhật bản nháp phiếu nhập.' : 'Đã tạo bản nháp phiếu nhập.');
     } catch (requestError: unknown) {
       setError(getApiErrorMessage(requestError, 'Không thể lưu phiếu nhập. Kiểm tra trạng thái DRAFT, nhà cung cấp và SKU đã chọn.'));
     } finally {
@@ -156,7 +156,7 @@ export const AdminInwardView: React.FC<{
   return (
     <div className="space-y-6">
       <header className="flex flex-wrap items-end justify-between gap-4">
-        <div><p className="text-xs font-bold uppercase tracking-[0.2em] text-[#1B5038]">Goods receipts</p>
+        <div><p className="text-xs font-bold uppercase tracking-[0.2em] text-[#1B5038]">Phiếu nhập hàng</p>
           <h1 className="mt-1 font-serif text-3xl font-bold">Phiếu nhập kho</h1>
           <p className="mt-2 text-sm text-[#606863]">Chọn sản phẩm theo SKU, nhập số lượng nhận, giá vốn VND và nhà cung cấp để tạo phiếu nháp.</p>
         </div>
@@ -169,7 +169,7 @@ export const AdminInwardView: React.FC<{
       <QueryFeedback loading={list.loading} error={list.error} onRetry={list.reload} />
       <QueryFeedback loading={supplierQuery.loading} error={supplierQuery.error} onRetry={supplierQuery.reload} />
       {error && <div role="alert" className="border border-red-200 bg-red-50 p-4 text-sm text-red-700">
-        {error} <button type="button" className="ml-2 underline" onClick={() => { list.reload(); supplierQuery.reload(); }}>Thử tải lại</button>
+        {error} <button type="button" className="mt-2 action-secondary" onClick={() => { list.reload(); supplierQuery.reload(); }}>Thử tải lại</button>
       </div>}
 
       <div className="grid grid-cols-1 gap-6 xl:grid-cols-[minmax(0,1fr)_430px]">
@@ -202,7 +202,7 @@ export const AdminInwardView: React.FC<{
           <div className="flex items-center justify-between gap-3">
             <div><h2 className="font-serif text-xl font-bold">{selected?.receipt_code ?? (canWrite ? 'Tạo phiếu nháp' : 'Chi tiết phiếu nhập')}</h2>
               {selected && <p className="mt-1 text-xs font-bold">{statusLabel(selected.receipt_status)}</p>}</div>
-            {selected && canWrite && <button type="button" disabled={saving} onClick={() => { if (canDiscard()) resetDraftForm(); }} className="text-xs font-bold uppercase underline">Phiếu mới</button>}
+            {selected && canWrite && <button type="button" disabled={saving} onClick={() => { if (canDiscard()) resetDraftForm(); }} className="action-secondary">Phiếu mới</button>}
           </div>
           {canWrite || selected ? (
             <form onSubmit={saveReceipt} className="mt-5 space-y-4">
@@ -227,7 +227,7 @@ export const AdminInwardView: React.FC<{
                 </div>}
                 <div className="space-y-2">
                   <div className="flex items-center justify-between"><span className="text-xs font-semibold">SKU, số lượng nhận và giá vốn VND *</span>
-                    {canWrite && (selected === null || isDraft) && <button type="button" disabled={saving} onClick={() => setItems((current) => [...current, emptyItem()])} className="text-xs font-bold uppercase underline">+ Dòng</button>}
+                    {canWrite && (selected === null || isDraft) && <button type="button" disabled={saving} onClick={() => setItems((current) => [...current, emptyItem()])} className="action-secondary">+ Dòng</button>}
                   </div>
                   {items.map((item, index) => <div key={index} className="space-y-2 rounded border border-[#E2E5DE] p-3">
                     <div className="flex flex-wrap items-center justify-between gap-2">

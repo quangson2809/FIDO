@@ -34,7 +34,7 @@ public class TokenService {
             @Value("${app.jwt.ttl-seconds}") long ttl,
             @Value("${app.password-reset.ttl-seconds}") long resetTokenTtl) {
         if (ttl <= 0 || resetTokenTtl <= 0) {
-            throw new IllegalArgumentException("Token TTL must be positive");
+            throw new IllegalArgumentException("Thời hạn token phải lớn hơn 0");
         }
 
         this.encoder = encoder;

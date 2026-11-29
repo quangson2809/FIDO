@@ -323,7 +323,7 @@ assert.deepEqual(
   'invalidating the cart queue must suppress stale in-flight publication',
 );
 
-process.stdout.write('Frontend architecture smoke: PASS\n');
+process.stdout.write('Đã kiểm tra kiến trúc frontend\n');
 
 const { formatVietnamDateTime } = await import('../src/shared/time/formatVietnamDateTime');
 assert.equal(
@@ -412,7 +412,7 @@ releasePending();
 await waitForDrain;
 assert.deepEqual(drainedValues, [1]);
 assert.equal(drained, true);
-process.stdout.write('Checkout quote comparison and cart drain: PASS\n');
+process.stdout.write('Đã kiểm tra đối chiếu báo giá và xử lý giỏ hàng\n');
 
 assert.equal(canAccessAdminModule('reports', profileWithRole('ADMIN'), ['REPORT_READ']), true);
 assert.equal(canAccessAdminModule('reports', profileWithRole('ADMIN'), []), false);
@@ -577,7 +577,7 @@ for (const message of [
 }
 assert.match(
   getStorefrontErrorMessage(
-    new ApiClientError('Phone number is already in use.', 409, undefined, undefined, 'PHONE_ALREADY_IN_USE'),
+    new ApiClientError('Số điện thoại này đã được đăng ký. Vui lòng đăng nhập hoặc dùng số khác.', 409, undefined, undefined, 'PHONE_ALREADY_IN_USE'),
     'Đăng ký thất bại.',
   ),
   /Số điện thoại này đã được đăng ký/,
@@ -587,7 +587,21 @@ assert.equal(
   'Vui lòng giảm số lượng.',
   'preserve actionable, nontechnical validation feedback',
 );
-console.log('Storefront URL, structured recipient and safe error models: PASS');
+assert.equal(
+  getStorefrontErrorMessage(
+    new ApiClientError('Không tìm thấy tài khoản đang hoạt động với email này.', 404),
+    'Vui lòng tải lại.',
+  ),
+  'Không tìm thấy tài khoản đang hoạt động với email này.',
+);
+assert.equal(
+  getStorefrontErrorMessage(
+    new ApiClientError('Chưa gửi được email xác nhận. Vui lòng thử lại sau.', 502),
+    'Vui lòng tải lại.',
+  ),
+  'Chưa gửi được email xác nhận. Vui lòng thử lại sau.',
+);
+console.log('Đã kiểm tra URL cửa hàng, thông tin người nhận và thông báo lỗi an toàn.');
 
 // Product option drafts preserve persisted IDs even when metadata is partial.
 const optionAttribute = { id: 99, code: 'MATERIAL', name: 'Material', is_required: true,
@@ -605,7 +619,7 @@ assert.deepEqual(buildProductAttributeValueIds([optionAttribute], { '99': '991' 
 assert.equal(buildProductAttributeValueIds([optionAttribute], {}, 'ACTIVE').errors.length, 1);
 assert.equal(buildProductAttributeValueIds([optionAttribute], {}, 'DRAFT').errors.length, 0);
 assert.equal(buildProductAttributeValueIds([optionAttribute], { '99': '992' }, 'DRAFT').errors.length, 1);
-console.log('Product option draft preservation: PASS');
+console.log('Đã kiểm tra giữ lựa chọn thuộc tính khi sửa sản phẩm');
 
 assert.equal(buildProductAttributeValueIds([], savedDraft, 'DRAFT').errors.length, 1,
   'Create must not silently drop a selection when its Attribute disappears from metadata');
@@ -639,4 +653,4 @@ assert.ok(validateProductImageFiles([smallImage], undefined));
 assert.ok(validateProductImageFiles([smallImage, smallImage, smallImage], uploadLimits));
 assert.ok(validateProductImageFiles([new File([new Uint8Array(11)], 'big.png', { type: 'image/png' })], uploadLimits));
 assert.ok(validateProductImageFiles([new File(['text'], 'fake.txt', { type: 'text/plain' })], uploadLimits));
-console.log('Product Create contract and upload validation: PASS');
+console.log('Đã kiểm tra tạo sản phẩm và xác thực ảnh tải lên');

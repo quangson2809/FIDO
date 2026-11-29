@@ -66,7 +66,7 @@ public class ProductImageAdminService {
         for (ImageStorageGateway.UploadedImage stored : uploaded) {
             if (stored == null || !ProductImageUrlPolicy.isValid(stored.url())) {
                 throw new ProductImageStorageException(
-                        HttpStatus.BAD_GATEWAY, "Image storage returned an invalid HTTPS URL");
+                        HttpStatus.BAD_GATEWAY, "Dịch vụ lưu ảnh trả đường dẫn HTTPS không hợp lệ");
             }
 
             ProductImage image = new ProductImage();

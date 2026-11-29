@@ -70,7 +70,7 @@ class ApiExceptionHandlerTests {
                         request,
                         response);
         assertEquals(409, response.getStatus());
-        assertTrue(output.getAll().contains("Database concurrency conflict"));
+        assertTrue(output.getAll().contains("Xung đột dữ liệu"));
         assertTrue(output.getAll().contains("orderId=42"));
         assertTrue(output.getAll().contains("lockConflictHasSafeMessageContextAndOriginalStack"));
         for (String secret :
@@ -99,7 +99,7 @@ class ApiExceptionHandlerTests {
                         new MockHttpServletRequest("GET", "/test"),
                         response);
         assertEquals(500, response.getStatus());
-        assertTrue(output.getAll().contains("Unexpected server failure"));
+        assertTrue(output.getAll().contains("Máy chủ gặp lỗi"));
         assertFalse(output.getAll().contains("private data"));
         var body = new ObjectMapper().readTree(response.getContentAsString());
         assertEquals("INTERNAL_ERROR", body.get("code").asText());
@@ -152,6 +152,32 @@ class ApiExceptionHandlerTests {
         assertEquals(
                 "Tỷ lệ giảm giá phải lớn hơn 0% và không vượt quá 100%.",
                 body.get("message").asText());
+    }
+
+    @ParameterizedTest
+    @CsvSource({
+        "409, PRODUCT_FAMILY_CHANGED_RETRY, Nhóm sản phẩm đã thay đổi",
+        "409, CONTENT_NO_CHANGES, Thông tin trang chưa thay đổi",
+        "409, INVENTORY_STALE_VERSION, Số liệu tồn kho đã thay đổi",
+        "409, INVENTORY_UNSUPPORTED_MOVEMENT_TYPE, Không thể hoàn tác lần điều chỉnh đã chọn",
+        "422, ORDER_ATTRIBUTE_SNAPSHOT_TOO_LARGE, Thông tin thuộc tính của sản phẩm vượt giới hạn",
+        "409, ORDER_ITEMS_MISSING, Không tìm thấy sản phẩm trong đơn hàng này",
+        "409, ORDER_PAYMENT_MISSING, Chưa tìm thấy thông tin thanh toán"
+    })
+    void functionalErrorsKeepTheirCodeAndSpecificGuidance(int status, String code, String guidance)
+            throws Exception {
+        var response = new MockHttpServletResponse();
+        new ApiExceptionHandler()
+                .handle(
+                        new org.springframework.web.server.ResponseStatusException(
+                                org.springframework.http.HttpStatus.valueOf(status), code),
+                        new MockHttpServletRequest("POST", "/api/v1/orders"),
+                        response);
+        var body = new ObjectMapper().readTree(response.getContentAsString());
+        assertEquals(status, response.getStatus());
+        assertEquals(code, body.get("code").asText());
+        assertTrue(body.get("message").asText().startsWith(guidance));
+        assertEquals(body.get("message"), body.get("error"));
     }
 
     @Test

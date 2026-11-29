@@ -149,7 +149,7 @@ try {
   await page.goto('http://localhost:5181/admin/catalog/attributes', { waitUntil: 'domcontentloaded' });
   await page.getByRole('heading', { name: 'Quản lý thuộc tính', exact: true }).waitFor();
   await page.getByText('Màu sắc', { exact: true }).waitFor();
-  await page.getByText('Options', { exact: true }).first().waitFor();
+  await page.getByText('Giá trị lựa chọn', { exact: true }).first().waitFor();
   await page.getByText('Chất liệu', { exact: true }).waitFor();
   await page.getByText('Giá trị: BLACK · Thứ tự 0', { exact: true }).waitFor();
 
@@ -226,7 +226,7 @@ try {
   await page.getByRole('alert').waitFor();
   assert.equal(await page.getByText('Màu chính', { exact: true }).count(), 1, 'refresh failure must not turn existing data into a false empty state');
 
-  process.stdout.write('Admin Attribute/Option browser regression: PASS\n');
+  process.stdout.write('Đã kiểm tra quản lý thuộc tính và giá trị lựa chọn trên trình duyệt\n');
 } catch (failure) {
   console.error(await page.locator('body').innerText());
   throw failure;

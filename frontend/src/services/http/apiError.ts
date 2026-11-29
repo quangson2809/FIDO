@@ -36,7 +36,7 @@ export const normalizeApiError = (error: unknown): ApiClientError => {
     const message =
       nonBlank(objectProperty(payload, 'message')) ??
       nonBlank(objectProperty(payload, 'error')) ??
-      (status ? `Yêu cầu API thất bại (${status}).` : nonBlank(error.message)) ??
+      (status ? `Yêu cầu API thất bại (${status}).` : undefined) ??
       'Không thể kết nối tới API.';
 
     return new ApiClientError(message, status, nonBlank(objectProperty(payload, 'path')), error, nonBlank(objectProperty(payload, 'code')));

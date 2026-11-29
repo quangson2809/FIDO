@@ -71,7 +71,7 @@ export function VoucherForm({
       else await voucherService.create(input);
       onSaved();
     } catch (requestError: unknown) {
-      setError(getApiErrorMessage(requestError, 'Không thể lưu voucher.'));
+      setError(getApiErrorMessage(requestError, 'Không thể lưu mã giảm giá.'));
     } finally {
       pending.current = false;
       setBusy(false);
@@ -80,7 +80,7 @@ export function VoucherForm({
 
   return (
     <Modal
-      title={voucher ? `Voucher ${voucher.code}` : 'Tạo voucher'}
+      title={voucher ? `Mã giảm giá ${voucher.code}` : 'Tạo mã giảm giá'}
       onClose={onClose}
       busy={busy}
     >
@@ -88,7 +88,7 @@ export function VoucherForm({
         <p className="text-sm">
           {voucher
             ? `Đã sử dụng: ${voucher.usage_count} lượt.`
-            : 'Voucher mới được lưu ở trạng thái bản nháp. Mở lại để kích hoạt.'}
+            : 'Mã giảm giá mới được lưu ở trạng thái bản nháp. Mở lại để kích hoạt.'}
         </p>
         {error && (
           <p role="alert" className="text-red-700">
@@ -97,7 +97,7 @@ export function VoucherForm({
         )}
         <fieldset disabled={busy || !canWrite || (voucher != null && voucher.status !== 'DRAFT')} className="grid gap-4 sm:grid-cols-2">
           <label>
-            Mã voucher
+            Mã giảm giá
             <input
               className="field-input"
               required
@@ -236,11 +236,11 @@ export function VoucherForm({
         </fieldset>
         <div className="flex gap-3">
           {canWrite && (
-            <button disabled={busy} className="admin-primary">
-              {busy ? 'Đang lưu…' : 'Lưu voucher'}
+            <button disabled={busy} className="action-primary">
+              {busy ? 'Đang lưu…' : 'Lưu mã giảm giá'}
             </button>
           )}
-          <button type="button" className="admin-secondary" disabled={busy} onClick={onClose}>
+          <button type="button" className="action-secondary" disabled={busy} onClick={onClose}>
             Đóng
           </button>
         </div>

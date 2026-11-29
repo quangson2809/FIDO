@@ -24,7 +24,7 @@ export function QueryFeedback({
         <button
           type="button"
           onClick={onRetry}
-          className="mt-3 min-h-11 border border-red-700 px-4 font-semibold"
+          className="mt-3 action-secondary"
         >
           Thử lại
         </button>

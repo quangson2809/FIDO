@@ -9,7 +9,7 @@ BEGIN
         SELECT 1 FROM information_schema.tables
         WHERE table_schema = DATABASE() AND table_name = 'shipping_infos'
     ) THEN
-        SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Expected legacy shipping_infos table; inspect schema before upgrade';
+        SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Thiếu bảng shipping_infos của cấu trúc cũ. Hãy kiểm tra trước khi nâng cấp.';
     END IF;
 
     -- Differences must be resolved explicitly, not by replacing the reporting timestamp.
@@ -38,7 +38,7 @@ BEGIN
                OR s.delivered_at IS NOT NULL
            ))
     ) THEN
-        SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Order/payment/shipping mismatch; resolve before removing shipping_infos';
+        SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Đơn hàng, thanh toán hoặc giao hàng chưa khớp. Hãy xử lý trước khi bỏ shipping_infos.';
     END IF;
 
     DROP TABLE shipping_infos;

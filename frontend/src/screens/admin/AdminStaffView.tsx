@@ -366,17 +366,9 @@ export const AdminStaffView: React.FC<{ showToast: (msg: string) => void }> = ({
                 {error}
               </p>
             )}
-            <div className="flex justify-between">
-              <div>
-                <p className="text-xs uppercase text-[#687069]">
-                  Account #{detail.account.account_id}
-                </p>
-                <h2 className="font-serif text-2xl">Tài khoản nhân viên</h2>
-              </div>
-              <button type="button" onClick={closeDetail} className="text-2xl">
-                ×
-              </button>
-            </div>
+            <p className="text-xs uppercase text-[#687069]">
+              Tài khoản #{detail.account.account_id}
+            </p>
             <div className="mt-5 grid gap-3 sm:grid-cols-2">
               <label className="space-y-1">
                 <span className="text-xs font-semibold">Số điện thoại</span>
@@ -432,7 +424,7 @@ export const AdminStaffView: React.FC<{ showToast: (msg: string) => void }> = ({
               type="button"
               disabled={busy}
               onClick={() => void updateStaff()}
-              className="mt-5 bg-[#0B2419] px-4 py-2 text-xs font-bold uppercase text-white disabled:opacity-40"
+              className="mt-5 action-primary"
             >
               Lưu thay đổi
             </button>

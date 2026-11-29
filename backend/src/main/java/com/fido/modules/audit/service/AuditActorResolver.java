@@ -16,7 +16,7 @@ public class AuditActorResolver {
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
         if (trust.isAuthenticated(authentication)) {
             throw new IllegalStateException(
-                    "A system audit event cannot be emitted with an authenticated principal");
+                    "Không thể ghi sự kiện hệ thống dưới danh nghĩa người dùng đã đăng nhập");
         }
     }
 
@@ -26,7 +26,7 @@ public class AuditActorResolver {
         if (!(authentication instanceof JwtAuthenticationToken jwtAuthentication)
                 || !authentication.isAuthenticated()) {
             throw new IllegalStateException(
-                    "An authenticated JWT principal is required for a human audit event");
+                    "Cần JWT đã xác thực để ghi sự kiện do người dùng thực hiện");
         }
 
         try {
@@ -38,6 +38,6 @@ public class AuditActorResolver {
             // Subject thiếu hoặc không hợp lệ không được dùng làm người thực hiện audit.
         }
 
-        throw new IllegalStateException("The authenticated principal has no valid account ID");
+        throw new IllegalStateException("Phiên đã xác thực thiếu mã tài khoản hợp lệ");
     }
 }

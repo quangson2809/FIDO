@@ -158,7 +158,7 @@ function CustomerDetail({ customerId, onClose }: { customerId: number; onClose: 
           <p>{detail.account.email ?? 'Không có email'}</p>
           <p>Trạng thái: {statusLabel(detail.account.status)}</p>
           {error && <p role="alert">{error}</p>}
-          {canWrite && <fieldset disabled={busy} className="space-y-3"><label>Lý do khóa / mở khóa<textarea className="field-input" required maxLength={500} value={reason} onChange={e => setReason(e.target.value)} /></label><button type="button" className="admin-secondary" disabled={!reason.trim() || !['ACTIVE', 'LOCKED'].includes(detail.account.status)} onClick={() => void change(detail.account.status === 'LOCKED' ? 'ACTIVE' : 'LOCKED')}>{busy ? 'Đang xử lý…' : detail.account.status === 'LOCKED' ? 'Mở khóa tài khoản' : 'Khóa tài khoản'}</button></fieldset>}
+          {canWrite && <fieldset disabled={busy} className="space-y-3"><label>Lý do khóa / mở khóa<textarea className="field-input" required maxLength={500} value={reason} onChange={e => setReason(e.target.value)} /></label><button type="button" className="action-secondary" disabled={!reason.trim() || !['ACTIVE', 'LOCKED'].includes(detail.account.status)} onClick={() => void change(detail.account.status === 'LOCKED' ? 'ACTIVE' : 'LOCKED')}>{busy ? 'Đang xử lý…' : detail.account.status === 'LOCKED' ? 'Mở khóa tài khoản' : 'Khóa tài khoản'}</button></fieldset>}
           <h3>Địa chỉ</h3>
           {detail.addresses.length ? (
             detail.addresses.map((address) => (

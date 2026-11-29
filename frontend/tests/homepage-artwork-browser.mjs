@@ -290,7 +290,7 @@ try {
   await page.waitForURL('**/categories/1');
   assert.deepEqual(pageErrors, []);
   console.log(
-    'Homepage artwork browser: PASS — autoplay, pause/resume, reduced-motion, nested categories, routes and responsive widths.',
+    'Đã kiểm tra chuyển ảnh tự động, tạm dừng, giảm chuyển động, danh mục con và bố cục trang chủ.',
   );
 } finally {
   await browser.close();

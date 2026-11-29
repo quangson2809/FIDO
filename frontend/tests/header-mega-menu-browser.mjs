@@ -71,7 +71,7 @@ async function check(name, test, options = {}) {
     await test({ page, state, go, panel, link, toggle, closed });
     assert.deepEqual(errors, [], 'no runtime errors');
     results.push(name);
-    console.log(`PASS: ${name}`);
+    console.log(`Đạt: ${name}`);
   } catch (error) {
     await page.screenshot({ path: `${evidence}/mega-failure.png`, fullPage: true });
     throw error;
@@ -485,7 +485,7 @@ try {
       2,
     ),
   );
-  console.log(`Header mega menu browser: PASS (${results.length} cases)`);
+  console.log(`Đã kiểm tra ${results.length} tình huống của menu danh mục`);
 } finally {
   await browser.close();
   await server.close();

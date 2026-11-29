@@ -198,3 +198,34 @@ export interface CheckoutService {
   quote(request: CheckoutRequest): Promise<CheckoutQuoteDto>;
   createOrder(request: CheckoutRequest, idempotencyKey: string): Promise<OrderConfirmationDto>;
 }
+
+export interface ReturnReceiptLine {
+  order_item_id: number;
+  received_quantity: number;
+  sellable_quantity: number;
+  condition_code: string;
+  disposition: string;
+}
+
+export interface ReturnReceipt {
+  id: number;
+  received_by: number;
+  reason: string;
+  created_at: string;
+  items: ReturnReceiptLine[];
+}
+
+export interface OrderOperation {
+  id: number;
+  actor_account_id: number | null;
+  action: string;
+  created_at: string;
+  before: Record<string, unknown> | null;
+  after: Record<string, unknown> | null;
+}
+
+export interface ReceiveReturnInput {
+  source_operation_id: string;
+  reason: string;
+  items: Pick<ReturnReceiptLine, 'order_item_id' | 'received_quantity' | 'sellable_quantity'>[];
+}
