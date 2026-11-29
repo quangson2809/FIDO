@@ -1,3 +1,5 @@
+import { Label } from '../../../shared/ui/label';
+import { NativeSelect } from '../../../shared/ui/native-select';
 import React from 'react';
 import type { AttributeDto, ProductStatus } from '../types';
 import type { ProductAttributeDraft } from '../model/productAttributeForm';
@@ -40,12 +42,13 @@ export const ProductAttributeFields: React.FC<Props> = ({
             : undefined;
           const required = status === 'ACTIVE' && attribute.is_required;
           return (
-            <label key={attribute.id} className="block min-w-0 space-y-1 text-sm">
+            <Label key={attribute.id} className="block min-w-0 space-y-1 text-sm">
               <span className="block text-xs font-semibold">
                 {attribute.name}
                 {attribute.is_required ? ' · bắt buộc khi mở bán' : ''}
               </span>
-              <select
+              <NativeSelect
+                variant="plain"
                 id={controlId}
                 aria-invalid={Boolean(error)}
                 aria-describedby={error ? controlId + '-error' : undefined}
@@ -67,13 +70,13 @@ export const ProductAttributeFields: React.FC<Props> = ({
                       {option.label}
                     </option>
                   ))}
-              </select>
+              </NativeSelect>
               {error && (
                 <span id={controlId + '-error'} className="block text-xs text-red-700">
                   {error}
                 </span>
               )}
-            </label>
+            </Label>
           );
         })}
     </div>

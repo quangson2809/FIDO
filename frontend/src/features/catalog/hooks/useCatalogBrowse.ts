@@ -62,8 +62,7 @@ export const useCatalogBrowse = (meta: CatalogMetaDto | null, categoryId?: numbe
     setDraft((current) => ({ ...current, filters: { ...current.filters, [key]: value } }));
   const applyFilters = (): boolean => {
     const validPrice = (value: string) =>
-      !value.trim() ||
-      (/^\d+$/.test(value.trim()) && Number.isSafeInteger(Number(value)));
+      !value.trim() || (/^\d+$/.test(value.trim()) && Number.isSafeInteger(Number(value)));
     if (
       !validPrice(draft.min) ||
       !validPrice(draft.max) ||

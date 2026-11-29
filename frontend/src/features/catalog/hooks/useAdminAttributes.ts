@@ -11,10 +11,16 @@ interface UseAdminAttributesResult {
   busy: boolean;
   error: string | null;
   refresh: () => Promise<boolean>;
-  runMutation: (mutation: Mutation, fallbackMessage: string, successMessage: string) => Promise<boolean>;
+  runMutation: (
+    mutation: Mutation,
+    fallbackMessage: string,
+    successMessage: string,
+  ) => Promise<boolean>;
 }
 
-export const useAdminAttributes = (showToast: (message: string) => void): UseAdminAttributesResult => {
+export const useAdminAttributes = (
+  showToast: (message: string) => void,
+): UseAdminAttributesResult => {
   const [meta, setMeta] = useState<AdminCatalogMetaDto | null>(null);
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);

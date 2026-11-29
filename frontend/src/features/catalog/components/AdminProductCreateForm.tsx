@@ -1,39 +1,29 @@
+import { useAdminProductCreate } from '@/features/catalog/hooks/useAdminProductCreate';
+import { useCallback, type ReactNode } from 'react';
+import { Link } from 'react-router-dom';
+import { adminProductDetailPath } from '../../../routes/paths';
 import { FormField } from '../../../shared/components/FormField';
+import { QueryFeedback } from '../../../shared/components/QueryFeedback';
+import { useRemoteQuery } from '../../../shared/hooks/useRemoteQuery';
+import { Button } from '../../../shared/ui/button';
+import { Checkbox } from '../../../shared/ui/checkbox';
 import { Input } from '../../../shared/ui/input';
-import { useCallback, useRef, useState, type FormEvent, type ReactNode } from 'react';
-import type { AdminCatalogMetaDto, CatalogMetaDto, ProductStatus } from '../types';
+import { Label } from '../../../shared/ui/label';
+import { NativeSelect } from '../../../shared/ui/native-select';
+import { Textarea } from '../../../shared/ui/textarea';
+import { useActiveSuppliers } from '../../inventory/api/useActiveSuppliers';
+import { ActiveSupplierPicker } from '../../inventory/components/ActiveSupplierPicker';
 import { adminProductService } from '../api/adminService';
+import {
+  productCreateControlId,
+  productCreateSections as sections,
+  type ProductCreateSection as Section,
+} from '../model/productCreateForm';
+import type { AdminCatalogMetaDto, CatalogMetaDto, ProductStatus } from '../types';
 import { ImageFilePreview } from './ImageFilePreview';
 import { ProductAttributeFields } from './ProductAttributeFields';
 import { ProductParentPicker } from './ProductParentPicker';
-import { Link } from 'react-router-dom';
-import { adminProductDetailPath } from '../../../routes/paths';
-import { QueryFeedback } from '../../../shared/components/QueryFeedback';
-import { useRemoteQuery } from '../../../shared/hooks/useRemoteQuery';
-import { ActiveSupplierPicker } from '../../inventory/components/ActiveSupplierPicker';
-import { useActiveSuppliers } from '../../inventory/api/useActiveSuppliers';
-import { useDirtyFormRegistration } from '../../../shared/admin/dirtyFormContext';
-import { getApiErrorMessage, normalizeApiError } from '../../../services/http/apiError';
-import type { ProductAttributeDraft } from '../model/productAttributeForm';
-import {
-  buildProductCreate,
-  emptyProductCreateForm,
-  productCreateControlId,
-  productCreateServerError,
-  validateProductImageFiles,
-  type ProductCreateErrors,
-  type ProductCreateForm,
-} from '../model/productCreateForm';
 
-type Phase = 'idle' | 'creating' | 'uploading' | 'upload_failed' | 'create_unconfirmed';
-const sections = {
-  basics: 'Thông tin cơ bản',
-  relationships: 'Loại và quan hệ',
-  gallery: 'Ảnh và gallery',
-  pricing: 'Giá và tồn kho',
-  attributes: 'Thuộc tính',
-} as const;
-type Section = keyof typeof sections;
 const sectionId = (section: Section) => 'create-product-' + section;
 
 function CreateSection({ section, children }: { section: Section; children: ReactNode }) {
@@ -104,165 +94,42 @@ export function AdminProductCreateForm({
   onOpen: (id: number) => void;
   showToast: (message: string) => void;
 }) {
-  const [initial, setInitial] = useState(() => ({
-    ...emptyProductCreateForm,
-    parentProductId: initialParentId ? String(initialParentId) : '',
-  }));
-  const [form, setForm] = useState<ProductCreateForm>(initial);
-  const [draft, setDraft] = useState<ProductAttributeDraft>({});
-  const [images, setImages] = useState<File[]>([]);
-  const [activeSection, setActiveSection] = useState<Section>('basics');
-  const [savedId, setSavedId] = useState<number | null>(null);
-  const [phase, setPhase] = useState<Phase>('idle');
-  const [pendingId, setPendingId] = useState<number | null>(null);
-  const [errors, setErrors] = useState<ProductCreateErrors>({});
-  const [showSkuLookup, setShowSkuLookup] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  const [keep, setKeep] = useState({ categoryId: false, brandId: false, parentProductId: false });
-  const inFlight = useRef(false);
-  const createAnother = useRef(false);
-  const busy = phase === 'creating' || phase === 'uploading';
-  const locked = busy || pendingId !== null || phase === 'create_unconfirmed';
-  const { canDiscard, clear } = useDirtyFormRegistration(
-    pendingId === null &&
-      (JSON.stringify(form) !== JSON.stringify(initial) ||
-        Object.values(draft).some(Boolean) ||
-        images.length > 0),
-  );
-  const limits = adminMeta?.image_upload;
-  const fileError = validateProductImageFiles(images, limits);
-
-  const updateImages = (next: File[] | ((current: File[]) => File[])) => {
-    setImages(next);
-    setErrors((current) => {
-      const remaining = { ...current };
-      delete remaining.images;
-      return remaining;
-    });
-  };
-  const field = <K extends keyof ProductCreateForm>(key: K, value: ProductCreateForm[K]) => {
-    setForm((current) => ({ ...current, [key]: value }));
-    setErrors((current) => {
-      const next = { ...current };
-      delete next[key];
-      return next;
-    });
-  };
-  const publishErrors = (next: ProductCreateErrors) => {
-    setErrors(next);
-    requestAnimationFrame(() => {
-      const control = document.getElementById(productCreateControlId(Object.keys(next)[0] ?? ''));
-      const section = control?.closest<HTMLElement>('[data-create-section]')?.dataset.createSection;
-      if (section && section in sections) setActiveSection(section as Section);
-      control?.scrollIntoView({ block: 'center' });
-      control?.focus({ preventScroll: true });
-    });
-  };
-  const finish = (id: number, close = false) => {
-    clear();
-    setSavedId(id);
-    setPendingId(null);
-    setPhase('idle');
-    setImages([]);
-    setDraft({});
-    setErrors({});
-    setError(null);
-    if (createAnother.current && !close) {
-      const next = {
-        ...emptyProductCreateForm,
-        categoryId: keep.categoryId ? form.categoryId : '',
-        brandId: keep.brandId ? form.brandId : '',
-        parentProductId: keep.parentProductId ? form.parentProductId : '',
-      };
-      setInitial(next);
-      setForm(next);
-      setActiveSection('basics');
-      requestAnimationFrame(() => document.getElementById(productCreateControlId('sku'))?.focus());
-    } else if (!close) onClose(id);
-  };
-  const close = () => {
-    if (busy) return;
-    if (pendingId !== null) {
-      const id = pendingId;
-      finish(id, true);
-      onClose(id);
-      showToast('Sản phẩm #' + id + ' đã được lưu. Đóng form không xóa sản phẩm.');
-    } else if (canDiscard()) {
-      clear();
-      onClose();
-    }
-  };
-  const submit = async (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
-    if (inFlight.current || busy || phase === 'create_unconfirmed') return;
-    const submitter = event.nativeEvent instanceof SubmitEvent ? event.nativeEvent.submitter : null;
-    const intent = submitter instanceof HTMLButtonElement ? submitter.value : '';
-    if (pendingId === null) createAnother.current = intent === 'continue';
-    const status = intent === 'activate' ? 'ACTIVE' : intent === 'draft' ? 'DRAFT' : form.status;
-    const checked =
-      pendingId === null
-        ? buildProductCreate({ ...form, status }, draft, catalogMeta, adminMeta)
-        : null;
-    const validation = { ...checked?.errors };
-    if (fileError) validation.images = fileError;
-    if (pendingId === null && !canReceiveStock && Number(form.stockQuantity) > 0) {
-      setError('Cần quyền xem và ghi kho để nhập tồn đầu kỳ.');
-      return;
-    }
-    if (pendingId !== null && !images.length)
-      validation.images = 'Chọn ảnh để thử tải lại hoặc hoàn tất không ảnh.';
-    if (Object.keys(validation).length) {
-      publishErrors(validation);
-      return;
-    }
-    inFlight.current = true;
-    setError(null);
-    setErrors({});
-    setShowSkuLookup(false);
-    setPhase(pendingId === null ? 'creating' : 'uploading');
-    let id = pendingId;
-    try {
-      if (id === null && checked?.payload) {
-        const created = await adminProductService.createProduct(checked.payload);
-        id = created.product_id;
-        setPendingId(id);
-      }
-      if (id === null) {
-        setPhase('idle');
-        return;
-      }
-      if (images.length) {
-        setPhase('uploading');
-        try {
-          await adminProductService.uploadImages(id, images);
-        } catch (failure: unknown) {
-          setPhase('upload_failed');
-          setError(getApiErrorMessage(failure, 'Chưa xác nhận được kết quả tải ảnh.'));
-          showToast('Sản phẩm #' + id + ' đã tạo; chưa hoàn tất xác nhận tải ảnh.');
-          return;
-        }
-      }
-      finish(id);
-      const received = checked?.payload?.initial_stock;
-      showToast(
-        received
-          ? status === 'ACTIVE'
-            ? 'Đã kích hoạt sản phẩm và ghi tồn đầu kỳ.'
-            : 'Đã lưu sản phẩm và tạo phiếu nhập chờ xác nhận.'
-          : 'Đã hoàn tất Sản phẩm #' + id + '.',
-      );
-    } catch (failure: unknown) {
-      const apiError = normalizeApiError(failure);
-      const fieldError = productCreateServerError(apiError.code);
-      if (fieldError) publishErrors({ [fieldError[0]]: fieldError[1] });
-      else setError(getApiErrorMessage(failure, 'Không thể tạo sản phẩm.'));
-      setPhase(
-        apiError.status === undefined || apiError.status >= 500 ? 'create_unconfirmed' : 'idle',
-      );
-    } finally {
-      inFlight.current = false;
-    }
-  };
+  const {
+    form,
+    draft,
+    setDraft,
+    images,
+    activeSection,
+    setActiveSection,
+    savedId,
+    phase,
+    setPhase,
+    pendingId,
+    errors,
+    setErrors,
+    showSkuLookup,
+    setShowSkuLookup,
+    error,
+    setError,
+    keep,
+    setKeep,
+    busy,
+    locked,
+    limits,
+    fileError,
+    updateImages,
+    field,
+    finish,
+    close,
+    submit,
+  } = useAdminProductCreate({
+    catalogMeta,
+    adminMeta,
+    initialParentId,
+    canReceiveStock,
+    onClose,
+    showToast,
+  });
   const describe = (key: string) => ({
     id: productCreateControlId(key),
     'aria-invalid': Boolean(errors[key]),
@@ -311,9 +178,9 @@ export function AdminProductCreateForm({
           <h1 className="font-serif text-2xl font-bold">Thông tin sản phẩm mới</h1>
           {savedId !== null && <p role="status">Sản phẩm #{savedId} đã được tạo.</p>}
         </div>
-        <button type="button" disabled={busy} onClick={close} className="action-secondary">
+        <Button variant="secondary" type="button" disabled={busy} onClick={close}>
           {pendingId !== null ? 'Đóng form (sản phẩm đã lưu)' : 'Đóng form'}
-        </button>
+        </Button>
       </header>
       <nav aria-label="Các phần tạo sản phẩm" className="product-create-nav">
         {(Object.keys(sections) as Section[]).map((section) => (
@@ -355,12 +222,13 @@ export function AdminProductCreateForm({
             Chưa xác nhận được kết quả tạo sản phẩm. Kiểm tra SKU <strong>{form.sku}</strong> trước
             khi thử lại. Đóng form không xóa dữ liệu đã được lưu.
           </p>
-          <button type="button" className="action-secondary" onClick={() => setShowSkuLookup(true)}>
+          <Button variant="secondary" type="button" onClick={() => setShowSkuLookup(true)}>
             Kiểm tra sản phẩm theo SKU
-          </button>{' '}
-          <button
+          </Button>{' '}
+          <Button
+            variant="secondary"
             type="button"
-            className="action-secondary"
+
             onClick={() => {
               setPhase('idle');
               setShowSkuLookup(false);
@@ -368,7 +236,7 @@ export function AdminProductCreateForm({
             }}
           >
             Tôi đã kiểm tra, cho phép thử lại
-          </button>
+          </Button>
           {showSkuLookup && <CreateSkuLookup sku={form.sku.trim()} />}
         </div>
       )}
@@ -379,15 +247,16 @@ export function AdminProductCreateForm({
             {textField('name', 'Tên sản phẩm', 255)}
             {textField('slug', 'Đường dẫn', 200)}
           </div>
-          <label className="block space-y-1 text-sm">
+          <Label className="block space-y-1 text-sm">
             <span className="text-xs font-semibold">Mô tả</span>
-            <textarea
+            <Textarea
+              variant="plain"
               rows={3}
               value={form.description}
               onChange={(event) => field('description', event.target.value)}
               className="w-full"
             />
-          </label>
+          </Label>
         </CreateSection>
         <CreateSection section="relationships">
           <ProductParentPicker
@@ -397,9 +266,10 @@ export function AdminProductCreateForm({
             error={errors.parentProductId}
           />
           <div className="grid gap-3 sm:grid-cols-2">
-            <label className="block space-y-1 text-sm">
+            <Label className="block space-y-1 text-sm">
               <span>Danh mục</span>
-              <select
+              <NativeSelect
+                variant="plain"
                 {...describe('categoryId')}
                 aria-label="Danh mục sản phẩm"
                 disabled={metaLoading || !catalogMeta}
@@ -419,12 +289,13 @@ export function AdminProductCreateForm({
                       {row.name}
                     </option>
                   ))}
-              </select>
+              </NativeSelect>
               {fieldError('categoryId')}
-            </label>
-            <label className="block space-y-1 text-sm">
+            </Label>
+            <Label className="block space-y-1 text-sm">
               <span>Thương hiệu</span>
-              <select
+              <NativeSelect
+                variant="plain"
                 {...describe('brandId')}
                 aria-label="Thương hiệu sản phẩm"
                 disabled={metaLoading || !catalogMeta}
@@ -444,16 +315,17 @@ export function AdminProductCreateForm({
                       {row.name}
                     </option>
                   ))}
-              </select>
+              </NativeSelect>
               {fieldError('brandId')}
-            </label>
+            </Label>
           </div>
         </CreateSection>
       </fieldset>
       <CreateSection section="gallery">
-        <label className="block text-sm">
+        <Label className="block text-sm">
           <span>Thêm ảnh JPEG, PNG hoặc WebP</span>
-          <input
+          <Input
+            variant="plain"
             id={productCreateControlId('images')}
             aria-label="Chọn ảnh sản phẩm mới"
             aria-invalid={Boolean(errors.images || fileError)}
@@ -471,7 +343,7 @@ export function AdminProductCreateForm({
             }}
             className="mt-2 block max-w-full text-xs"
           />
-        </label>
+        </Label>
         {limits && (
           <p className="text-xs text-[#606863]">
             Tối đa {limits.max_files} ảnh/lần,{' '}
@@ -495,14 +367,14 @@ export function AdminProductCreateForm({
           primaryFirst
         />
         {images.length > 0 && (
-          <button
+          <Button
+            variant="secondary"
             type="button"
             disabled={busy || phase === 'create_unconfirmed'}
             onClick={() => updateImages([])}
-            className="action-secondary"
           >
             Bỏ tất cả ảnh
-          </button>
+          </Button>
         )}
       </CreateSection>
       <fieldset disabled={locked} className="min-w-0">
@@ -546,15 +418,16 @@ export function AdminProductCreateForm({
               thuộc tính, danh mục hoặc thương hiệu vẫn có thể lưu.
             </p>
           )}
-          <button
+          <Button
+            variant="secondary"
             id={productCreateControlId('attributes')}
             type="button"
             disabled={metaLoading}
-            className="action-secondary"
+
             onClick={onReloadMeta}
           >
             Tải lại thuộc tính và danh mục
-          </button>
+          </Button>
           {fieldError('attributes')}
           <ProductAttributeFields
             attributes={adminMeta?.attributes ?? []}
@@ -578,13 +451,14 @@ export function AdminProductCreateForm({
             .map(([id, value]) => (
               <p key={id} className="text-sm text-amber-800">
                 Thuộc tính #{id}: lựa chọn #{value} chưa được tải.{' '}
-                <button
+                <Button
+                  variant="secondary"
                   type="button"
-                  className="action-secondary"
+
                   onClick={() => setDraft((current) => ({ ...current, [id]: '' }))}
                 >
                   Bỏ lựa chọn #{id}
-                </button>
+                </Button>
               </p>
             ))}
         </CreateSection>
@@ -608,9 +482,10 @@ export function AdminProductCreateForm({
             Khi “Lưu và tạo tiếp”, chỉ giữ những trường bạn chọn dưới đây. SKU, giá, thuộc tính và
             ảnh và tồn đầu kỳ được nhập mới. Trạng thái trở về bản nháp.
           </p>
-          <label className="block space-y-1 text-sm">
+          <Label className="block space-y-1 text-sm">
             <span className="block text-xs font-semibold">Trạng thái khi lưu và tạo tiếp</span>
-            <select
+            <NativeSelect
+              variant="plain"
               disabled={locked}
               aria-label="Trạng thái khi lưu và tạo tiếp"
               value={form.status}
@@ -631,13 +506,12 @@ export function AdminProductCreateForm({
                   {label}
                 </option>
               ))}
-            </select>
-          </label>
+            </NativeSelect>
+          </Label>
           <div className="flex flex-wrap gap-4">
             {(['categoryId', 'brandId', 'parentProductId'] as const).map((key) => (
-              <label key={key} className="flex items-center gap-2">
-                <input
-                  type="checkbox"
+              <Label key={key} className="flex items-center gap-2">
+                <Checkbox
                   disabled={busy || phase === 'create_unconfirmed'}
                   checked={keep[key]}
                   onChange={(event) =>
@@ -651,46 +525,47 @@ export function AdminProductCreateForm({
                     parentProductId: 'Giữ sản phẩm cha',
                   }[key]
                 }
-              </label>
+              </Label>
             ))}
           </div>
         </div>
       )}
       <div className="product-create-actions">
         {pendingId !== null || busy ? (
-          <button type="submit" className="action-primary" disabled={busy || !images.length}>
+          <Button variant="default" type="submit" disabled={busy || !images.length}>
             {phase === 'creating'
               ? 'Đang tạo sản phẩm...'
               : phase === 'uploading'
                 ? 'Đang tải ảnh...'
                 : 'Thử tải ảnh lại'}
-          </button>
+          </Button>
         ) : (
           <>
-            <button type="submit" value="draft" disabled={locked} className="action-secondary">
+            <Button variant="secondary" type="submit" value="draft" disabled={locked}>
               Lưu nháp
-            </button>
-            <button type="submit" value="activate" disabled={locked} className="action-primary">
+            </Button>
+            <Button variant="default" type="submit" value="activate" disabled={locked}>
               Tạo và kích hoạt
-            </button>
+            </Button>
             {form.status !== 'DRAFT' && form.status !== 'ACTIVE' && (
-              <button type="submit" disabled={locked} className="action-secondary">
+              <Button variant="secondary" type="submit" disabled={locked}>
                 Tạo sản phẩm
-              </button>
+              </Button>
             )}
-            <button type="submit" value="continue" disabled={locked} className="action-secondary">
+            <Button variant="secondary" type="submit" value="continue" disabled={locked}>
               Lưu và tạo tiếp
-            </button>
+            </Button>
           </>
         )}
-        <button type="button" disabled={busy} onClick={close} className="action-secondary">
+        <Button variant="secondary" type="button" disabled={busy} onClick={close}>
           {pendingId !== null ? 'Hoàn tất, không tải thêm ảnh' : 'Hủy'}
-        </button>
+        </Button>
         {pendingId !== null && (
-          <button
+          <Button
+            variant="secondary"
             type="button"
             disabled={busy}
-            className="action-secondary"
+
             onClick={() => {
               const id = pendingId;
               finish(id, true);
@@ -698,7 +573,7 @@ export function AdminProductCreateForm({
             }}
           >
             Mở sản phẩm đã tạo
-          </button>
+          </Button>
         )}
       </div>
     </form>

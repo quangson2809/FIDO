@@ -1,3 +1,4 @@
+import { Button } from '../../../shared/ui/button';
 import { useRef } from 'react';
 import { Link } from 'react-router-dom';
 import { APP_PATHS } from '../../../routes/paths';
@@ -74,7 +75,8 @@ export function CategoryNavigation({ open, active, onOpenChange, onNavigate }: P
       >
         Sản phẩm
       </Link>
-      <button
+      <Button
+        variant="ghost"
         ref={button}
         type="button"
         aria-label="Danh mục sản phẩm"
@@ -89,7 +91,7 @@ export function CategoryNavigation({ open, active, onOpenChange, onNavigate }: P
         <StorefrontIcon name="grid_view" className="category-navigation-mobile-icon h-5 w-5" />
         <span className="category-navigation-mobile-label">Danh mục</span>
         <StorefrontIcon name="expand_more" className={`h-4 w-4 ${open ? 'rotate-180' : ''}`} />
-      </button>
+      </Button>
       <nav
         id="storefront-category-menu"
         aria-label="Danh mục phân cấp"

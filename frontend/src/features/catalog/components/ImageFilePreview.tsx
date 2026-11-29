@@ -1,3 +1,4 @@
+import { Button } from '../../../shared/ui/button';
 import { useEffect, useState } from 'react';
 function FilePreview({ file }: { file: File }) {
   const [url, setUrl] = useState('');
@@ -42,33 +43,36 @@ export function ImageFilePreview({
           {primaryFirst && index === 0 && <p className="text-xs font-semibold">Ảnh chính</p>}
           {onChange && (
             <div className="flex flex-wrap gap-2 text-xs">
-              <button
+              <Button
+                variant="secondary"
                 type="button"
-                className="action-secondary"
+
                 aria-label={'Đưa ảnh ' + (index + 1) + ' lên trước'}
                 disabled={disabled || index === 0}
                 onClick={() => move(index, index - 1)}
               >
                 ←
-              </button>
-              <button
+              </Button>
+              <Button
+                variant="secondary"
                 type="button"
-                className="action-secondary"
+
                 aria-label={'Đưa ảnh ' + (index + 1) + ' ra sau'}
                 disabled={disabled || index === files.length - 1}
                 onClick={() => move(index, index + 1)}
               >
                 →
-              </button>
-              <button
+              </Button>
+              <Button
+                variant="secondary"
                 type="button"
-                className="action-secondary"
+
                 aria-label={'Bỏ ảnh ' + file.name}
                 disabled={disabled}
                 onClick={() => onChange(files.filter((_, i) => i !== index))}
               >
                 Bỏ ảnh
-              </button>
+              </Button>
             </div>
           )}
         </div>

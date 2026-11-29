@@ -1,3 +1,15 @@
+import { Button } from '../../shared/ui/button';
+import { Label } from '../../shared/ui/label';
+import { Input } from '../../shared/ui/input';
+import { NativeSelect } from '../../shared/ui/native-select';
+import {
+  Table,
+  TableHeader,
+  TableRow,
+  TableHead,
+  TableBody,
+  TableCell,
+} from '../../shared/ui/table';
 import React, { useCallback, useEffect, useState } from 'react';
 import { adminCatalogMetaService } from '../../features/catalog/api/adminCatalogMetaService';
 import type { AdminCatalogMetaDto } from '../../features/catalog/types';
@@ -111,7 +123,11 @@ export const AdminCatalogMetaView: React.FC<Props> = ({
   };
 
   const removeMaster = async (kind: 'categories' | 'brands', id: number, label: string) => {
-    if (!canWrite || busy || !window.confirm(`Xóa ${label}? Chỉ xóa được mục không còn được tham chiếu.`)) {
+    if (
+      !canWrite ||
+      busy ||
+      !window.confirm(`Xóa ${label}? Chỉ xóa được mục không còn được tham chiếu.`)
+    ) {
       return;
     }
     setBusy(true);
@@ -121,16 +137,30 @@ export const AdminCatalogMetaView: React.FC<Props> = ({
       else await adminCatalogMetaService.deleteBrand(id);
       await load();
     } catch (failure: unknown) {
-      setError(getApiErrorMessage(failure, 'Không thể xóa danh mục hoặc thương hiệu đang được sử dụng.'));
+      setError(
+        getApiErrorMessage(failure, 'Không thể xóa danh mục hoặc thương hiệu đang được sử dụng.'),
+      );
     } finally {
       setBusy(false);
     }
   };
 
-  const changeStatus = async (kind: Tab, id: number, status: 'ACTIVE' | 'INACTIVE', label: string) => {
-    if (!canWrite || busy || !window.confirm(status === 'INACTIVE'
-      ? `Ngừng hiển thị và chặn mua mới các sản phẩm thuộc ${label}? Danh mục con cũng bị ảnh hưởng.`
-      : `Kích hoạt lại ${label}? Các sản phẩm đáp ứng điều kiện bán sẽ xuất hiện trở lại.`)) return;
+  const changeStatus = async (
+    kind: Tab,
+    id: number,
+    status: 'ACTIVE' | 'INACTIVE',
+    label: string,
+  ) => {
+    if (
+      !canWrite ||
+      busy ||
+      !window.confirm(
+        status === 'INACTIVE'
+          ? `Ngừng hiển thị và chặn mua mới các sản phẩm thuộc ${label}? Danh mục con cũng bị ảnh hưởng.`
+          : `Kích hoạt lại ${label}? Các sản phẩm đáp ứng điều kiện bán sẽ xuất hiện trở lại.`,
+      )
+    )
+      return;
     setBusy(true);
     setError(null);
     try {
@@ -152,8 +182,11 @@ export const AdminCatalogMetaView: React.FC<Props> = ({
     const matchesSearch = `${category.name} ${category.slug ?? ''}`
       .toLocaleLowerCase()
       .includes(normalizedMetadataSearch);
-    const matchesLevel = categoryLevel === 'all' ||
-      (categoryLevel === 'root' ? category.parent_category_id === null : category.parent_category_id !== null);
+    const matchesLevel =
+      categoryLevel === 'all' ||
+      (categoryLevel === 'root'
+        ? category.parent_category_id === null
+        : category.parent_category_id !== null);
     return matchesSearch && matchesLevel;
   });
   const filteredBrands = brands.filter((brand) =>
@@ -179,14 +212,14 @@ export const AdminCatalogMetaView: React.FC<Props> = ({
             Danh mục & thương hiệu
           </h1>
         </div>
-        <button
+        <Button
+          variant="secondary"
           type="button"
           disabled={loading || busy}
           onClick={() => void load()}
-          className="action-secondary"
         >
           Làm mới
-        </button>
+        </Button>
       </header>
 
       <p className="text-sm text-[#606863]">
@@ -202,7 +235,8 @@ export const AdminCatalogMetaView: React.FC<Props> = ({
 
       <nav aria-label="Danh mục và thương hiệu" className="flex flex-wrap gap-2">
         {(['categories', 'brands'] as const).map((tab) => (
-          <button
+          <Button
+            variant="ghost"
             key={tab}
             type="button"
             aria-current={activeTab === tab ? 'page' : undefined}
@@ -215,7 +249,7 @@ export const AdminCatalogMetaView: React.FC<Props> = ({
             className={activeTab === tab ? 'action-primary' : 'action-secondary'}
           >
             {{ categories: 'Danh mục', brands: 'Thương hiệu' }[tab]}
-          </button>
+          </Button>
         ))}
       </nav>
 
@@ -224,42 +258,46 @@ export const AdminCatalogMetaView: React.FC<Props> = ({
           onSubmit={createCurrent}
           className="grid gap-3 rounded-lg border border-[#E2E5DE] bg-white p-5 md:grid-cols-2 xl:grid-cols-4"
         >
-          <label className="space-y-1">
+          <Label className="space-y-1">
             <span className="text-xs font-semibold">Tên *</span>
-            <input
+            <Input
+              variant="compact"
               value={name}
               maxLength={150}
               onChange={(event) => setName(event.target.value)}
-              className="w-full border border-[#D9DDD6] px-3 py-2 text-sm"
+
               disabled={busy}
               required
             />
-          </label>
+          </Label>
           {activeTab === 'categories' && (
-            <label className="space-y-1">
+            <Label className="space-y-1">
               <span className="text-xs font-semibold">Danh mục cha</span>
-              <select
+              <NativeSelect
+                variant="compact"
                 value={parentId}
                 onChange={(event) => setParentId(event.target.value)}
-                className="w-full border border-[#D9DDD6] px-3 py-2 text-sm"
+
                 disabled={busy}
               >
                 <option value="">Danh mục gốc</option>
-                {categories.filter(category => category.status === 'ACTIVE').map((category) => (
-                  <option key={category.category_id} value={category.category_id}>
-                    {category.name}
-                  </option>
-                ))}
-              </select>
-            </label>
+                {categories
+                  .filter((category) => category.status === 'ACTIVE')
+                  .map((category) => (
+                    <option key={category.category_id} value={category.category_id}>
+                      {category.name}
+                    </option>
+                  ))}
+              </NativeSelect>
+            </Label>
           )}
           <div className="flex items-end gap-2">
-            <button type="submit" disabled={busy} className="action-primary">
+            <Button variant="default" type="submit" disabled={busy}>
               {busy ? 'Đang xử lý...' : 'Tạo mới'}
-            </button>
-            <button type="button" disabled={busy} onClick={resetForm} className="action-secondary">
+            </Button>
+            <Button variant="secondary" type="button" disabled={busy} onClick={resetForm}>
               Xóa nhập
-            </button>
+            </Button>
           </div>
         </form>
       )}
@@ -267,56 +305,111 @@ export const AdminCatalogMetaView: React.FC<Props> = ({
       {activeTab === 'categories' && (
         <div className="space-y-3">
           <div className="flex flex-wrap items-end gap-3 rounded-lg border border-[#E2E5DE] bg-white p-4">
-            <label className="min-w-0 flex-1 space-y-1 text-sm">
+            <Label className="min-w-0 flex-1 space-y-1 text-sm">
               <span className="text-xs font-semibold">Tìm danh mục</span>
-              <input
+              <Input
+                variant="compact"
                 aria-label="Tìm danh mục"
                 value={metadataSearch}
                 onChange={(event) => setMetadataSearch(event.target.value)}
-                className="w-full border border-[#D9DDD6] px-3 py-2 text-sm"
+
                 placeholder="Tên hoặc đường dẫn danh mục"
               />
-            </label>
-            <label className="space-y-1 text-sm">
+            </Label>
+            <Label className="space-y-1 text-sm">
               <span className="text-xs font-semibold">Cấp danh mục</span>
-              <select aria-label="Cấp danh mục" value={categoryLevel} onChange={(event) => setCategoryLevel(event.target.value as typeof categoryLevel)} className="border border-[#D9DDD6] px-3 py-2 text-sm">
+              <NativeSelect
+                variant="plain"
+                aria-label="Cấp danh mục"
+                value={categoryLevel}
+                onChange={(event) => setCategoryLevel(event.target.value as typeof categoryLevel)}
+                className="border border-[#D9DDD6] px-3 py-2 text-sm"
+              >
                 <option value="all">Tất cả cấp</option>
                 <option value="root">Danh mục gốc</option>
                 <option value="child">Danh mục con</option>
-              </select>
-            </label>
-            {metadataSearch.trim() && <button type="button" className="action-secondary" onClick={() => setMetadataSearch('')}>Xóa tìm kiếm</button>}
+              </NativeSelect>
+            </Label>
+            {metadataSearch.trim() && (
+              <Button variant="secondary" type="button" onClick={() => setMetadataSearch('')}>
+                Xóa tìm kiếm
+              </Button>
+            )}
           </div>
           <div className="overflow-x-auto rounded-lg border border-[#E2E5DE] bg-white">
-          <table className="min-w-full text-left text-sm">
-            <thead className="bg-[#F5F6F2] text-xs uppercase tracking-wide text-[#606863]">
-              <tr><th className="px-4 py-3">Tên</th><th className="px-4 py-3">Quan hệ</th><th className="px-4 py-3" /></tr>
-            </thead>
-            <tbody className="divide-y divide-[#E2E5DE]">
-              {filteredCategories.map((category) => (
-                <tr key={category.category_id}>
-                  <td className="px-4 py-3 font-semibold">{category.name}</td>
-                  <td className="px-4 py-3 text-xs text-[#606863]">
-                    {category.parent_category_id === null ? 'Danh mục gốc' : `Danh mục cha #${category.parent_category_id}`}
-                    <span className="ml-2">{category.status === 'ACTIVE' ? 'Đang hoạt động' : 'Ngừng hiển thị / bán'}</span>
-                  </td>
-                  <td className="px-4 py-3 text-right">
-                    {canWrite && (
-                      <div className="flex flex-wrap justify-end gap-2">
-                        <button type="button" disabled={busy} className="action-secondary" onClick={() => void changeStatus('categories', category.category_id, category.status === 'ACTIVE' ? 'INACTIVE' : 'ACTIVE', category.name)}>{category.status === 'ACTIVE' ? 'Ngừng hiển thị / bán' : 'Kích hoạt lại'}</button>
-                        <button type="button" disabled={busy} className="action-secondary" onClick={() => {
-                          setError(null);
-                          setRenameTarget({ kind: 'categories', id: category.category_id, name: category.name });
-                          setRenameValue(category.name);
-                        }}>Đổi tên</button>
-                        <button type="button" disabled={busy} className="action-danger" onClick={() => void removeMaster('categories', category.category_id, category.name)}>Xóa</button>
-                      </div>
-                    )}
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+            <Table className="min-w-full text-left text-sm">
+              <TableHeader className="bg-[#F5F6F2] text-xs uppercase tracking-wide text-[#606863]">
+                <TableRow>
+                  <TableHead className="px-4 py-3">Tên</TableHead>
+                  <TableHead className="px-4 py-3">Quan hệ</TableHead>
+                  <TableHead className="px-4 py-3" />
+                </TableRow>
+              </TableHeader>
+              <TableBody className="divide-y divide-[#E2E5DE]">
+                {filteredCategories.map((category) => (
+                  <TableRow key={category.category_id}>
+                    <TableCell className="px-4 py-3 font-semibold">{category.name}</TableCell>
+                    <TableCell className="px-4 py-3 text-xs text-[#606863]">
+                      {category.parent_category_id === null
+                        ? 'Danh mục gốc'
+                        : `Danh mục cha #${category.parent_category_id}`}
+                      <span className="ml-2">
+                        {category.status === 'ACTIVE' ? 'Đang hoạt động' : 'Ngừng hiển thị / bán'}
+                      </span>
+                    </TableCell>
+                    <TableCell className="px-4 py-3 text-right">
+                      {canWrite && (
+                        <div className="flex flex-wrap justify-end gap-2">
+                          <Button
+                            variant="secondary"
+                            type="button"
+                            disabled={busy}
+                            onClick={() =>
+                              void changeStatus(
+                                'categories',
+                                category.category_id,
+                                category.status === 'ACTIVE' ? 'INACTIVE' : 'ACTIVE',
+                                category.name,
+                              )
+                            }
+                          >
+                            {category.status === 'ACTIVE'
+                              ? 'Ngừng hiển thị / bán'
+                              : 'Kích hoạt lại'}
+                          </Button>
+                          <Button
+                            variant="secondary"
+                            type="button"
+                            disabled={busy}
+                            onClick={() => {
+                              setError(null);
+                              setRenameTarget({
+                                kind: 'categories',
+                                id: category.category_id,
+                                name: category.name,
+                              });
+                              setRenameValue(category.name);
+                            }}
+                          >
+                            Đổi tên
+                          </Button>
+                          <Button
+                            variant="destructive"
+                            type="button"
+                            disabled={busy}
+                            onClick={() =>
+                              void removeMaster('categories', category.category_id, category.name)
+                            }
+                          >
+                            Xóa
+                          </Button>
+                        </div>
+                      )}
+                    </TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
           </div>
         </div>
       )}
@@ -324,60 +417,125 @@ export const AdminCatalogMetaView: React.FC<Props> = ({
       {activeTab === 'brands' && (
         <div className="space-y-3">
           <div className="flex flex-wrap items-end gap-3 rounded-lg border border-[#E2E5DE] bg-white p-4">
-            <label className="min-w-0 flex-1 space-y-1 text-sm">
+            <Label className="min-w-0 flex-1 space-y-1 text-sm">
               <span className="text-xs font-semibold">Tìm thương hiệu</span>
-              <input
+              <Input
+                variant="compact"
                 aria-label="Tìm thương hiệu"
                 value={metadataSearch}
                 onChange={(event) => setMetadataSearch(event.target.value)}
-                className="w-full border border-[#D9DDD6] px-3 py-2 text-sm"
+
                 placeholder="Tên hoặc đường dẫn thương hiệu"
               />
-            </label>
-            {metadataSearch.trim() && <button type="button" className="action-secondary" onClick={() => setMetadataSearch('')}>Xóa tìm kiếm</button>}
+            </Label>
+            {metadataSearch.trim() && (
+              <Button variant="secondary" type="button" onClick={() => setMetadataSearch('')}>
+                Xóa tìm kiếm
+              </Button>
+            )}
           </div>
           <div className="overflow-x-auto rounded-lg border border-[#E2E5DE] bg-white">
-          <table className="min-w-full text-left text-sm">
-            <thead className="bg-[#F5F6F2] text-xs uppercase tracking-wide text-[#606863]">
-              <tr><th className="px-4 py-3">Thương hiệu</th><th className="px-4 py-3">Trạng thái</th><th className="px-4 py-3" /></tr>
-            </thead>
-            <tbody className="divide-y divide-[#E2E5DE]">
-              {filteredBrands.map((brand) => (
-                <tr key={brand.brand_id}>
-                  <td className="px-4 py-3 font-semibold">{brand.name}</td>
-                  <td className="px-4 py-3 text-xs text-[#606863]">{brand.status === 'ACTIVE' ? 'Đang hoạt động' : 'Ngừng hiển thị / bán'}</td>
-                  <td className="px-4 py-3 text-right">
-                    {canWrite && (
-                      <div className="flex flex-wrap justify-end gap-2">
-                        <button type="button" disabled={busy} className="action-secondary" onClick={() => void changeStatus('brands', brand.brand_id, brand.status === 'ACTIVE' ? 'INACTIVE' : 'ACTIVE', brand.name)}>{brand.status === 'ACTIVE' ? 'Ngừng hiển thị / bán' : 'Kích hoạt lại'}</button>
-                        <button type="button" disabled={busy} className="action-secondary" onClick={() => {
-                          setError(null);
-                          setRenameTarget({ kind: 'brands', id: brand.brand_id, name: brand.name });
-                          setRenameValue(brand.name);
-                        }}>Đổi tên</button>
-                        <button type="button" disabled={busy} className="action-danger" onClick={() => void removeMaster('brands', brand.brand_id, brand.name)}>Xóa</button>
-                      </div>
-                    )}
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+            <Table className="min-w-full text-left text-sm">
+              <TableHeader className="bg-[#F5F6F2] text-xs uppercase tracking-wide text-[#606863]">
+                <TableRow>
+                  <TableHead className="px-4 py-3">Thương hiệu</TableHead>
+                  <TableHead className="px-4 py-3">Trạng thái</TableHead>
+                  <TableHead className="px-4 py-3" />
+                </TableRow>
+              </TableHeader>
+              <TableBody className="divide-y divide-[#E2E5DE]">
+                {filteredBrands.map((brand) => (
+                  <TableRow key={brand.brand_id}>
+                    <TableCell className="px-4 py-3 font-semibold">{brand.name}</TableCell>
+                    <TableCell className="px-4 py-3 text-xs text-[#606863]">
+                      {brand.status === 'ACTIVE' ? 'Đang hoạt động' : 'Ngừng hiển thị / bán'}
+                    </TableCell>
+                    <TableCell className="px-4 py-3 text-right">
+                      {canWrite && (
+                        <div className="flex flex-wrap justify-end gap-2">
+                          <Button
+                            variant="secondary"
+                            type="button"
+                            disabled={busy}
+                            onClick={() =>
+                              void changeStatus(
+                                'brands',
+                                brand.brand_id,
+                                brand.status === 'ACTIVE' ? 'INACTIVE' : 'ACTIVE',
+                                brand.name,
+                              )
+                            }
+                          >
+                            {brand.status === 'ACTIVE' ? 'Ngừng hiển thị / bán' : 'Kích hoạt lại'}
+                          </Button>
+                          <Button
+                            variant="secondary"
+                            type="button"
+                            disabled={busy}
+                            onClick={() => {
+                              setError(null);
+                              setRenameTarget({
+                                kind: 'brands',
+                                id: brand.brand_id,
+                                name: brand.name,
+                              });
+                              setRenameValue(brand.name);
+                            }}
+                          >
+                            Đổi tên
+                          </Button>
+                          <Button
+                            variant="destructive"
+                            type="button"
+                            disabled={busy}
+                            onClick={() => void removeMaster('brands', brand.brand_id, brand.name)}
+                          >
+                            Xóa
+                          </Button>
+                        </div>
+                      )}
+                    </TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
           </div>
         </div>
       )}
 
       {renameTarget && canWrite && (
         <Modal title={`Đổi tên: ${renameTarget.name}`} onClose={closeRename} busy={busy}>
-          <form onSubmit={(event) => { event.preventDefault(); void saveRename(); }} className="space-y-4">
-            <label className="block space-y-1">
+          <form
+            onSubmit={(event) => {
+              event.preventDefault();
+              void saveRename();
+            }}
+            className="space-y-4"
+          >
+            <Label className="block space-y-1">
               <span className="text-sm font-semibold">Tên mới</span>
-              <input autoFocus value={renameValue} onChange={(event) => setRenameValue(event.target.value)} className="w-full" maxLength={150} required />
-            </label>
-            {error && <p role="alert" className="text-sm text-red-700">{error}</p>}
+              <Input
+                variant="plain"
+                autoFocus
+                value={renameValue}
+                onChange={(event) => setRenameValue(event.target.value)}
+                className="w-full"
+                maxLength={150}
+                required
+              />
+            </Label>
+            {error && (
+              <p role="alert" className="text-sm text-red-700">
+                {error}
+              </p>
+            )}
             <div className="flex flex-wrap justify-end gap-2">
-              <button type="button" disabled={busy} className="action-secondary" onClick={closeRename}>Hủy</button>
-              <button type="submit" disabled={busy || !renameValue.trim()} className="action-primary">Lưu</button>
+              <Button variant="secondary" type="button" disabled={busy} onClick={closeRename}>
+                Hủy
+              </Button>
+              <Button variant="default" type="submit" disabled={busy || !renameValue.trim()}>
+                Lưu
+              </Button>
             </div>
           </form>
         </Modal>

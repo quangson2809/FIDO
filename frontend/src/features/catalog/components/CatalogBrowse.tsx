@@ -1,3 +1,6 @@
+import { Button } from '../../../shared/ui/button';
+import { Label } from '../../../shared/ui/label';
+import { Input } from '../../../shared/ui/input';
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { CatalogFiltersPanel, CatalogProductGrid } from './CatalogBrowseSections';
@@ -28,9 +31,9 @@ export function CatalogBrowse({
       {metadata.error && (
         <p role="alert" className="p-4 text-sm text-red-700">
           {metadata.error}
-          <button type="button" onClick={metadata.reload} className="mt-2 action-secondary">
+          <Button variant="secondary" type="button" onClick={metadata.reload} className="mt-2">
             Thử lại
-          </button>
+          </Button>
         </p>
       )}
       {metadata.loading && (
@@ -89,33 +92,35 @@ export function CatalogBrowse({
           }}
           className="mb-6 flex gap-2"
         >
-          <label className="min-w-0 flex-1">
+          <Label className="min-w-0 flex-1">
             <span className="sr-only">Tìm sản phẩm</span>
-            <input
+            <Input
+              variant="default"
               value={catalog.draft.search}
               onChange={(event) => catalog.setSearchInput(event.target.value)}
               placeholder={
                 categoryId === undefined ? 'Tìm theo tên sản phẩm' : 'Tìm trong danh mục này'
               }
-              className="field-input bg-white"
+              className="bg-white"
               type="search"
             />
-          </label>
-          <button type="submit" className="action-primary">
+          </Label>
+          <Button variant="default" type="submit">
             Tìm kiếm
-          </button>
+          </Button>
         </form>
       )}
       <div className="mb-5 flex flex-wrap items-center justify-between gap-3 border-b border-border-subtle pb-4">
-        <button
+        <Button
+          variant="secondary"
           type="button"
           aria-haspopup="dialog"
           onClick={() => setFiltersOpen(true)}
-          className="action-secondary lg:hidden"
+          className="lg:hidden"
         >
           <StorefrontIcon name="tune" className="h-5 w-5" />
           Bộ lọc {catalog.activeFilterCount > 0 ? `(${catalog.activeFilterCount})` : ''}
-        </button>
+        </Button>
         <p role="status" className="text-sm text-muted-grey">
           {catalog.loading
             ? 'Đang tìm sản phẩm...'
@@ -126,7 +131,8 @@ export function CatalogBrowse({
         <div className="hidden items-center gap-2 lg:flex">
           <span className="text-sm">Hiển thị</span>
           {([3, 4] as const).map((count) => (
-            <button
+            <Button
+              variant="ghost"
               key={count}
               type="button"
               aria-label={`Lưới ${count} cột`}
@@ -135,22 +141,28 @@ export function CatalogBrowse({
               className={`h-11 w-11 border ${columnsCount === count ? 'bg-forest-deep text-white' : 'border-border-subtle'}`}
             >
               {count}
-            </button>
+            </Button>
           ))}
         </div>
       </div>
       {catalog.activeFilterCount > 0 && (
         <div aria-label="Bộ lọc đang áp dụng" className="mb-5 flex flex-wrap gap-2">
           {catalog.query.q && (
-            <button type="button" onClick={() => catalog.removeFilter('q')} className="filter-chip">
+            <Button
+              variant="ghost"
+              type="button"
+              onClick={() => catalog.removeFilter('q')}
+              className="filter-chip"
+            >
               Tìm: {catalog.query.q} <span aria-hidden="true">×</span>
               <span className="sr-only">Xóa tìm kiếm</span>
-            </button>
+            </Button>
           )}
           {filterKeys.map((key) =>
             !(categoryId !== undefined && key === 'category_id') &&
             catalog.query[key] !== undefined ? (
-              <button
+              <Button
+                variant="ghost"
                 key={key}
                 type="button"
                 onClick={() => catalog.removeFilter(key)}
@@ -159,16 +171,12 @@ export function CatalogBrowse({
                 {filterLabels[key]}: {catalogFilterLabel(key, catalog.query[key], catalog.meta)}{' '}
                 <span aria-hidden="true">×</span>
                 <span className="sr-only">Xóa {filterLabels[key]}</span>
-              </button>
+              </Button>
             ) : null,
           )}
-          <button
-            type="button"
-            onClick={catalog.clearFilters}
-            className="action-secondary"
-          >
+          <Button variant="secondary" type="button" onClick={catalog.clearFilters}>
             Xóa tất cả
-          </button>
+          </Button>
         </div>
       )}
       <div className="flex items-start gap-6">
@@ -204,7 +212,8 @@ export function CatalogBrowse({
         >
           <header className="flex shrink-0 items-center justify-between border-b border-border-subtle p-4">
             <h2 className="font-serif text-2xl">Bộ lọc sản phẩm</h2>
-            <button
+            <Button
+              variant="ghost"
               autoFocus
               type="button"
               aria-label="Đóng bộ lọc"
@@ -212,7 +221,7 @@ export function CatalogBrowse({
               className="h-11 w-11"
             >
               ×
-            </button>
+            </Button>
           </header>
           <div className="filter-dialog-body">{filters(true)}</div>
           <footer className="filter-dialog-actions">
@@ -227,13 +236,14 @@ export function CatalogBrowse({
                 : 'Đang hiển thị các bộ lọc đã áp dụng.'}{' '}
               Lựa chọn chưa áp dụng sẽ được giữ khi đóng bộ lọc.
             </p>
-            <button
+            <Button
+              variant="default"
               type="button"
               onClick={() => apply(true)}
-              className="min-h-11 w-full action-primary"
+              className="min-h-11 w-full"
             >
               Áp dụng bộ lọc
-            </button>
+            </Button>
           </footer>
         </StorefrontDialog>
       )}

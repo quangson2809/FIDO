@@ -1,3 +1,7 @@
+import { Label } from '../../../shared/ui/label';
+import { NativeSelect } from '../../../shared/ui/native-select';
+import { Button } from '../../../shared/ui/button';
+import { Input } from '../../../shared/ui/input';
 import { ProductSummaryCard } from './ProductSummaryCard';
 import React from 'react';
 import type { CatalogMetaDto, CatalogProductView } from '../types';
@@ -16,9 +20,10 @@ const FilterSelect: React.FC<{
   disabled: boolean;
   onChange: (value: string) => void;
 }> = ({ label, value, options, disabled, onChange }) => (
-  <label className="block">
+  <Label className="block">
     <span className="mb-2 block text-[11px] font-bold uppercase tracking-wider">{label}</span>
-    <select
+    <NativeSelect
+      variant="plain"
       aria-label={label}
       disabled={disabled}
       value={value}
@@ -31,8 +36,8 @@ const FilterSelect: React.FC<{
           {option.label}
         </option>
       ))}
-    </select>
-  </label>
+    </NativeSelect>
+  </Label>
 );
 
 export const CatalogFiltersPanel: React.FC<{
@@ -82,13 +87,9 @@ export const CatalogFiltersPanel: React.FC<{
           Bộ lọc{activeFilterCount > 0 ? ` · ${activeFilterCount}` : ''}
         </h2>
       </div>
-      <button
-        type="button"
-        onClick={onClear}
-        className="action-secondary"
-      >
+      <Button variant="secondary" type="button" onClick={onClear}>
         Đặt lại
-      </button>
+      </Button>
     </div>
 
     <div className="space-y-5 pt-5">
@@ -116,22 +117,23 @@ export const CatalogFiltersPanel: React.FC<{
           })}
         />
       )}
-      
-        <FilterSelect
-          label="Thương hiệu"
-          value={brandId ?? ''}
-          disabled={metaLoading}
-          onChange={(value) => onBrandChange(value ? Number(value) : undefined)}
-          options={(meta?.brands ?? []).map((item) => ({
-            value: String(item.brand_id),
-            label: item.name,
-          }))}
-        />
 
-<div className="border-t border-[#E8E9E3] pt-4">
+      <FilterSelect
+        label="Thương hiệu"
+        value={brandId ?? ''}
+        disabled={metaLoading}
+        onChange={(value) => onBrandChange(value ? Number(value) : undefined)}
+        options={(meta?.brands ?? []).map((item) => ({
+          value: String(item.brand_id),
+          label: item.name,
+        }))}
+      />
+
+      <div className="border-t border-[#E8E9E3] pt-4">
         <p className="mb-2 text-sm font-semibold">Khoảng giá cơ bản (đ)</p>
         <div className="grid grid-cols-2 gap-2">
-          <input
+          <Input
+            variant="plain"
             inputMode="numeric"
             value={minPriceInput}
             onChange={(event) => onMinPriceInputChange(event.target.value)}
@@ -141,7 +143,8 @@ export const CatalogFiltersPanel: React.FC<{
             placeholder="Từ"
             className="min-w-0 border border-[#D9DDD6] bg-white px-3 py-2 text-sm outline-none focus:border-[#0B2419]"
           />
-          <input
+          <Input
+            variant="plain"
             inputMode="numeric"
             value={maxPriceInput}
             onChange={(event) => onMaxPriceInputChange(event.target.value)}
@@ -153,13 +156,14 @@ export const CatalogFiltersPanel: React.FC<{
           />
         </div>
         {!hideActions && (
-          <button
+          <Button
+            variant="secondary"
             type="button"
             onClick={onApplyPriceRange}
-            className="mt-2 w-full action-secondary"
+            className="mt-2 w-full"
           >
             Áp dụng bộ lọc
-          </button>
+          </Button>
         )}
       </div>
     </div>
@@ -202,22 +206,18 @@ export const CatalogProductGrid: React.FC<{
     {!loading && error && (
       <div role="alert" className="border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
         {error}
-        <button type="button" onClick={onRetry} className="mt-2 action-secondary">
+        <Button variant="secondary" type="button" onClick={onRetry} className="mt-2">
           Thử lại
-        </button>
+        </Button>
       </div>
     )}
     {!loading && !error && products.length === 0 && (
       <div className="border border-[#E8E9E3] bg-[#FFFDF5] py-20 text-center text-sm text-[#687069]">
         <p>{emptyMessage}</p>
         {onClear && (
-          <button
-            type="button"
-            onClick={onClear}
-            className="mt-4 action-secondary"
-          >
+          <Button variant="secondary" type="button" onClick={onClear} className="mt-4">
             Xóa tất cả bộ lọc
-          </button>
+          </Button>
         )}
       </div>
     )}
@@ -232,25 +232,25 @@ export const CatalogProductGrid: React.FC<{
 
         {pagination && totalPages > 1 && (
           <div className="mt-12 flex items-center justify-center gap-3 border-t border-[#E8E9E3] pt-8 text-sm">
-            <button
+            <Button
+              variant="secondary"
               type="button"
               disabled={page <= 1 || loading}
               onClick={() => onPageChange(Math.max(1, page - 1))}
-              className="action-secondary"
             >
               Trang trước
-            </button>
+            </Button>
             <span className="px-2 font-semibold">
               {page} / {totalPages}
             </span>
-            <button
+            <Button
+              variant="secondary"
               type="button"
               disabled={page >= totalPages || loading}
               onClick={() => onPageChange(page + 1)}
-              className="action-secondary"
             >
               Trang sau
-            </button>
+            </Button>
           </div>
         )}
       </>

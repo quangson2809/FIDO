@@ -1,4 +1,12 @@
-import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from '../../../shared/ui/table';
+import { Button } from '../../../shared/ui/button';
+import {
+  Table,
+  TableHeader,
+  TableBody,
+  TableRow,
+  TableHead,
+  TableCell,
+} from '../../../shared/ui/table';
 import type { AdminProductSummaryDto, CatalogMetaDto } from '../types';
 import { resolveImageUrl } from '../../../services/media/imageUrl';
 import { ProductStatusBadge } from './ProductStatusBadge';
@@ -60,7 +68,10 @@ export function AdminProductTable({
                 <TableCell className="whitespace-nowrap font-semibold">
                   {product.selling_price.toLocaleString('vi-VN')}₫
                   <p className="mt-1 text-xs font-normal text-[#606863]">
-                    Giá vốn: {product.cost_price === null ? '—' : product.cost_price.toLocaleString('vi-VN') + '₫'}
+                    Giá vốn:{' '}
+                    {product.cost_price === null
+                      ? '—'
+                      : product.cost_price.toLocaleString('vi-VN') + '₫'}
                   </p>
                 </TableCell>
                 <TableCell>
@@ -68,21 +79,23 @@ export function AdminProductTable({
                 </TableCell>
                 <TableCell>
                   <div className="flex flex-wrap gap-2">
-                    <button
+                    <Button
+                      variant="secondary"
                       type="button"
-                      className="action-secondary"
+
                       onClick={() => onOpen(product.product_id)}
                     >
                       Chi tiết
-                    </button>
+                    </Button>
                     {onEdit && (
-                      <button
+                      <Button
+                        variant="secondary"
                         type="button"
-                        className="action-secondary"
+
                         onClick={() => onEdit(product.product_id)}
                       >
                         Sửa
-                      </button>
+                      </Button>
                     )}
                   </div>
                 </TableCell>

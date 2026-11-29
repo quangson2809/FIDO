@@ -1,3 +1,5 @@
+import { Button } from '../../../shared/ui/button';
+import { Input } from '../../../shared/ui/input';
 import { useCallback, useState } from 'react';
 import { adminProductService } from '../api/adminService';
 import { useRemoteQuery } from '../../../shared/hooks/useRemoteQuery';
@@ -54,32 +56,34 @@ export function ProductParentPicker({
               {selected.data.product_id}
             </p>
           )}
-          <button
+          <Button
+            variant="secondary"
             type="button"
             disabled={disabled}
-            className="action-secondary"
+
             onClick={() => onChange('')}
           >
             Bỏ sản phẩm cha
-          </button>
+          </Button>
         </>
       ) : (
         <p className="text-xs text-[#606863]">
           Đang tạo sản phẩm độc lập. Chọn cha nếu muốn tạo sản phẩm con.
         </p>
       )}
-      <button
+      <Button
+        variant="secondary"
         id={id}
         type="button"
         disabled={disabled}
         aria-invalid={Boolean(error)}
         aria-describedby={error ? id + '-error' : undefined}
         aria-expanded={searching}
-        className="action-secondary"
+
         onClick={() => setSearching((current) => !current)}
       >
         {searching ? 'Ẩn tìm sản phẩm cha' : 'Chọn sản phẩm cha'}
-      </button>
+      </Button>
       {error && (
         <p id={id + '-error'} className="text-sm text-red-700">
           {error}
@@ -88,7 +92,8 @@ export function ProductParentPicker({
       {searching && (
         <div className="space-y-2">
           <div className="flex flex-wrap gap-2">
-            <input
+            <Input
+              variant="plain"
               aria-label="Tìm sản phẩm cha theo SKU hoặc tên"
               value={input}
               disabled={disabled}
@@ -103,10 +108,11 @@ export function ProductParentPicker({
                 }
               }}
             />
-            <button
+            <Button
+              variant="secondary"
               type="button"
               disabled={disabled}
-              className="action-secondary"
+
               onClick={() => {
                 setSearch(input.trim());
                 setPage(1);
@@ -114,22 +120,23 @@ export function ProductParentPicker({
               }}
             >
               Tìm cha
-            </button>
+            </Button>
           </div>
           {matches.loading && <p role="status">Đang tìm sản phẩm cha...</p>}
           {matches.error && (
             <p role="alert">
               Không thể tải danh sách cha.{' '}
-              <button type="button" className="action-secondary" onClick={matches.reload}>
+              <Button variant="secondary" type="button" onClick={matches.reload}>
                 Thử tìm lại
-              </button>
+              </Button>
             </p>
           )}
           {matches.data?.data.length === 0 && <p>Không có sản phẩm cha phù hợp.</p>}
           <ul className="space-y-1">
             {matches.data?.data.map((product) => (
               <li key={product.product_id}>
-                <button
+                <Button
+                  variant="ghost"
                   type="button"
                   disabled={disabled}
                   className="admin-variant-option break-words"
@@ -139,31 +146,33 @@ export function ProductParentPicker({
                   }}
                 >
                   Chọn {product.sku} · {product.name ?? 'Chưa đặt tên'} · #{product.product_id}
-                </button>
+                </Button>
               </li>
             ))}
           </ul>
           {matches.data && (
             <div className="flex flex-wrap items-center gap-3 text-xs">
-              <button
+              <Button
+                variant="secondary"
                 type="button"
                 disabled={disabled || matches.loading || page <= 1}
-                className="action-secondary"
+
                 onClick={() => setPage((n) => n - 1)}
               >
                 Trang cha trước
-              </button>
+              </Button>
               <span>
                 Trang {page} · {matches.data.meta.total} sản phẩm cấp gốc
               </span>
-              <button
+              <Button
+                variant="secondary"
                 type="button"
                 disabled={disabled || matches.loading || page >= matches.data.meta.total_pages}
-                className="action-secondary"
+
                 onClick={() => setPage((n) => n + 1)}
               >
                 Trang cha sau
-              </button>
+              </Button>
             </div>
           )}
         </div>

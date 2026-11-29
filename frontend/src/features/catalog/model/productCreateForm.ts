@@ -186,3 +186,12 @@ export const validateProductImageFiles = (
     return 'Tổng dung lượng ảnh vượt giới hạn một lần tải. Bỏ bớt ảnh để tiếp tục.';
   return null;
 };
+
+export const productCreateSections = {
+  basics: 'Thông tin cơ bản',
+  relationships: 'Loại và quan hệ',
+  gallery: 'Ảnh và gallery',
+  pricing: 'Giá và tồn kho',
+  attributes: 'Thuộc tính',
+} as const;
+export type ProductCreateSection = keyof typeof productCreateSections;

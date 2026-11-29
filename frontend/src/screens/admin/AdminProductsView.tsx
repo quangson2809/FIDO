@@ -1,3 +1,6 @@
+import { Input } from '../../shared/ui/input';
+import { NativeSelect } from '../../shared/ui/native-select';
+import { Button } from '../../shared/ui/button';
 import React, { useCallback, useState } from 'react';
 import { PaginationControls } from '../../shared/components/PaginationControls';
 import { QueryFeedback } from '../../shared/components/QueryFeedback';
@@ -89,7 +92,9 @@ export const AdminProductsView: React.FC<AdminProductsViewProps> = ({
           </p>
         </div>
         {canWrite && (
-          <Link to={ADMIN_PRODUCT_CREATE_PATH} className="action-primary">Thêm sản phẩm</Link>
+          <Link to={ADMIN_PRODUCT_CREATE_PATH} className="action-primary">
+            Thêm sản phẩm
+          </Link>
         )}
       </header>
 
@@ -109,14 +114,16 @@ export const AdminProductsView: React.FC<AdminProductsViewProps> = ({
         onSubmit={requestSearch}
         className="flex flex-wrap gap-2 rounded-xl border border-[#E2E5DE] bg-white p-3"
       >
-        <input
+        <Input
+          variant="plain"
           aria-label="Tìm sản phẩm"
           placeholder="Tìm theo tên hoặc SKU"
           value={queryInput}
           onChange={(event) => setQueryInput(event.target.value)}
           className="min-w-48 flex-1 border border-[#D9DDD6] px-3 py-2 text-sm"
         />
-        <select
+        <NativeSelect
+          variant="plain"
           aria-label="Lọc trạng thái"
           value={status}
           onChange={(event) => {
@@ -130,8 +137,9 @@ export const AdminProductsView: React.FC<AdminProductsViewProps> = ({
           <option value="ACTIVE">Đang bán</option>
           <option value="INACTIVE">Ngừng bán</option>
           <option value="ARCHIVED">Đã lưu trữ</option>
-        </select>
-        <select
+        </NativeSelect>
+        <NativeSelect
+          variant="plain"
           aria-label="Lọc danh mục"
           value={categoryId}
           onChange={(event) => {
@@ -146,8 +154,9 @@ export const AdminProductsView: React.FC<AdminProductsViewProps> = ({
               {item.name}
             </option>
           ))}
-        </select>
-        <select
+        </NativeSelect>
+        <NativeSelect
+          variant="plain"
           aria-label="Lọc thương hiệu"
           value={brandId}
           onChange={(event) => {
@@ -162,8 +171,9 @@ export const AdminProductsView: React.FC<AdminProductsViewProps> = ({
               {item.name}
             </option>
           ))}
-        </select>
-        <input
+        </NativeSelect>
+        <Input
+          variant="plain"
           aria-label="Lọc theo mã sản phẩm cha"
           type="number"
           min="1"
@@ -173,7 +183,8 @@ export const AdminProductsView: React.FC<AdminProductsViewProps> = ({
           onChange={(event) => setParentFilterInput(event.target.value)}
           className="w-36 border border-[#D9DDD6] px-3 py-2 text-sm"
         />
-        <select
+        <NativeSelect
+          variant="plain"
           aria-label="Kích thước trang"
           value={String(pageSize)}
           onChange={(event) => {
@@ -185,10 +196,10 @@ export const AdminProductsView: React.FC<AdminProductsViewProps> = ({
           <option value="10">10 / trang</option>
           <option value="20">20 / trang</option>
           <option value="50">50 / trang</option>
-        </select>
-        <button type="submit" className="action-secondary">
+        </NativeSelect>
+        <Button variant="secondary" type="submit">
           Tìm kiếm
-        </button>
+        </Button>
       </form>
 
       <QueryFeedback
@@ -213,13 +224,13 @@ export const AdminProductsView: React.FC<AdminProductsViewProps> = ({
       {lastCreatedId !== null && (
         <div className="flex items-center gap-3 border border-[#C8DDCC] bg-[#EEF6EE] p-3 text-sm">
           <span>Sản phẩm #{lastCreatedId} đã được tạo.</span>
-          <button
+          <Button
+            variant="secondary"
             type="button"
             onClick={() => openProduct(lastCreatedId, true)}
-            className="action-secondary"
           >
             Mở chi tiết
-          </button>
+          </Button>
         </div>
       )}
     </div>

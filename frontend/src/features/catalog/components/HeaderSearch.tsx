@@ -1,3 +1,6 @@
+import { Label } from '../../../shared/ui/label';
+import { Input } from '../../../shared/ui/input';
+import { Button } from '../../../shared/ui/button';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { catalogQueryParams } from '../model/catalogQuery';
 import { APP_PATHS } from '../../../routes/paths';
@@ -20,13 +23,14 @@ export function HeaderSearch({ onSearch }: { onSearch: () => void }) {
         navigate(`${APP_PATHS.catalog}${query.size ? `?${query}` : ''}`);
       }}
     >
-      <label
+      <Label
         htmlFor="header-product-search"
         className="hidden shrink-0 text-sm font-semibold md:block"
       >
         Tìm toàn cửa hàng
-      </label>
-      <input
+      </Label>
+      <Input
+        variant="plain"
         key={location.key}
         id="header-product-search"
         name="q"
@@ -36,13 +40,14 @@ export function HeaderSearch({ onSearch }: { onSearch: () => void }) {
         placeholder="Bạn đang tìm sản phẩm nào?"
         className="min-w-0 flex-1 bg-white px-3 text-sm"
       />
-      <button
+      <Button
+        variant="default"
         type="submit"
         aria-label="Tìm kiếm trong cửa hàng"
-        className="shrink-0 action-primary"
+        className="shrink-0"
       >
         Tìm
-      </button>
+      </Button>
     </form>
   );
 }

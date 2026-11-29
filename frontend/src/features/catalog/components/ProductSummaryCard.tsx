@@ -1,3 +1,4 @@
+import { Button } from '../../../shared/ui/button';
 import { useCallback, useState } from 'react';
 import { catalogService } from '../api/service';
 import type { CatalogProductView, ProductAttributeValueDto } from '../types';
@@ -18,13 +19,15 @@ function ProductSummaryDetails({ productId }: { productId: number }) {
   const product = detail.data;
   const attributes = (product?.attribute_values ?? [])
     .map((attribute) => ({ attribute, text: attributeValueText(attribute) }))
-    .filter((item): item is { attribute: ProductAttributeValueDto; text: string } =>
-      item.text !== null && item.text.trim() !== '',
+    .filter(
+      (item): item is { attribute: ProductAttributeValueDto; text: string } =>
+        item.text !== null && item.text.trim() !== '',
     );
 
   return (
     <>
-      <QueryFeedback variant="storefront"
+      <QueryFeedback
+        variant="storefront"
         loading={detail.loading}
         error={
           detail.error
@@ -64,7 +67,8 @@ export function ProductSummaryCard({
 
   return (
     <article className="product-summary-card">
-      <button
+      <Button
+        variant="ghost"
         type="button"
         aria-label={`Xem chi tiết: ${product.name}`}
         onClick={() => onOpenProduct(String(product.matchedProductId ?? product.id))}
@@ -78,7 +82,7 @@ export function ProductSummaryCard({
             className="product-summary-image"
           />
         </span>
-      </button>
+      </Button>
       <div className="product-summary-content">
         <span
           className="product-summary-metadata"
@@ -93,7 +97,9 @@ export function ProductSummaryCard({
         <span className="product-summary-footer">
           <span className="product-summary-price" title="Giá bán của sản phẩm">
             <span>{product.selling_price.toLocaleString('vi-VN')} đ</span>
-            {product.matchedProductId != null && <small className="block text-xs">Giá phiên bản phù hợp · {product.matchedSku}</small>}
+            {product.matchedProductId != null && (
+              <small className="block text-xs">Giá phiên bản phù hợp · {product.matchedSku}</small>
+            )}
           </span>
           <span className="product-summary-sku" title={product.sku}>
             SKU {product.sku}
@@ -103,7 +109,8 @@ export function ProductSummaryCard({
           Xem chi tiết <span>→</span>
         </span>
       </div>
-      <button
+      <Button
+        variant="ghost"
         type="button"
         aria-label={`Xem thuộc tính: ${product.name}`}
         aria-haspopup="dialog"
@@ -125,7 +132,7 @@ export function ProductSummaryCard({
           <path d="M12 11v6" />
           <circle cx="12" cy="7.5" r=".8" fill="currentColor" stroke="none" />
         </svg>
-      </button>
+      </Button>
       {detailsOpen && (
         <StorefrontDialog
           name={`Thuộc tính ${product.name}`}
@@ -134,7 +141,8 @@ export function ProductSummaryCard({
         >
           <header className="mb-5 flex items-start justify-between gap-4">
             <h2 className="font-serif text-2xl">{product.name}</h2>
-            <button
+            <Button
+              variant="ghost"
               autoFocus
               type="button"
               aria-label="Đóng thông tin sản phẩm"
@@ -142,7 +150,7 @@ export function ProductSummaryCard({
               className="h-11 w-11 shrink-0"
             >
               ×
-            </button>
+            </Button>
           </header>
           <ProductSummaryDetails productId={product.matchedProductId ?? product.product_id} />
         </StorefrontDialog>

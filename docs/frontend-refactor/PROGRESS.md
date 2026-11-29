@@ -6,7 +6,7 @@ Hướng dẫn: [AGENTS](./AGENTS.md), [Context](./FIDO_FE_REFACTOR_CONTEXT.md),
 ## Checkpoint hiện tại
 
 - Cập nhật: 2026-11-29, Asia/Ho_Chi_Minh.
-- Giai đoạn 1–4 DONE; giai đoạn 5 IN PROGRESS. Auth/Profile/Cart đã qua gate lát cắt; đang Catalog.
+- Giai đoạn 1–4 DONE; giai đoạn 5 IN PROGRESS. Auth/Profile/Cart và Catalog đã qua gate lát cắt; tiếp theo Checkout/Orders.
 - Baseline/HEAD trước refactor: `5b3b76fea4eae68d50baf77643cca0576423b7e3`.
 - Worktree sạch khi bắt đầu; thay đổi hiện tại thuộc nhiệm vụ này. Chưa push refactor.
 - Skills đã đọc/áp dụng: frontend-engineering, frontend-react, frontend-ui, cloud-environment-runtime.
@@ -30,7 +30,7 @@ Hướng dẫn: [AGENTS](./AGENTS.md), [Context](./FIDO_FE_REFACTOR_CONTEXT.md),
 |---|---|---|
 | Shared/style | Token/cascade và primitive/composite hoàn thành; không còn shared status mapping/auth import | Audit consumer toàn bộ, boundary checker, cleanup |
 | Auth/Profile/Cart | useAuthForm/useProfile, addressForm model, controls chung; giữ CartProvider/LatestMutationQueue vì đã cohesive | Gate PASS; ownership page/layout ở giai đoạn 6 |
-| Catalog | Create FormField pilot, product Table primitive, domain labels | Form lifecycle/focus BASE-01, toàn bộ catalog consumer |
+| Catalog | useAdminProductCreate/useAdminProductDetail/useProductDetail, toàn bộ controls catalog/admin metadata/attributes dùng shared, giữ section form và artwork | Gate PASS; ownership page ở giai đoạn 6 |
 | Checkout/Orders | Dialog/feedback/image/status mapping dùng shared | Checkout ownership/hook, UI consumer |
 | Inventory | Card pilot Stocktake, domain labels | Điều phối/forms, API/DTO ownership |
 | AdminAccess | Feedback/dialog/search/pagination, account labels | Consumer, API ownership |
@@ -62,6 +62,7 @@ Mọi browser gate dùng HTTP fixture; không phải chứng nhận backend live
 | Giai đoạn 3 | lint/build; test:ui, test:ui-replacement; operational --password-only | PASS |
 | Giai đoạn 3 visual | 12 captures | Geometry/style bằng baseline; 11 exact, inventory1440 khác 21 pixel mép nút đã xem crop |
 | Giai đoạn 4 | build/lint/render/architecture; admin-ux, checkout-flow, audit-followup-browser, operational-completion-browser | PASS |
+| Giai đoạn 5 Catalog | build/lint/test:selection; admin-product-management-browser, admin-attributes-browser, product-detail-cart-contract | PASS; 24/24 visual exact; BASE-01 đã sửa và assertion focus SKU qua |
 | Giai đoạn 5 Auth/Profile/Cart | build/lint, storefront-recovery, operational --password-only | PASS; visual 9/9 exact, geometry/style bằng baseline |
 | Giai đoạn 4 visual | 24 captures, compare-visual.mjs | Geometry/style bằng baseline; 22 exact; roles375 15 pixel + inventory1440 21 pixel mép nút, crop đã xem; không đổi chữ/bố cục |
 
@@ -71,15 +72,15 @@ Harness chờ h1 thật trước chụp (tránh Suspense/loading); các capture 
 
 | ID | Hiện tượng/bằng chứng | Xử lý |
 |---|---|---|
-| BASE-01 | Baseline admin-product-management-browser.mjs:609: focus SKU sau lỗi trùng SKU timeout; setActiveSection và focus cùng rAF trước React commit | Sửa tại catalog giai đoạn 5; giữ assertion |
+| BASE-01 | Baseline admin-product-management-browser.mjs:609: focus SKU sau lỗi trùng SKU timeout; setActiveSection và focus cùng rAF trước React commit | ĐÃ SỬA: useLayoutEffect focus sau commit section/errors, giữ assertion; product management PASS |
 | ENV-01 | gh API Actions bị Forbidden, không xem được API từ môi trường; GitHub web công khai truy cập được | Tiếp tục toàn bộ local work; sau push kiểm tra run/SHA bằng kênh khả dụng; chưa tuyên bố CI xanh |
 
 ## Git/CI và bước tiếp theo
 
-Commit nền tảng `5d915e64` nhóm stages 2–4 cùng consumer/test có gate; chưa push. Lát cắt auth/cart tiếp theo có gate độc lập. Final CI chưa chạy cho refactor.
+Commit nền tảng `5d915e64` nhóm stages 2–4 cùng consumer/test có gate; chưa push. Auth/cart `239f19a7` có gate độc lập. Lát cắt catalog tiếp theo có gate độc lập. Final CI chưa chạy cho refactor.
 
 1. Giai đoạn 5: Auth/Profile/Cart DONE tại lát cắt; giữ OTP component cohesive, không tách hook chỉ để di chuyển code.
-2. Catalog: create/upload recovery, initial stock và focus BASE-01; giữ regression assertions.
+2. Catalog DONE tại lát cắt: create/upload recovery, initial stock và focus BASE-01 qua regression; tiếp theo Checkout/Orders.
 3. Các feature còn lại, cập nhật checkpoint sau từng lát cắt; chưa chuyển giai đoạn 6 trước gate 5.
 
 Khi tiếp tục: đọc đầy đủ bốn tài liệu, đối chiếu Git/source/evidence, không chạy lại baseline đã có hoặc bỏ qua thay đổi chưa commit. Giữ mọi invariants trong Context.

@@ -1,3 +1,7 @@
+import { Button } from '../../shared/ui/button';
+import { Label } from '../../shared/ui/label';
+import { Input } from '../../shared/ui/input';
+import { Checkbox } from '../../shared/ui/checkbox';
 import React, { useMemo, useState } from 'react';
 import { adminCatalogMetaService } from '../../features/catalog/api/adminCatalogMetaService';
 import { useAdminAttributes } from '../../features/catalog/hooks/useAdminAttributes';
@@ -55,9 +59,7 @@ export const AdminAttributesView: React.FC<Props> = ({ showToast, canWrite }) =>
   const attributes = useMemo(
     () =>
       (meta?.attributes ?? []).filter((attribute) =>
-        `${attribute.code} ${attribute.name}`
-          .toLocaleLowerCase()
-          .includes(normalizedSearch),
+        `${attribute.code} ${attribute.name}`.toLocaleLowerCase().includes(normalizedSearch),
       ),
     [meta, normalizedSearch],
   );
@@ -74,7 +76,9 @@ export const AdminAttributesView: React.FC<Props> = ({ showToast, canWrite }) =>
     }
 
     setValidationError(null);
-    const sortOrder = nextSortOrder((meta?.attributes ?? []).map((attribute) => attribute.sort_order));
+    const sortOrder = nextSortOrder(
+      (meta?.attributes ?? []).map((attribute) => attribute.sort_order),
+    );
     const succeeded = await runMutation(
       () =>
         adminCatalogMetaService.createAttribute({
@@ -215,21 +219,19 @@ export const AdminAttributesView: React.FC<Props> = ({ showToast, canWrite }) =>
           <p className="text-xs font-bold uppercase tracking-[0.2em] text-[#1B5038]">
             Dữ liệu sản phẩm
           </p>
-          <h1 className="mt-1 font-serif text-3xl font-bold text-[#0B2419]">
-            Quản lý thuộc tính
-          </h1>
+          <h1 className="mt-1 font-serif text-3xl font-bold text-[#0B2419]">Quản lý thuộc tính</h1>
           <p className="mt-2 max-w-3xl text-sm text-[#606863]">
             Quản lý thuộc tính và các giá trị có thể chọn cho sản phẩm.
           </p>
         </div>
-        <button
+        <Button
+          variant="secondary"
           type="button"
           disabled={loading || busy}
           onClick={() => void refresh()}
-          className="action-secondary"
         >
           Làm mới
-        </button>
+        </Button>
       </header>
 
       {(error || validationError) && (
@@ -238,7 +240,9 @@ export const AdminAttributesView: React.FC<Props> = ({ showToast, canWrite }) =>
         </div>
       )}
       {loading && meta && (
-        <p role="status" className="text-sm text-[#606863]">Đang làm mới dữ liệu thuộc tính...</p>
+        <p role="status" className="text-sm text-[#606863]">
+          Đang làm mới dữ liệu thuộc tính...
+        </p>
       )}
 
       {canWrite && (
@@ -246,71 +250,80 @@ export const AdminAttributesView: React.FC<Props> = ({ showToast, canWrite }) =>
           onSubmit={(event) => void createAttribute(event)}
           className="grid gap-3 rounded-lg border border-[#E2E5DE] bg-white p-5 md:grid-cols-2 xl:grid-cols-4"
         >
-          <label className="space-y-1">
+          <Label className="space-y-1">
             <span className="text-xs font-semibold">Mã thuộc tính *</span>
-            <input
+            <Input
+              variant="compact"
               aria-label="Mã thuộc tính"
               value={createDraft.code}
               maxLength={80}
               required
               disabled={busy || loading || !meta}
-              onChange={(event) => setCreateDraft((current) => ({ ...current, code: event.target.value }))}
-              className="w-full border border-[#D9DDD6] px-3 py-2 text-sm"
+              onChange={(event) =>
+                setCreateDraft((current) => ({ ...current, code: event.target.value }))
+              }
             />
-          </label>
-          <label className="space-y-1">
+          </Label>
+          <Label className="space-y-1">
             <span className="text-xs font-semibold">Tên thuộc tính mới *</span>
-            <input
+            <Input
+              variant="compact"
               aria-label="Tên thuộc tính mới"
               value={createDraft.name}
               maxLength={150}
               required
               disabled={busy || loading || !meta}
-              onChange={(event) => setCreateDraft((current) => ({ ...current, name: event.target.value }))}
-              className="w-full border border-[#D9DDD6] px-3 py-2 text-sm"
+              onChange={(event) =>
+                setCreateDraft((current) => ({ ...current, name: event.target.value }))
+              }
             />
-          </label>
-<div className="space-y-3">
-            <label className="flex items-center gap-2 text-sm">
-              <input
-                type="checkbox"
+          </Label>
+          <div className="space-y-3">
+            <Label className="flex items-center gap-2 text-sm">
+              <Checkbox
                 aria-label="Bắt buộc khi tạo"
                 checked={createDraft.isRequired}
                 disabled={busy || loading || !meta}
-                onChange={(event) => setCreateDraft((current) => ({ ...current, isRequired: event.target.checked }))}
+                onChange={(event) =>
+                  setCreateDraft((current) => ({ ...current, isRequired: event.target.checked }))
+                }
               />
               Bắt buộc
-            </label>
+            </Label>
           </div>
           <div className="flex items-end gap-2">
-            <button type="submit" disabled={busy || loading || !meta} className="action-primary">
+            <Button variant="default" type="submit" disabled={busy || loading || !meta}>
               {busy ? 'Đang xử lý...' : 'Tạo thuộc tính'}
-            </button>
+            </Button>
           </div>
         </form>
       )}
 
       <section className="space-y-4">
         <div className="flex flex-wrap items-end gap-3 rounded-lg border border-[#E2E5DE] bg-white p-4">
-          <label className="min-w-0 flex-1 space-y-1 text-sm">
+          <Label className="min-w-0 flex-1 space-y-1 text-sm">
             <span className="text-xs font-semibold">Tìm thuộc tính</span>
-            <input
+            <Input
+              variant="compact"
               aria-label="Tìm thuộc tính"
               value={search}
               onChange={(event) => setSearch(event.target.value)}
-              className="w-full border border-[#D9DDD6] px-3 py-2 text-sm"
+
               placeholder="Mã hoặc tên thuộc tính"
             />
-          </label>
+          </Label>
           {search.trim() && (
-            <button type="button" className="action-secondary" onClick={() => setSearch('')}>
+            <Button variant="secondary" type="button" onClick={() => setSearch('')}>
               Xóa tìm kiếm
-            </button>
+            </Button>
           )}
         </div>
 
         {loading && !meta && (
-          <div role="status" className="rounded-lg border border-[#E2E5DE] bg-white p-10 text-center text-sm">
+          <div
+            role="status"
+            className="rounded-lg border border-[#E2E5DE] bg-white p-10 text-center text-sm"
+          >
             Đang tải danh sách thuộc tính...
           </div>
         )}
@@ -320,10 +333,14 @@ export const AdminAttributesView: React.FC<Props> = ({ showToast, canWrite }) =>
           </div>
         )}
         {meta && meta.attributes.length === 0 && (
-          <p role="status" className="admin-state">Chưa có thuộc tính được cấu hình.</p>
+          <p role="status" className="admin-state">
+            Chưa có thuộc tính được cấu hình.
+          </p>
         )}
         {meta && meta.attributes.length > 0 && attributes.length === 0 && (
-          <p role="status" className="admin-state">Không có thuộc tính khớp bộ lọc.</p>
+          <p role="status" className="admin-state">
+            Không có thuộc tính khớp bộ lọc.
+          </p>
         )}
 
         {attributes.map((attribute) => {
@@ -337,7 +354,10 @@ export const AdminAttributesView: React.FC<Props> = ({ showToast, canWrite }) =>
             >
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div className="min-w-0">
-                  <h2 id={`attribute-heading-${attribute.id}`} className="font-semibold text-[#0B2419]">
+                  <h2
+                    id={`attribute-heading-${attribute.id}`}
+                    className="font-semibold text-[#0B2419]"
+                  >
                     {attribute.name}
                   </h2>
                   <p className="mt-1 flex flex-wrap gap-x-2 text-xs text-[#606863]">
@@ -351,14 +371,15 @@ export const AdminAttributesView: React.FC<Props> = ({ showToast, canWrite }) =>
                     {attribute.is_required ? 'Bắt buộc' : 'Không bắt buộc'}
                   </span>
                   {canWrite && !editingAttribute && (
-                    <button
+                    <Button
+                      variant="secondary"
                       type="button"
                       disabled={busy}
-                      className="action-secondary"
+
                       onClick={() => beginAttributeEdit(attribute)}
                     >
                       Sửa thuộc tính
-                    </button>
+                    </Button>
                   )}
                 </div>
               </div>
@@ -377,21 +398,27 @@ export const AdminAttributesView: React.FC<Props> = ({ showToast, canWrite }) =>
                       {attribute.code}
                     </p>
                   </div>
-<label className="space-y-1">
+                  <Label className="space-y-1">
                     <span className="text-xs font-semibold">Tên thuộc tính</span>
-                    <input
+                    <Input
+                      variant="compact"
                       aria-label={`Tên thuộc tính ${attribute.code}`}
                       value={attributeEditDraft.name}
                       maxLength={150}
                       required
                       disabled={busy}
-                      onChange={(event) => setAttributeEditDraft((current) => ({ ...current, name: event.target.value }))}
-                      className="w-full border border-[#D9DDD6] px-3 py-2 text-sm"
+                      onChange={(event) =>
+                        setAttributeEditDraft((current) => ({
+                          ...current,
+                          name: event.target.value,
+                        }))
+                      }
                     />
-                  </label>
-                  <label className="space-y-1">
+                  </Label>
+                  <Label className="space-y-1">
                     <span className="text-xs font-semibold">Thứ tự</span>
-                    <input
+                    <Input
+                      variant="compact"
                       aria-label={`Thứ tự thuộc tính ${attribute.code}`}
                       type="number"
                       min="0"
@@ -399,32 +426,45 @@ export const AdminAttributesView: React.FC<Props> = ({ showToast, canWrite }) =>
                       required
                       value={attributeEditDraft.sortOrder}
                       disabled={busy}
-                      onChange={(event) => setAttributeEditDraft((current) => ({ ...current, sortOrder: event.target.value }))}
-                      className="w-full border border-[#D9DDD6] px-3 py-2 text-sm"
+                      onChange={(event) =>
+                        setAttributeEditDraft((current) => ({
+                          ...current,
+                          sortOrder: event.target.value,
+                        }))
+                      }
                     />
-                  </label>
-                  <label className="flex items-center gap-2 text-sm">
-                    <input
-                      type="checkbox"
+                  </Label>
+                  <Label className="flex items-center gap-2 text-sm">
+                    <Checkbox
                       aria-label={`Bắt buộc ${attribute.code}`}
                       checked={attributeEditDraft.isRequired}
                       disabled={busy}
-                      onChange={(event) => setAttributeEditDraft((current) => ({ ...current, isRequired: event.target.checked }))}
+                      onChange={(event) =>
+                        setAttributeEditDraft((current) => ({
+                          ...current,
+                          isRequired: event.target.checked,
+                        }))
+                      }
                     />
                     Bắt buộc
-                  </label>
+                  </Label>
                   <div className="flex flex-wrap gap-2 md:col-span-2">
-                    <button type="submit" disabled={busy} className="action-primary">
+                    <Button variant="default" type="submit" disabled={busy}>
                       Lưu thuộc tính
-                    </button>
-                    <button type="button" disabled={busy} className="action-secondary" onClick={() => setEditingAttributeId(null)}>
+                    </Button>
+                    <Button
+                      variant="secondary"
+                      type="button"
+                      disabled={busy}
+                      onClick={() => setEditingAttributeId(null)}
+                    >
                       Hủy
-                    </button>
+                    </Button>
                   </div>
                 </form>
               )}
 
-              {(
+              {
                 <div className="mt-5 space-y-3 border-t border-[#E8E9E3] pt-4">
                   <h3 className="text-sm font-semibold">Giá trị lựa chọn</h3>
                   {attribute.options.length === 0 && (
@@ -432,7 +472,8 @@ export const AdminAttributesView: React.FC<Props> = ({ showToast, canWrite }) =>
                   )}
                   {attribute.options.map((option) => {
                     const isEditingOption =
-                      editingOption?.attributeId === attribute.id && editingOption.optionId === option.id;
+                      editingOption?.attributeId === attribute.id &&
+                      editingOption.optionId === option.id;
                     return (
                       <div
                         key={option.id}
@@ -447,21 +488,27 @@ export const AdminAttributesView: React.FC<Props> = ({ showToast, canWrite }) =>
                             }}
                             className="grid gap-2 sm:grid-cols-[minmax(0,1fr)_8rem_auto]"
                           >
-                            <label className="space-y-1">
+                            <Label className="space-y-1">
                               <span className="text-xs font-semibold">Nhãn option</span>
-                              <input
+                              <Input
+                                variant="plain"
                                 aria-label={`Nhãn option ${option.value}`}
                                 value={editingOption.label}
                                 maxLength={150}
                                 required
                                 disabled={busy}
-                                onChange={(event) => setEditingOption((current) => current ? { ...current, label: event.target.value } : current)}
+                                onChange={(event) =>
+                                  setEditingOption((current) =>
+                                    current ? { ...current, label: event.target.value } : current,
+                                  )
+                                }
                                 className="w-full border border-[#D9DDD6] px-3 py-2"
                               />
-                            </label>
-                            <label className="space-y-1">
+                            </Label>
+                            <Label className="space-y-1">
                               <span className="text-xs font-semibold">Thứ tự</span>
-                              <input
+                              <Input
+                                variant="plain"
                                 aria-label={`Thứ tự option ${option.value}`}
                                 type="number"
                                 min="0"
@@ -469,17 +516,28 @@ export const AdminAttributesView: React.FC<Props> = ({ showToast, canWrite }) =>
                                 required
                                 value={editingOption.sortOrder}
                                 disabled={busy}
-                                onChange={(event) => setEditingOption((current) => current ? { ...current, sortOrder: event.target.value } : current)}
+                                onChange={(event) =>
+                                  setEditingOption((current) =>
+                                    current
+                                      ? { ...current, sortOrder: event.target.value }
+                                      : current,
+                                  )
+                                }
                                 className="w-full border border-[#D9DDD6] px-3 py-2"
                               />
-                            </label>
+                            </Label>
                             <div className="flex items-end gap-2">
-                              <button type="submit" disabled={busy} className="action-primary">
+                              <Button variant="default" type="submit" disabled={busy}>
                                 Lưu
-                              </button>
-                              <button type="button" disabled={busy} className="action-secondary" onClick={() => setEditingOption(null)}>
+                              </Button>
+                              <Button
+                                variant="secondary"
+                                type="button"
+                                disabled={busy}
+                                onClick={() => setEditingOption(null)}
+                              >
                                 Hủy
-                              </button>
+                              </Button>
                             </div>
                           </form>
                         ) : (
@@ -491,14 +549,15 @@ export const AdminAttributesView: React.FC<Props> = ({ showToast, canWrite }) =>
                               </code>
                             </div>
                             {canWrite && (
-                              <button
+                              <Button
+                                variant="secondary"
                                 type="button"
                                 disabled={busy}
-                                className="action-secondary"
+
                                 onClick={() => beginOptionEdit(attribute.id, option)}
                               >
                                 Sửa
-                              </button>
+                              </Button>
                             )}
                           </div>
                         )}
@@ -510,47 +569,57 @@ export const AdminAttributesView: React.FC<Props> = ({ showToast, canWrite }) =>
                       onSubmit={(event) => void addOption(event, attribute)}
                       className="grid gap-2 sm:grid-cols-3"
                     >
-                      <label className="space-y-1">
+                      <Label className="space-y-1">
                         <span className="text-xs font-semibold">Mã option</span>
-                        <input
+                        <Input
+                          variant="compact"
                           aria-label={`Mã option ${attribute.code}`}
                           placeholder="Mã option"
                           value={optionDraft.value}
                           maxLength={120}
                           required
                           disabled={busy}
-                          onChange={(event) => setOptionDrafts((current) => ({
-                            ...current,
-                            [attribute.id]: { ...(current[attribute.id] ?? { value: '', label: '' }), value: event.target.value },
-                          }))}
-                          className="w-full border border-[#D9DDD6] px-3 py-2 text-sm"
+                          onChange={(event) =>
+                            setOptionDrafts((current) => ({
+                              ...current,
+                              [attribute.id]: {
+                                ...(current[attribute.id] ?? { value: '', label: '' }),
+                                value: event.target.value,
+                              },
+                            }))
+                          }
                         />
-                      </label>
-                      <label className="space-y-1">
+                      </Label>
+                      <Label className="space-y-1">
                         <span className="text-xs font-semibold">Nhãn option</span>
-                        <input
+                        <Input
+                          variant="compact"
                           aria-label={`Nhãn option mới ${attribute.code}`}
                           placeholder="Nhãn hiển thị"
                           value={optionDraft.label}
                           maxLength={150}
                           required
                           disabled={busy}
-                          onChange={(event) => setOptionDrafts((current) => ({
-                            ...current,
-                            [attribute.id]: { ...(current[attribute.id] ?? { value: '', label: '' }), label: event.target.value },
-                          }))}
-                          className="w-full border border-[#D9DDD6] px-3 py-2 text-sm"
+                          onChange={(event) =>
+                            setOptionDrafts((current) => ({
+                              ...current,
+                              [attribute.id]: {
+                                ...(current[attribute.id] ?? { value: '', label: '' }),
+                                label: event.target.value,
+                              },
+                            }))
+                          }
                         />
-                      </label>
+                      </Label>
                       <div className="flex items-end">
-                        <button type="submit" disabled={busy} className="action-secondary">
+                        <Button variant="secondary" type="submit" disabled={busy}>
                           Thêm option {attribute.code}
-                        </button>
+                        </Button>
                       </div>
                     </form>
                   )}
                 </div>
-              )}
+              }
             </article>
           );
         })}
