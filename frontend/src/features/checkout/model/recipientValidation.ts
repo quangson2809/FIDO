@@ -10,8 +10,7 @@ export function recipientErrors(request: CheckoutRequest) {
         : null,
     phone: !request.recipient_phone.trim()
       ? 'Nhập số điện thoại người nhận.'
-      : request.recipient_phone.length > 20 ||
-          !/^\+?[0-9][0-9 ()-]*$/.test(request.recipient_phone)
+      : request.recipient_phone.length > 20 || !/^\+?[0-9][0-9 ()-]*$/.test(request.recipient_phone)
         ? 'Dùng chữ số, dấu +, dấu cách hoặc dấu gạch nối cho số điện thoại.'
         : null,
     province: !request.province.trim()

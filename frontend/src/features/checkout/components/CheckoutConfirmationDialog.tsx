@@ -1,7 +1,7 @@
+import { formatCurrency as money } from '@/shared/utils/formatCurrency';
+import { Button } from '../../../shared/ui/button';
 import type { CheckoutQuoteDto, CheckoutRequest } from '../types';
 import { StorefrontDialog } from '../../../shared/components/DialogPanels';
-
-const money = (value: number): string => `${value.toLocaleString('vi-VN')}₫`;
 
 interface Props {
   request: CheckoutRequest;
@@ -105,20 +105,10 @@ export function CheckoutConfirmationDialog({
           Tổng COD theo báo giá: {money(quote.total_amount)}
         </p>
         <div className="flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
-          <button
-            type="button"
-            disabled={busy}
-            onClick={onCancel}
-            className="action-secondary"
-          >
+          <Button variant="secondary" type="button" disabled={busy} onClick={onCancel}>
             {replaying ? 'Đóng xác minh' : 'Quay lại chỉnh sửa'}
-          </button>
-          <button
-            type="button"
-            disabled={busy || !current}
-            onClick={onConfirm}
-            className="action-primary"
-          >
+          </Button>
+          <Button variant="default" type="button" disabled={busy || !current} onClick={onConfirm}>
             {busy
               ? replaying
                 ? 'Đang xác minh...'
@@ -126,7 +116,7 @@ export function CheckoutConfirmationDialog({
               : replaying
                 ? 'Xác minh đơn COD đã gửi'
                 : 'Xác nhận đặt hàng COD'}
-          </button>
+          </Button>
         </div>
       </footer>
     </StorefrontDialog>

@@ -1,3 +1,4 @@
+import { Button } from '../shared/ui/button';
 import { StorefrontIcon } from '../components/StorefrontIcon';
 import { customerOrderLabels, customerPaymentLabels } from '../features/orders/model/orderLabels';
 import React, { useEffect, useState } from 'react';
@@ -91,7 +92,8 @@ export const OrderSuccessScreen: React.FC = () => {
             {error ?? 'Không tìm thấy thông tin đơn hàng.'}
           </p>
           {parsedOrderId !== null && (
-            <button
+            <Button
+              variant="ghost"
               type="button"
               onClick={() => {
                 setVerification(null);
@@ -100,23 +102,25 @@ export const OrderSuccessScreen: React.FC = () => {
               className="mt-5 border px-5 py-3 text-sm"
             >
               Thử lại
-            </button>
+            </Button>
           )}
           <div className="mt-7 flex flex-col justify-center gap-3 sm:flex-row">
-            <button
+            <Button
+              variant="storefront"
               type="button"
               onClick={() => navigate('/orders')}
-              className="bg-[#0B2419] px-6 py-3 text-xs font-bold uppercase tracking-widest text-white"
+              className="px-6 py-3 tracking-widest"
             >
               Đơn hàng của tôi
-            </button>
-            <button
+            </Button>
+            <Button
+              variant="ghost"
               type="button"
               onClick={() => navigate('/products')}
               className="border border-[#D9DDD6] px-6 py-3 text-xs font-bold uppercase tracking-widest text-[#606863]"
             >
               Tiếp tục mua sắm
-            </button>
+            </Button>
           </div>
         </section>
       </div>
@@ -145,27 +149,30 @@ export const OrderSuccessScreen: React.FC = () => {
           {order.total.toLocaleString('vi-VN')}₫
         </p>
         <div className="relative mt-8 flex flex-col justify-center gap-3 sm:flex-row">
-          <button
+          <Button
+            variant="storefront"
             type="button"
             onClick={() => navigate(`/orders/${order.order_id}`)}
-            className="bg-[#0B2419] px-6 py-3 text-xs font-bold uppercase tracking-widest text-white transition-colors hover:bg-[#1B5038]"
+            className="px-6 py-3 tracking-widest transition-colors hover:bg-[#1B5038]"
           >
             Xem chi tiết đơn
-          </button>
-          <button
+          </Button>
+          <Button
+            variant="ghost"
             type="button"
             onClick={() => navigate('/orders')}
             className="border border-[#0B2419] px-6 py-3 text-xs font-bold uppercase tracking-widest"
           >
             Đơn hàng của tôi
-          </button>
-          <button
+          </Button>
+          <Button
+            variant="ghost"
             type="button"
             onClick={() => navigate('/products')}
             className="border border-[#D9DDD6] px-6 py-3 text-xs font-bold uppercase tracking-widest text-[#606863]"
           >
             Tiếp tục mua sắm
-          </button>
+          </Button>
         </div>
       </section>
     </div>

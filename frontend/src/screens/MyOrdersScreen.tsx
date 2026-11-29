@@ -1,12 +1,11 @@
+import { useMyOrders } from '@/features/orders/hooks/useMyOrders';
+import React from 'react';
 import { StorefrontIcon } from '../components/StorefrontIcon';
-import { QueryFeedback } from '../shared/components/QueryFeedback';
 import { customerOrderLabels, customerPaymentLabels } from '../features/orders/model/orderLabels';
+import type { OrderStatus } from '../features/orders/types';
+import { QueryFeedback } from '../shared/components/QueryFeedback';
 import { formatVietnamDateTime } from '../shared/time/formatVietnamDateTime';
-import React, { useEffect, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
-import { orderService } from '../features/orders/api/service';
-import type { OrderPage, OrderStatus } from '../features/orders/types';
-import { getStorefrontErrorMessage } from '../services/http/storefrontError';
+import { Button } from '../shared/ui/button';
 
 const statuses: OrderStatus[] = [
   'PENDING',
@@ -30,48 +29,8 @@ const statusClass: Record<OrderStatus, string> = {
 };
 
 export const MyOrdersScreen: React.FC = () => {
-  const navigate = useNavigate();
-  const [status, setStatus] = useState<OrderStatus | 'ALL'>('ALL');
-  const [page, setPage] = useState(1);
-  const [orders, setOrders] = useState<OrderPage | null>(null);
-  const [loading, setLoading] = useState(true);
-  const [retry, setRetry] = useState(0);
-  const [error, setError] = useState<string | null>(null);
-
-  useEffect(() => {
-    let active = true;
-    const load = async () => {
-      setLoading(true);
-      try {
-        const result = await orderService.getOrders({
-          ...(status === 'ALL' ? {} : { order_status: status }),
-          page,
-          page_size: 10,
-        });
-        if (active) {
-          setOrders(result);
-          setError(null);
-        }
-      } catch (requestError: unknown) {
-        if (active) {
-          setOrders(null);
-          setError(getStorefrontErrorMessage(requestError, 'Không thể tải danh sách đơn hàng.'));
-        }
-      } finally {
-        if (active) setLoading(false);
-      }
-    };
-    void load();
-    return () => {
-      active = false;
-    };
-  }, [page, status, retry]);
-
-  const changeStatus = (value: OrderStatus | 'ALL') => {
-    setStatus(value);
-    setPage(1);
-  };
-
+  const { navigate, status, page, setPage, orders, loading, setRetry, error, changeStatus } =
+    useMyOrders();
   return (
     <div className="min-h-screen bg-[#FAF9F5] text-[#0B2419]">
       <section className="border-b border-[#E8E9E3] bg-[#071A12] text-white">
@@ -86,13 +45,14 @@ export const MyOrdersScreen: React.FC = () => {
                 Theo dõi các đơn hàng thuộc tài khoản đang đăng nhập.
               </p>
             </div>
-            <button
+            <Button
+              variant="ghost"
               type="button"
               onClick={() => navigate('/products')}
               className="border border-white/25 bg-white/5 px-4 py-2.5 text-xs font-bold uppercase tracking-wider text-white backdrop-blur transition hover:bg-white/10"
             >
               Tiếp tục mua sắm
-            </button>
+            </Button>
           </div>
         </div>
       </section>
@@ -100,16 +60,18 @@ export const MyOrdersScreen: React.FC = () => {
       <section className="mx-auto max-w-6xl px-4 py-8 sm:px-6 lg:px-8">
         <div className="mb-6 overflow-x-auto border-b border-[#D9DDD6]">
           <div className="flex min-w-max gap-1 pb-3">
-            <button
+            <Button
+              variant="ghost"
               type="button"
               aria-pressed={status === 'ALL'}
               onClick={() => changeStatus('ALL')}
               className={`px-4 py-2 text-xs font-bold uppercase tracking-wider transition ${status === 'ALL' ? 'bg-[#0B2419] text-white' : 'bg-white text-[#606863] hover:text-[#0B2419]'}`}
             >
               Tất cả
-            </button>
+            </Button>
             {statuses.map((item) => (
-              <button
+              <Button
+                variant="ghost"
                 key={item}
                 type="button"
                 aria-pressed={status === item}
@@ -117,7 +79,7 @@ export const MyOrdersScreen: React.FC = () => {
                 className={`px-4 py-2 text-xs font-bold uppercase tracking-wider transition ${status === item ? 'bg-[#0B2419] text-white' : 'bg-white text-[#606863] hover:text-[#0B2419]'}`}
               >
                 {customerOrderLabels[item]}
-              </button>
+              </Button>
             ))}
           </div>
         </div>
@@ -130,19 +92,24 @@ export const MyOrdersScreen: React.FC = () => {
             Đang tải đơn hàng...
           </div>
         ) : error ? (
-          <QueryFeedback variant="storefront" error={error} onRetry={() => setRetry((value) => value + 1)} />
+          <QueryFeedback
+            variant="storefront"
+            error={error}
+            onRetry={() => setRetry((value) => value + 1)}
+          />
         ) : !orders || orders.items.length === 0 ? (
           <div className="border border-[#E8E9E3] bg-white px-6 py-16 text-center">
             <StorefrontIcon name="receipt_long" className="h-8 w-8 text-4xl text-[#687069]" />
             <p className="mt-3 font-serif text-xl">Không có đơn hàng</p>
             <p className="mt-1 text-sm text-[#687069]">Bộ lọc hiện tại chưa có dữ liệu.</p>
-            <button
+            <Button
+              variant="ghost"
               type="button"
               onClick={() => (status === 'ALL' ? navigate('/products') : changeStatus('ALL'))}
               className="mt-4 border px-5 py-3 text-sm"
             >
               {status === 'ALL' ? 'Khám phá sản phẩm' : 'Xem tất cả đơn'}
-            </button>
+            </Button>
           </div>
         ) : (
           <div className="grid gap-4">
@@ -183,7 +150,8 @@ export const MyOrdersScreen: React.FC = () => {
                       </p>
                     </div>
                   </div>
-                  <button
+                  <Button
+                    variant="ghost"
                     type="button"
                     onClick={() => navigate(`/orders/${order.order_id}`)}
                     className="flex items-center justify-center gap-2 border border-[#0B2419] px-4 py-2.5 text-xs font-bold uppercase tracking-wider transition hover:bg-[#0B2419] hover:text-white"
@@ -193,7 +161,7 @@ export const MyOrdersScreen: React.FC = () => {
                       name="arrow_forward"
                       className="h-5 w-5 text-[18px] transition group-hover:translate-x-0.5"
                     />
-                  </button>
+                  </Button>
                 </div>
               </article>
             ))}
@@ -202,25 +170,27 @@ export const MyOrdersScreen: React.FC = () => {
 
         {orders && orders.meta.total_pages > 1 && (
           <div className="mt-8 flex items-center justify-center gap-3 border-t border-[#D9DDD6] pt-7 text-sm">
-            <button
+            <Button
+              variant="ghost"
               type="button"
               disabled={page <= 1 || loading}
               onClick={() => setPage((value) => Math.max(1, value - 1))}
               className="border border-[#D9DDD6] bg-white px-4 py-2 disabled:opacity-40"
             >
               Trang trước
-            </button>
+            </Button>
             <span className="font-semibold">
               Trang {orders.meta.page} / {orders.meta.total_pages}
             </span>
-            <button
+            <Button
+              variant="ghost"
               type="button"
               disabled={page >= orders.meta.total_pages || loading}
               onClick={() => setPage((value) => value + 1)}
               className="border border-[#D9DDD6] bg-white px-4 py-2 disabled:opacity-40"
             >
               Trang sau
-            </button>
+            </Button>
           </div>
         )}
       </section>

@@ -10,7 +10,7 @@ import { cartService } from '../src/features/cart/api/service';
 import { catalogService } from '../src/features/catalog/api/service';
 import { contentService } from '../src/features/content/api/service';
 import { orderService } from '../src/features/orders/api/service';
-import { checkoutService } from '../src/features/orders/api/checkoutService';
+import { checkoutService } from '../src/features/checkout/api/checkoutApi';
 import { voucherService } from '../src/features/promotion/api/service';
 import { voucherSubmission } from '../src/features/promotion/model/voucherFormModel';
 import type { VoucherInput } from '../src/features/promotion/types';

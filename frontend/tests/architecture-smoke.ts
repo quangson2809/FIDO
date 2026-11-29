@@ -15,7 +15,7 @@ import {
   canWriteAdminModule,
 } from '../src/features/auth/session/adminAccessPolicy';
 import { canPurchaseProduct } from '../src/features/catalog/model/purchaseAvailability';
-import { buildCheckoutQuoteKey } from '../src/features/orders/model/checkoutQuoteKey';
+import { buildCheckoutQuoteKey } from '../src/features/checkout/model/checkoutQuoteKey';
 import {
   voucherStatusOptions,
   voucherRequestFields,
@@ -338,7 +338,7 @@ assert.equal(statusLabel('PENDING'), 'Chờ xác nhận');
 assert.equal(statusLabel('REFUNDED'), 'Đã hoàn tiền');
 assert.equal(productStatusLabel('DRAFT'), 'Bản nháp');
 
-const { sameCheckoutQuote } = await import('../src/features/orders/model/sameCheckoutQuote');
+const { sameCheckoutQuote } = await import('../src/features/checkout/model/sameCheckoutQuote');
 const confirmedQuote = {
   items: [
     {
@@ -480,7 +480,7 @@ import {
   catalogQueryParams,
   catalogUrlParams,
 } from '../src/features/catalog/model/catalogQuery';
-import { recipientErrors } from '../src/features/orders/model/recipientValidation';
+import { recipientErrors } from '../src/features/checkout/model/recipientValidation';
 import { getStorefrontErrorMessage } from '../src/services/http/storefrontError';
 import { ApiClientError, getApiErrorMessage } from '../src/services/http/apiError';
 assert.deepEqual(

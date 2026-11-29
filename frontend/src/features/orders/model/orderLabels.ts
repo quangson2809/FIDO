@@ -1,4 +1,4 @@
-import type { OrderStatus, PaymentStatus } from '../types';
+import type { AdminOrderAction, OrderStatus, PaymentStatus } from '../types';
 export const customerOrderLabels: Record<OrderStatus, string> = {
   PENDING: 'Chờ xác nhận',
   CONFIRMED: 'Đã xác nhận',
@@ -28,3 +28,12 @@ export const orderStatusTone = (status: string): 'muted' | 'pending' | 'active' 
     : ['PENDING', 'UNPAID', 'PREPARING'].includes(status)
       ? 'pending'
       : 'active';
+
+export const adminOrderActionLabels: Record<AdminOrderAction, string> = {
+  CONFIRM: 'Xác nhận',
+  START_PREPARING: 'Bắt đầu chuẩn bị',
+  DISPATCH: 'Bắt đầu giao',
+  MARK_DELIVERY_FAILED: 'Giao thất bại',
+  RETRY_DELIVERY: 'Giao lại',
+  CANCEL: 'Hủy đơn',
+};

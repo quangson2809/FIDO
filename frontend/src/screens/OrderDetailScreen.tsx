@@ -1,14 +1,12 @@
+import { useOrderDetail } from '@/features/orders/hooks/useOrderDetail';
+import React from 'react';
+import { useParams } from 'react-router-dom';
+import { customerOrderLabels } from '../features/orders/model/orderLabels';
+import { resolveImageUrl } from '../services/media/imageUrl';
+import { StorefrontDialog } from '../shared/components/DialogPanels';
 import { ImageWithFallback } from '../shared/components/ImageWithFallback';
 import { formatVietnamDateTime } from '../shared/time/formatVietnamDateTime';
-import React, { useEffect, useRef, useState } from 'react';
-import { useNavigate, useParams } from 'react-router-dom';
-import { orderService } from '../features/orders/api/service';
-import type { OrderCustomerDetailDto } from '../features/orders/types';
-import { getStorefrontErrorMessage } from '../services/http/storefrontError';
-import { resolveImageUrl } from '../services/media/imageUrl';
-import { normalizeApiError } from '../services/http/apiError';
-import { StorefrontDialog } from '../shared/components/DialogPanels';
-import { customerOrderLabels } from '../features/orders/model/orderLabels';
+import { Button } from '../shared/ui/button';
 
 export const OrderDetailScreen: React.FC = () => {
   const { orderId = '' } = useParams<{ orderId: string }>();
@@ -16,76 +14,18 @@ export const OrderDetailScreen: React.FC = () => {
 };
 
 function OrderDetail({ orderId }: { orderId: string }) {
-  const navigate = useNavigate();
-  const [order, setOrder] = useState<OrderCustomerDetailDto | null>(null);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
-  const [retry, setRetry] = useState(0);
-  const [cancelOpen, setCancelOpen] = useState(false);
-  const [cancelling, setCancelling] = useState(false);
-  const [feedback, setFeedback] = useState<{ kind: 'success' | 'error'; message: string } | null>(null);
-  const requestGeneration = useRef(0);
-  // Chặn cả hai cú bấm xảy ra trước khi React kịp cập nhật trạng thái disabled.
-  const cancellationInFlight = useRef(false);
-
-  useEffect(() => {
-    if (!orderId) return undefined;
-
-    let active = true;
-    const generation = ++requestGeneration.current;
-    const loadOrder = async () => {
-      setLoading(true);
-      try {
-        const detail = await orderService.getOrder(orderId);
-        if (active) {
-          setOrder(detail);
-          setError(null);
-        }
-      } catch (requestError: unknown) {
-        if (active) {
-          setOrder(null);
-          setError(getStorefrontErrorMessage(requestError, 'Không thể tải chi tiết đơn hàng.'));
-        }
-      } finally {
-        if (active) setLoading(false);
-      }
-    };
-    void loadOrder();
-    return () => {
-      active = false;
-      requestGeneration.current = generation + 1;
-    };
-  }, [orderId, retry]);
-
-  const cancelOrder = async () => {
-    if (cancellationInFlight.current || !order?.allowed_actions?.includes('CANCEL')) return;
-    cancellationInFlight.current = true;
-    const generation = requestGeneration.current;
-    setCancelling(true);
-    setFeedback(null);
-    try {
-      const cancelled = await orderService.cancelOrder(orderId);
-      if (generation !== requestGeneration.current) return;
-      setOrder(cancelled);
-      setCancelOpen(false);
-      setFeedback({ kind: 'success', message: 'Đã hủy đơn hàng.' });
-    } catch (requestError) {
-      if (generation !== requestGeneration.current) return;
-      setCancelOpen(false);
-      const conflict = normalizeApiError(requestError).status === 409;
-      setFeedback({
-        kind: 'error',
-        message: conflict
-          ? 'Đơn hàng đã thay đổi hoặc không còn đủ điều kiện hủy. Vui lòng kiểm tra trạng thái mới.'
-          : getStorefrontErrorMessage(requestError, 'Chưa thể hủy đơn hàng. Vui lòng thử lại.'),
-      });
-      if (conflict) setRetry((value) => value + 1);
-    } finally {
-      cancellationInFlight.current = false;
-      if (generation === requestGeneration.current) setCancelling(false);
-    }
-  };
-
+  const {
+    navigate,
+    order,
+    loading,
+    error,
+    setRetry,
+    cancelOpen,
+    setCancelOpen,
+    cancelling,
+    feedback,
+    cancelOrder,
+  } = useOrderDetail(orderId);
   if (!orderId) {
     return (
       <div className="min-h-[60vh] bg-[#FFFDF5] p-14 text-center text-sm text-red-700">
@@ -108,20 +48,22 @@ function OrderDetail({ orderId }: { orderId: string }) {
         <p role="alert" className="text-sm text-red-700">
           {error ?? 'Không tìm thấy đơn hàng.'}
         </p>
-        <button
+        <Button
+          variant="ghost"
           type="button"
           onClick={() => setRetry((value) => value + 1)}
           className="mt-5 mr-3 border px-4 py-3 text-sm"
         >
           Thử lại
-        </button>
-        <button
+        </Button>
+        <Button
+          variant="ghost"
           type="button"
           onClick={() => navigate('/orders')}
           className="mt-5 border border-[#0B2419] bg-white px-4 py-2.5 text-xs font-bold uppercase tracking-wider"
         >
           Quay lại danh sách
-        </button>
+        </Button>
       </div>
     );
   }
@@ -130,13 +72,14 @@ function OrderDetail({ orderId }: { orderId: string }) {
     <div className="min-h-screen bg-[#FFFDF5] text-[#0B2419]">
       <div className="border-b border-[#E2E5DE] bg-[#F5F6F2] px-4 py-3 sm:px-8">
         <nav className="mx-auto flex max-w-6xl items-center gap-2 text-[13px] text-[#606863]">
-          <button
+          <Button
+            variant="ghost"
             type="button"
             onClick={() => navigate('/orders')}
             className="hover:text-[#0B2419]"
           >
             Đơn hàng của tôi
-          </button>
+          </Button>
           <span>/</span>
           <span className="font-semibold text-[#0B2419]">{order.order_code}</span>
         </nav>
@@ -153,13 +96,20 @@ function OrderDetail({ orderId }: { orderId: string }) {
               <p className="mt-2 text-sm text-white/55">
                 Tạo lúc {formatVietnamDateTime(order.created_at)}
               </p>
-              <p className="mt-2 text-sm font-semibold">{customerOrderLabels[order.order_status]}</p>
+              <p className="mt-2 text-sm font-semibold">
+                {customerOrderLabels[order.order_status]}
+              </p>
             </div>
             {order.allowed_actions?.includes('CANCEL') && (
-              <button type="button" disabled={cancelling} onClick={() => setCancelOpen(true)}
-                className="border border-white/40 px-4 py-3 text-sm font-semibold disabled:opacity-50">
+              <Button
+                variant="ghost"
+                type="button"
+                disabled={cancelling}
+                onClick={() => setCancelOpen(true)}
+                className="border border-white/40 px-4 py-3 text-sm font-semibold disabled:opacity-50"
+              >
                 Hủy đơn hàng
-              </button>
+              </Button>
             )}
           </div>
         </div>
@@ -167,8 +117,10 @@ function OrderDetail({ orderId }: { orderId: string }) {
 
       <section className="mx-auto max-w-6xl space-y-6 px-4 py-8 sm:px-8">
         {feedback && (
-          <div role={feedback.kind === 'error' ? 'alert' : 'status'}
-            className={`border p-4 text-sm ${feedback.kind === 'error' ? 'border-red-200 bg-red-50 text-red-700' : 'border-green-200 bg-green-50 text-green-800'}`}>
+          <div
+            role={feedback.kind === 'error' ? 'alert' : 'status'}
+            className={`border p-4 text-sm ${feedback.kind === 'error' ? 'border-red-200 bg-red-50 text-red-700' : 'border-green-200 bg-green-50 text-green-800'}`}
+          >
             {feedback.message}
           </div>
         )}
@@ -289,18 +241,36 @@ function OrderDetail({ orderId }: { orderId: string }) {
         </div>
       </section>
       {cancelOpen && (
-        <StorefrontDialog name="Xác nhận hủy đơn hàng" busy={cancelling}
-          onClose={() => setCancelOpen(false)} className="order-cancel-dialog">
+        <StorefrontDialog
+          name="Xác nhận hủy đơn hàng"
+          busy={cancelling}
+          onClose={() => setCancelOpen(false)}
+          className="order-cancel-dialog"
+        >
           <div className="p-6">
             <h2 className="break-words font-serif text-2xl">Hủy đơn {order.order_code}?</h2>
-            <p className="mt-3 text-sm leading-6">Đơn hàng sẽ ngừng được xử lý. Bạn chỉ có thể tự hủy khi cửa hàng chưa xác nhận đơn.</p>
+            <p className="mt-3 text-sm leading-6">
+              Đơn hàng sẽ ngừng được xử lý. Bạn chỉ có thể tự hủy khi cửa hàng chưa xác nhận đơn.
+            </p>
             <div className="mt-6 flex flex-wrap justify-end gap-3">
-              <button type="button" disabled={cancelling} onClick={() => setCancelOpen(false)}
-                className="border border-[#D9DDD6] px-4 py-3 text-sm disabled:opacity-50">Giữ đơn hàng</button>
-              <button type="button" disabled={cancelling} onClick={() => void cancelOrder()}
-                className="bg-[#0B2419] px-4 py-3 text-sm font-semibold text-white disabled:opacity-50">
+              <Button
+                variant="ghost"
+                type="button"
+                disabled={cancelling}
+                onClick={() => setCancelOpen(false)}
+                className="border border-[#D9DDD6] px-4 py-3 text-sm disabled:opacity-50"
+              >
+                Giữ đơn hàng
+              </Button>
+              <Button
+                variant="ghost"
+                type="button"
+                disabled={cancelling}
+                onClick={() => void cancelOrder()}
+                className="bg-[#0B2419] px-4 py-3 text-sm font-semibold text-white disabled:opacity-50"
+              >
                 {cancelling ? 'Đang hủy...' : 'Xác nhận hủy'}
-              </button>
+              </Button>
             </div>
           </div>
         </StorefrontDialog>

@@ -1,3 +1,15 @@
+import { Label } from '../../shared/ui/label';
+import { Input } from '../../shared/ui/input';
+import { NativeSelect } from '../../shared/ui/native-select';
+import { Button } from '../../shared/ui/button';
+import {
+  Table,
+  TableHeader,
+  TableRow,
+  TableHead,
+  TableBody,
+  TableCell,
+} from '../../shared/ui/table';
 import { OrderStatusBadge } from '../../features/orders/components/OrderStatusBadge';
 import { PaginationControls } from '../../shared/components/PaginationControls';
 import { useSearchParams } from 'react-router-dom';
@@ -85,25 +97,26 @@ export const AdminOrdersView: React.FC<Props> = ({ onSelectOrder }) => {
       </div>
 
       <div className="grid gap-3 rounded-lg border border-[#E2E5DE] bg-white p-4 md:grid-cols-3">
-        <label className="space-y-1">
+        <Label className="space-y-1">
           <span className="text-xs font-semibold">Mã đơn</span>
-          <input
+          <Input
+            variant="compact"
             value={orderCode}
             onChange={(event) => {
               setOrderCode(event.target.value);
             }}
-            className="w-full border border-[#D9DDD6] px-3 py-2 text-sm"
+
             placeholder="ORD-..."
           />
-        </label>
-        <label className="space-y-1">
+        </Label>
+        <Label className="space-y-1">
           <span className="text-xs font-semibold">Trạng thái đơn</span>
-          <select
+          <NativeSelect
+            variant="compact"
             value={status}
             onChange={(event) => {
               setStatus(event.target.value as OrderStatus | '');
             }}
-            className="w-full border border-[#D9DDD6] px-3 py-2 text-sm"
           >
             <option value="">Tất cả</option>
             {orderStatuses.map((item) => (
@@ -111,16 +124,16 @@ export const AdminOrdersView: React.FC<Props> = ({ onSelectOrder }) => {
                 {adminOrderStatusLabel(item)}
               </option>
             ))}
-          </select>
-        </label>
-        <label className="space-y-1">
+          </NativeSelect>
+        </Label>
+        <Label className="space-y-1">
           <span className="text-xs font-semibold">Thanh toán</span>
-          <select
+          <NativeSelect
+            variant="compact"
             value={paymentStatus}
             onChange={(event) => {
               setPaymentStatus(event.target.value as PaymentStatus | '');
             }}
-            className="w-full border border-[#D9DDD6] px-3 py-2 text-sm"
           >
             <option value="">Tất cả</option>
             {paymentStatuses.map((item) => (
@@ -128,8 +141,8 @@ export const AdminOrdersView: React.FC<Props> = ({ onSelectOrder }) => {
                 {adminOrderStatusLabel(item)}
               </option>
             ))}
-          </select>
-        </label>
+          </NativeSelect>
+        </Label>
       </div>
 
       {(createdFrom || createdTo) && (
@@ -137,9 +150,10 @@ export const AdminOrdersView: React.FC<Props> = ({ onSelectOrder }) => {
           Lọc theo ngày tạo (UTC): {createdFrom || 'Không giới hạn'} →{' '}
           {createdTo || 'Không giới hạn'}
           {!dateFiltersValid && <strong> · Khoảng thời gian không hợp lệ.</strong>}{' '}
-          <button
+          <Button
+            variant="secondary"
             type="button"
-            className="action-secondary"
+
             onClick={() =>
               setParams((current) => {
                 const next = new URLSearchParams(current);
@@ -151,7 +165,7 @@ export const AdminOrdersView: React.FC<Props> = ({ onSelectOrder }) => {
             }
           >
             Bỏ lọc thời gian
-          </button>
+          </Button>
         </p>
       )}
       {!dateFiltersValid ? (
@@ -168,46 +182,48 @@ export const AdminOrdersView: React.FC<Props> = ({ onSelectOrder }) => {
         </div>
       ) : (
         <div className="overflow-x-auto rounded-lg border border-[#E2E5DE] bg-white">
-          <table className="min-w-full text-left text-sm">
-            <thead className="bg-[#F5F6F2] text-xs uppercase tracking-wide text-[#606863]">
-              <tr>
-                <th className="px-4 py-3">Mã đơn</th>
-                <th className="px-4 py-3">Trạng thái</th>
-                <th className="px-4 py-3">Thanh toán</th>
-                <th className="px-4 py-3">Tổng</th>
-                <th className="px-4 py-3">Ngày tạo</th>
-                <th className="px-4 py-3" />
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-[#E2E5DE]">
+          <Table className="min-w-full text-left text-sm">
+            <TableHeader className="bg-[#F5F6F2] text-xs uppercase tracking-wide text-[#606863]">
+              <TableRow>
+                <TableHead className="px-4 py-3">Mã đơn</TableHead>
+                <TableHead className="px-4 py-3">Trạng thái</TableHead>
+                <TableHead className="px-4 py-3">Thanh toán</TableHead>
+                <TableHead className="px-4 py-3">Tổng</TableHead>
+                <TableHead className="px-4 py-3">Ngày tạo</TableHead>
+                <TableHead className="px-4 py-3" />
+              </TableRow>
+            </TableHeader>
+            <TableBody className="divide-y divide-[#E2E5DE]">
               {data.data.map((order) => (
-                <tr key={order.order_id}>
-                  <td className="px-4 py-3 font-mono font-semibold">{order.order_code}</td>
-                  <td className="px-4 py-3">
+                <TableRow key={order.order_id}>
+                  <TableCell className="px-4 py-3 font-mono font-semibold">
+                    {order.order_code}
+                  </TableCell>
+                  <TableCell className="px-4 py-3">
                     <OrderStatusBadge status={order.order_status} />
-                  </td>
-                  <td className="px-4 py-3">
+                  </TableCell>
+                  <TableCell className="px-4 py-3">
                     <OrderStatusBadge status={order.payment_status} />
-                  </td>
-                  <td className="px-4 py-3 font-semibold">
+                  </TableCell>
+                  <TableCell className="px-4 py-3 font-semibold">
                     {order.total.toLocaleString('vi-VN')}₫
-                  </td>
-                  <td className="px-4 py-3 text-xs text-[#606863]">
+                  </TableCell>
+                  <TableCell className="px-4 py-3 text-xs text-[#606863]">
                     {formatVietnamDateTime(order.created_at)}
-                  </td>
-                  <td className="px-4 py-3 text-right">
-                    <button
+                  </TableCell>
+                  <TableCell className="px-4 py-3 text-right">
+                    <Button
+                      variant="secondary"
                       type="button"
                       onClick={() => onSelectOrder(order.order_id)}
-                      className="action-secondary"
                     >
                       Chi tiết
-                    </button>
-                  </td>
-                </tr>
+                    </Button>
+                  </TableCell>
+                </TableRow>
               ))}
-            </tbody>
-          </table>
+            </TableBody>
+          </Table>
         </div>
       )}
 
