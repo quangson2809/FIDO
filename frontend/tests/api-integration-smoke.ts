@@ -1,23 +1,23 @@
 import { accessControlApi } from '../src/features/adminAccess/api/accessControlApi';
 import { staffAdminApi } from '../src/features/adminAccess/api/staffAdminApi';
 import { auditApi } from '../src/features/adminAccess/api/auditApi';
-import { adminOrderService } from '../src/features/orders/api/adminService';
-import { adminCatalogMetaService } from '../src/features/catalog/api/adminCatalogMetaService';
+import { adminOrderService } from '../src/features/orders/api/adminOrderApi';
+import { adminCatalogMetaService } from '../src/features/catalog/api/adminCatalogMetaApi';
 import assert from 'node:assert/strict';
 import { createServer, type IncomingMessage, type ServerResponse } from 'node:http';
-import { authService } from '../src/features/auth/api/service';
-import { profileService } from '../src/features/auth/api/profileService';
-import { securityService } from '../src/features/auth/api/securityService';
-import { cartService } from '../src/features/cart/api/service';
-import { catalogService } from '../src/features/catalog/api/service';
-import { contentService } from '../src/features/content/api/service';
-import { orderService } from '../src/features/orders/api/service';
+import { authService } from '../src/features/auth/api/authApi';
+import { profileService } from '../src/features/auth/api/profileApi';
+import { securityService } from '../src/features/auth/api/securityApi';
+import { cartService } from '../src/features/cart/api/cartApi';
+import { catalogService } from '../src/features/catalog/api/catalogApi';
+import { contentService } from '../src/features/content/api/contentApi';
+import { orderService } from '../src/features/orders/api/orderApi';
 import { checkoutService } from '../src/features/checkout/api/checkoutApi';
-import { voucherService } from '../src/features/promotion/api/service';
+import { voucherService } from '../src/features/promotion/api/voucherApi';
 import { voucherSubmission } from '../src/features/promotion/model/voucherFormModel';
 import type { VoucherInput } from '../src/features/promotion/types';
-import { reportService } from '../src/features/report/api/service';
-import { apiClient, hasApiAccessToken } from '../src/services/http/apiClient';
+import { reportService } from '../src/features/report/api/reportApi';
+import { apiClient, hasApiAccessToken } from '../src/shared/api/apiClient';
 
 const account = {
   id: 900001,

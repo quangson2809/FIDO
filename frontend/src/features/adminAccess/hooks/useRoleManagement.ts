@@ -1,8 +1,8 @@
 import { accessControlApi } from '@/features/adminAccess/api/accessControlApi';
 import { emptyRole, type RoleDraft } from '@/features/adminAccess/model/roleForm';
 import type { RoleDetailDto } from '@/features/adminAccess/types';
-import { getApiErrorMessage } from '@/services/http/apiError';
-import { useDirtyForm } from '@/shared/admin/dirtyFormContext';
+import { getApiErrorMessage } from '@/shared/api/apiError';
+import { useDirtyForm } from '@/shared/forms/dirtyFormContext';
 import React, { useState } from 'react';
 import type { AccessPanelOptions } from '../types';
 

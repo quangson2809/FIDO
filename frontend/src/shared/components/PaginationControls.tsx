@@ -1,6 +1,6 @@
 import { Pagination } from '../ui/pagination';
 import { Button } from '../ui/button';
-import type { PaginationMeta } from '../../types/api';
+import type { PaginationMeta } from '../api/types';
 export function PaginationControls({
   meta,
   loading,

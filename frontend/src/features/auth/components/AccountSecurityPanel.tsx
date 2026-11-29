@@ -1,6 +1,6 @@
 import { useNavigate } from 'react-router-dom';
 import { PasswordOtpForm } from './PasswordOtpForm';
-import { setApiAccessToken } from '../../../services/http/apiClient';
+import { setApiAccessToken } from '../../../shared/api/apiClient';
 
 export function AccountSecurityPanel({ email }: { email: string | null }) {
   const navigate = useNavigate();

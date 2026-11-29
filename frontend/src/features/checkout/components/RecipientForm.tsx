@@ -1,4 +1,4 @@
-import { StorefrontIcon } from '@/components/StorefrontIcon';
+import { StorefrontIcon } from '@/shared/components/StorefrontIcon';
 import { FormField } from '@/shared/components/FormField';
 import { Button } from '@/shared/ui/button';
 import { Input } from '@/shared/ui/input';

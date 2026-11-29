@@ -6,9 +6,9 @@ import { Card } from '../../../shared/ui/card';
 import { useCallback, useRef, useState, type FormEvent } from 'react';
 import { useRemoteQuery } from '../../../shared/hooks/useRemoteQuery';
 import { QueryFeedback } from '../../../shared/components/QueryFeedback';
-import { formatVietnamDateTime } from '../../../shared/time/formatVietnamDateTime';
-import { getApiErrorMessage } from '../../../services/http/apiError';
-import { operationsService } from '../api/operationsService';
+import { formatVietnamDateTime } from '../../../shared/utils/formatVietnamDateTime';
+import { getApiErrorMessage } from '../../../shared/api/apiError';
+import { operationsService } from '../api/inventoryOperationsApi';
 import type { InventoryRowDto } from '../types';
 
 export function StocktakePanel({

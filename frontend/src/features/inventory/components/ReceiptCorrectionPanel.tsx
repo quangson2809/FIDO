@@ -4,11 +4,11 @@ import { Textarea } from '../../../shared/ui/textarea';
 import { Button } from '../../../shared/ui/button';
 import { useCallback, useRef, useState, type FormEvent } from 'react';
 import type { GoodsReceiptDetailDto } from '../types';
-import { operationsService } from '../api/operationsService';
+import { operationsService } from '../api/inventoryOperationsApi';
 import { useRemoteQuery } from '../../../shared/hooks/useRemoteQuery';
 import { QueryFeedback } from '../../../shared/components/QueryFeedback';
-import { getApiErrorMessage } from '../../../services/http/apiError';
-import { formatVietnamDateTime } from '../../../shared/time/formatVietnamDateTime';
+import { getApiErrorMessage } from '../../../shared/api/apiError';
+import { formatVietnamDateTime } from '../../../shared/utils/formatVietnamDateTime';
 
 export function ReceiptCorrectionPanel({
   receipt,

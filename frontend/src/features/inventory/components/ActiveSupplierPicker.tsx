@@ -3,7 +3,7 @@ import { Input } from '../../../shared/ui/input';
 import { NativeSelect } from '../../../shared/ui/native-select';
 import { PaginationControls } from '../../../shared/components/PaginationControls';
 import { QueryFeedback } from '../../../shared/components/QueryFeedback';
-import type { useActiveSuppliers } from '../api/useActiveSuppliers';
+import type { useActiveSuppliers } from '../hooks/useActiveSuppliers';
 
 export function ActiveSupplierPicker({
   query,

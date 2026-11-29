@@ -1,22 +1,22 @@
-import { ProductAttributeFields } from '../src/features/catalog/components/ProductAttributeFields';
+import { ProductAttributeFields } from '../src/features/catalog/components/admin/ProductAttributeFields';
 import assert from 'node:assert/strict';
 import React from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
-import { Header } from '../src/components/Header';
-import { AdminScreen } from '../src/screens/AdminScreen';
+import { StorefrontHeader } from '../src/app/layouts/storefront/StorefrontHeader';
+import { AdminLayout } from '../src/app/layouts/admin/AdminLayout';
 import { VoucherForm } from '../src/features/promotion/components/VoucherForm';
 import type { VoucherDetail } from '../src/features/promotion/types';
-import { ProductPurchasePanel } from '../src/features/catalog/components/ProductDetailSections';
-import { ProductLongDescription } from '../src/features/catalog/components/ProductLongDescription';
-import { ProductSummaryCard } from '../src/features/catalog/components/ProductSummaryCard';
+import { ProductPurchasePanel } from '../src/features/catalog/components/storefront/ProductDetailSections';
+import { ProductLongDescription } from '../src/features/catalog/components/storefront/ProductLongDescription';
+import { ProductSummaryCard } from '../src/features/catalog/components/storefront/ProductSummaryCard';
 import {
   BenefitCardIllustration,
   CategoryCardIllustration,
-} from '../src/screens/home/HomeCardIllustrations';
-import { resolveCategoryArtwork } from '../src/screens/home/categoryArtwork';
-import { HomeScreen } from '../src/screens/HomeScreen';
-import { AdminProductInfoSection } from '../src/features/catalog/components/AdminProductDetailSections';
+} from '../src/features/home/components/HomeCardIllustrations';
+import { resolveCategoryArtwork } from '../src/features/home/model/categoryArtwork';
+import { HomePage } from '../src/features/home/pages/HomePage';
+import { AdminProductInfoSection } from '../src/features/catalog/components/admin/AdminProductDetailSections';
 import {
   AuthSessionContext,
   type AuthSessionContextValue,
@@ -129,7 +129,7 @@ const renderWithShell = (node: React.ReactNode, initialEntry = '/') =>
     </MemoryRouter>,
   );
 
-const headerHtml = renderWithShell(<Header />);
+const headerHtml = renderWithShell(<StorefrontHeader />);
 assert.match(headerHtml, /FIDO/);
 assert.match(headerHtml, /Giỏ hàng/);
 assert.match(headerHtml, /Tài khoản/);
@@ -139,7 +139,7 @@ const guestHeaderHtml = renderToStaticMarkup(
     <AuthSessionContext.Provider value={{ ...authValue, isAuthenticated: false }}>
       <ToastProvider>
         <CartContext.Provider value={cartValue}>
-          <Header />
+          <StorefrontHeader />
         </CartContext.Provider>
       </ToastProvider>
     </AuthSessionContext.Provider>
@@ -149,7 +149,7 @@ assert.match(guestHeaderHtml, /Đăng nhập để dùng giỏ hàng/);
 
 const adminHtml = renderWithShell(
   <Routes>
-    <Route path="/admin" element={<AdminScreen />}>
+    <Route path="/admin" element={<AdminLayout />}>
       <Route path="products" element={<div>Nested admin content</div>} />
     </Route>
   </Routes>,
@@ -428,7 +428,7 @@ for (const kind of ['categories', 'fit', 'details', 'cod'] as const) {
   assert.match(art, new RegExp(`data-benefit-artwork="${kind}"`));
   assert.match(art, /aria-hidden="true"/);
 }
-const homeHtml = renderWithShell(<HomeScreen />);
+const homeHtml = renderWithShell(<HomePage />);
 assert.match(homeHtml, /data-benefit-artwork="cod"/);
 assert.match(homeHtml, /thanh toán khi nhận hàng/i);
 assert.match(homeHtml, /images\/about\/palette.svg/);
@@ -441,7 +441,7 @@ process.stdout.write('Đã kiểm tra kết xuất frontend\n');
 const { QueryFeedback } = await import('../src/shared/components/QueryFeedback');
 const { PaginationControls: Pagination } =
   await import('../src/shared/components/PaginationControls');
-const { ApiClientError } = await import('../src/services/http/apiError');
+const { ApiClientError } = await import('../src/shared/api/apiError');
 assert.match(renderToStaticMarkup(<QueryFeedback loading />), /role="status"/);
 assert.match(renderToStaticMarkup(<QueryFeedback empty />), /Chưa có dữ liệu/);
 assert.match(renderToStaticMarkup(<QueryFeedback empty filtered />), /Không có kết quả phù hợp/);
@@ -457,7 +457,7 @@ assert.match(paginationHtml, /25 kết quả/);
 assert.match(paginationHtml, /disabled=""/);
 const forbiddenAdmin = renderWithShell(
   <Routes>
-    <Route path="/admin" element={<AdminScreen />}>
+    <Route path="/admin" element={<AdminLayout />}>
       <Route path="inventory" element={<div>Protected inventory content</div>} />
     </Route>
   </Routes>,
@@ -511,9 +511,9 @@ const allowedProductLink = renderToStaticMarkup(
 );
 assert.match(allowedProductLink, /href="\/admin\/products\/8"/);
 
-import { AboutScreen } from '../src/screens/AboutScreen';
-import { Footer } from '../src/components/Footer';
-const aboutHtml = renderWithShell(<AboutScreen />, '/about');
+import { AboutPage } from '../src/features/content/pages/AboutPage';
+import { StorefrontFooter } from '../src/app/layouts/storefront/StorefrontFooter';
+const aboutHtml = renderWithShell(<AboutPage />, '/about');
 assert.equal((aboutHtml.match(/<h1 /g) ?? []).length, 1);
 for (const text of [
   'Câu chuyện FIDO',
@@ -530,13 +530,13 @@ assert.match(aboutHtml, /href="\/products"/);
 assert.match(aboutHtml, /href="\/policies"/);
 assert.match(aboutHtml, /loading="lazy"/);
 assert.match(
-  renderWithShell(<Header />, '/about'),
+  renderWithShell(<StorefrontHeader />, '/about'),
   /<a[^>]*aria-current="page"[^>]*href="\/about"/,
 );
-assert.match(renderWithShell(<Footer />), /href="\/about"/);
+assert.match(renderWithShell(<StorefrontFooter />), /href="\/about"/);
 console.log('Đã kiểm tra kết xuất và điều hướng trang giới thiệu');
 
-const footerHtml = renderWithShell(<Footer />);
+const footerHtml = renderWithShell(<StorefrontFooter />);
 assert.match(footerHtml, /Chăm sóc khách hàng/);
 assert.doesNotMatch(footerHtml, /Chưa cập nhật|Đăng nhập \/ đăng ký/);
 if (!import.meta.env.VITE_SUPPORT_EMAIL) assert.doesNotMatch(footerHtml, /mailto:/);

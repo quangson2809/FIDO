@@ -1,12 +1,12 @@
-import { profileService } from '@/features/auth/api/profileService';
+import { profileService } from '@/features/auth/api/profileApi';
 import type { AddressDto } from '@/features/auth/types';
 import { useCart } from '@/features/cart/hooks/useCart';
 import { checkoutService } from '@/features/checkout/api/checkoutApi';
 import { buildCheckoutQuoteKey } from '@/features/checkout/model/checkoutQuoteKey';
 import { recipientErrors } from '@/features/checkout/model/recipientValidation';
 import type { CheckoutQuoteDto, CheckoutRequest, RecipientDraft } from '@/features/checkout/types';
-import { normalizeApiError } from '@/services/http/apiError';
-import { getStorefrontErrorMessage } from '@/services/http/storefrontError';
+import { normalizeApiError } from '@/shared/api/apiError';
+import { getStorefrontErrorMessage } from '@/shared/api/storefrontError';
 import { useToast } from '@/shared/components/toast/useToast';
 import { formatCurrency as money } from '@/shared/utils/formatCurrency';
 import { useEffect, useMemo, useRef, useState } from 'react';

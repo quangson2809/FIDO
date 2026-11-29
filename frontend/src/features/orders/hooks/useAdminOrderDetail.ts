@@ -1,8 +1,8 @@
-import { profileService } from '@/features/auth/api/profileService';
-import { adminOrderService } from '@/features/orders/api/adminService';
+import { profileService } from '@/features/auth/api/profileApi';
+import { adminOrderService } from '@/features/orders/api/adminOrderApi';
 import type { AdminOrderAction, AdminOrderDetailDto } from '@/features/orders/types';
-import { getApiErrorMessage } from '@/services/http/apiError';
-import { useDirtyForm } from '@/shared/admin/dirtyFormContext';
+import { getApiErrorMessage } from '@/shared/api/apiError';
+import { useDirtyForm } from '@/shared/forms/dirtyFormContext';
 import { useToast } from '@/shared/components/toast/useToast';
 import { useEffect, useState } from 'react';
 import { adminOrderActionLabels as actionLabel } from '../model/orderLabels';

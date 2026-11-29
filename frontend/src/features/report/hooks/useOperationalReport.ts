@@ -1,4 +1,4 @@
-import { reportService } from '@/features/report/api/service';
+import { reportService } from '@/features/report/api/reportApi';
 import { useRemoteQuery } from '@/shared/hooks/useRemoteQuery';
 import { useCallback, useState } from 'react';
 

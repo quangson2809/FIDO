@@ -1,6 +1,6 @@
 import type { AccountDto, AddressDto, PermissionDto, RoleDto } from '../auth/types';
 import type { OrderSummaryDto } from '../orders/types';
-import type { PaginationMeta } from '../../types/api';
+import type { PaginationMeta } from '../../shared/api/types';
 
 export interface CustomerSummaryDto {
   account_id: number;

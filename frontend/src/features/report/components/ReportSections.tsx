@@ -8,7 +8,7 @@ import {
 } from '../../../shared/ui/table';
 import { Link } from 'react-router-dom';
 import { QueryFeedback } from '../../../shared/components/QueryFeedback';
-import type { ApiClientError } from '../../../services/http/apiError';
+import type { ApiClientError } from '../../../shared/api/apiError';
 import { adminOrderStatusLabel } from '../../orders/model/orderLabels';
 import type {
   ReportOverviewDto,
@@ -17,8 +17,8 @@ import type {
   ProductPerformanceDto,
 } from '../types';
 import { reportStatuses } from '../types';
-import { OrdersChart } from './OrdersTrendChart';
-import { RevenueAreaChart } from './RevenueAreaChart';
+import { OrdersChart } from './charts/OrdersTrendChart';
+import { RevenueAreaChart } from './charts/RevenueAreaChart';
 import { formatCurrency as formatReportMoney } from '../../../shared/utils/formatCurrency';
 
 export function ReportFeedback({

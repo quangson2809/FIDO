@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { normalizeApiError } from '../../services/http/apiError';
-import type { ApiClientError } from '../../services/http/apiError';
+import { normalizeApiError } from '../api/apiError';
+import type { ApiClientError } from '../api/apiError';
 
 // The loader identity is the request key. Never publish data for an older key.
 export function useRemoteQuery<T>(load: () => Promise<T>, keepPreviousData = false) {

@@ -1,4 +1,4 @@
-import { adminProductService } from '@/features/catalog/api/adminService';
+import { adminProductService } from '@/features/catalog/api/adminProductApi';
 import type { ProductAttributeDraft } from '@/features/catalog/model/productAttributeForm';
 import {
   buildProductCreate,
@@ -12,8 +12,8 @@ import {
   type ProductCreateSection as Section,
 } from '@/features/catalog/model/productCreateForm';
 import type { AdminCatalogMetaDto, CatalogMetaDto } from '@/features/catalog/types';
-import { getApiErrorMessage, normalizeApiError } from '@/services/http/apiError';
-import { useDirtyFormRegistration } from '@/shared/admin/dirtyFormContext';
+import { getApiErrorMessage, normalizeApiError } from '@/shared/api/apiError';
+import { useDirtyFormRegistration } from '@/shared/forms/dirtyFormContext';
 import { useLayoutEffect, useRef, useState, type FormEvent } from 'react';
 interface CreateOptions {
   catalogMeta: CatalogMetaDto | null;

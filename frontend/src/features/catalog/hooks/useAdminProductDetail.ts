@@ -1,6 +1,6 @@
-import { adminCatalogMetaService } from '@/features/catalog/api/adminCatalogMetaService';
-import { adminProductService } from '@/features/catalog/api/adminService';
-import { catalogService } from '@/features/catalog/api/service';
+import { adminCatalogMetaService } from '@/features/catalog/api/adminCatalogMetaApi';
+import { adminProductService } from '@/features/catalog/api/adminProductApi';
+import { catalogService } from '@/features/catalog/api/catalogApi';
 import {
   attributeDraftFromValues,
   buildProductAttributeValueIds,
@@ -21,8 +21,8 @@ import type {
   ProductPatchInput,
   ProductStatus,
 } from '@/features/catalog/types';
-import { getApiErrorMessage } from '@/services/http/apiError';
-import { useDirtyForm } from '@/shared/admin/dirtyFormContext';
+import { getApiErrorMessage } from '@/shared/api/apiError';
+import { useDirtyForm } from '@/shared/forms/dirtyFormContext';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 interface Props {
   productId: number;

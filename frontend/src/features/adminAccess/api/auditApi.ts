@@ -1,5 +1,5 @@
-import { apiClient } from '../../../services/http/apiClient';
-import type { ApiListResponse } from '../../../types/api';
+import { apiClient } from '../../../shared/api/apiClient';
+import type { ApiListResponse } from '../../../shared/api/types';
 import type { AuditLogDto, AuditQuery } from '../types';
 
 export const auditApi = {

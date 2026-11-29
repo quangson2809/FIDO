@@ -2,8 +2,8 @@ import { Label } from '../../../shared/ui/label';
 import { Button } from '../../../shared/ui/button';
 import { Input } from '../../../shared/ui/input';
 import { useRef, useState, type FormEvent } from 'react';
-import { securityService } from '../api/securityService';
-import { getStorefrontErrorMessage } from '../../../services/http/storefrontError';
+import { securityService } from '../api/securityApi';
+import { getStorefrontErrorMessage } from '../../../shared/api/storefrontError';
 
 type Props = {
   email?: string | null;

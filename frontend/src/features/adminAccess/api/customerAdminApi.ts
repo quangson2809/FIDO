@@ -1,5 +1,5 @@
-import { apiClient } from '../../../services/http/apiClient';
-import type { ApiListResponse, ApiResponse } from '../../../types/api';
+import { apiClient } from '../../../shared/api/apiClient';
+import type { ApiListResponse, ApiResponse } from '../../../shared/api/types';
 import { parseAccountResponse, parseAddressResponse } from '../../auth/api/runtimeContract';
 import type { CustomerDetailDto, CustomerSummaryDto } from '../types';
 

@@ -1,7 +1,7 @@
 import { accessControlApi } from '@/features/adminAccess/api/accessControlApi';
 import type { PermissionDto } from '@/features/auth/types';
-import { getApiErrorMessage } from '@/services/http/apiError';
-import { useDirtyForm } from '@/shared/admin/dirtyFormContext';
+import { getApiErrorMessage } from '@/shared/api/apiError';
+import { useDirtyForm } from '@/shared/forms/dirtyFormContext';
 import { useState } from 'react';
 import type { AccessPanelOptions } from '../types';
 

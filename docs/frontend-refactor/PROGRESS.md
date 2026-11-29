@@ -5,8 +5,8 @@ Hướng dẫn: [AGENTS](./AGENTS.md), [Context](./FIDO_FE_REFACTOR_CONTEXT.md),
 
 ## Checkpoint hiện tại
 
-- Cập nhật: 2026-11-29, Asia/Ho_Chi_Minh.
-- Giai đoạn 1–5 DONE; tiếp theo giai đoạn 6, ownership/app/layout/lazy routing và dependency checker.
+- Cập nhật: 2026-11-30, Asia/Ho_Chi_Minh.
+- Giai đoạn 1–6 DONE. Giai đoạn 7 kiểm tra toàn bộ FE và chuẩn bị push.
 - Baseline/HEAD trước refactor: `5b3b76fea4eae68d50baf77643cca0576423b7e3`.
 - Worktree sạch khi bắt đầu; thay đổi hiện tại thuộc nhiệm vụ này. Chưa push refactor.
 - Skills đã đọc/áp dụng: frontend-engineering, frontend-react, frontend-ui, cloud-environment-runtime, 11-testing-debugging-and-quality (testing-strategy).
@@ -21,23 +21,23 @@ Hướng dẫn: [AGENTS](./AGENTS.md), [Context](./FIDO_FE_REFACTOR_CONTEXT.md),
 | 3. Primitives | DONE | Consumer thật admin/storefront; UI contract + actual shadcn Button/NativeSelect replacement PASS; 12 visual |
 | 4. Composites | DONE | FormField, QueryFeedback, SearchBar, PageHeader, PaginationControls, ImageWithFallback, DialogPanels, toast; không import feature/app; gate bên dưới |
 | 5. Business components | DONE | Tất cả feature đã migrate/review; behavior/API/visual theo các lát cắt bên dưới |
-| 6. Page/layout/routing | NOT STARTED | Chuyển ownership, admin lazy boundaries, dependency checker |
-| 7. Final verification/CI | NOT STARTED | Full FE gates + visual + final review/push/CI đúng SHA |
+| 6. Page/layout/routing | DONE | AppProviders/layout/guards/sidebar, lazy page riêng và ownership mới. Build/lint/boundary/API/render, admin-ux và storefront-browser PASS. 27/27 ảnh khớp pixel và metric |
+| 7. Final verification/CI | IN PROGRESS | Full FE gates + visual + final review/push/CI đúng SHA |
 
 ## Coverage
 
 | Khu vực | Hiện trạng triển khai | Việc còn lại |
 |---|---|---|
 | Shared/style | Token/cascade và primitive/composite hoàn thành; không còn shared status mapping/auth import | Audit consumer toàn bộ, boundary checker, cleanup |
-| Auth/Profile/Cart | useAuthForm/useProfile, addressForm model, controls chung; giữ CartProvider/LatestMutationQueue vì đã cohesive | Gate PASS; ownership page/layout ở giai đoạn 6 |
-| Catalog | useAdminProductCreate/useAdminProductDetail/useProductDetail, toàn bộ controls catalog/admin metadata/attributes dùng shared, giữ section form và artwork | Gate PASS; ownership page ở giai đoạn 6 |
-| Checkout/Orders | Checkout feature/API/model/types riêng; useCheckout + RecipientForm/CheckoutSummary; useMyOrders/useOrderDetail/useAdminOrderDetail; UI common | Gate PASS; page ownership giai đoạn 6 |
+| Auth/Profile/Cart | useAuthForm/useProfile, addressForm model, controls chung; giữ CartProvider/LatestMutationQueue vì đã cohesive | Gate PASS, page về feature |
+| Catalog | useAdminProductCreate/useAdminProductDetail/useProductDetail, toàn bộ controls catalog/admin metadata/attributes dùng shared, giữ section form và artwork | Gate PASS, page về feature |
+| Checkout/Orders | Checkout feature/API/model/types riêng; useCheckout + RecipientForm/CheckoutSummary; useMyOrders/useOrderDetail/useAdminOrderDetail; UI common | Gate PASS, page về feature |
 | Inventory | inventoryApi/goodsReceiptApi/supplierApi, operation DTO về types; useInventory/useGoodsReceipts/useSuppliers; controls dùng shared | Gate PASS; 27 visual + 12 form variant captures |
 | AdminAccess | customer/staff/access-control/audit API + parser; useStaff/useRoleManagement/usePermissionManagement; controls chung | Gate PASS cùng Inventory |
 | Promotion | useVoucherForm, shared controls/table/dialog, giữ issued-term mutation policy | Gate PASS |
-| Reports/Dashboard | Shared controls/table + useOperationalReport; giữ SVG/drilldown/timezone, dùng chung formatter tiền cùng contract | Gate PASS; WorkQueue ownership giai đoạn 6 |
-| Content/Home | useAdminContent/usePublicContent, controls chung; giữ artwork/hero và query page đơn giản | Gate PASS; ownership giai đoạn 6 |
-| App/layout/routes | Chỉ cập nhật import shared | Giai đoạn 6 |
+| Reports/Dashboard | Shared controls/table + useOperationalReport; giữ SVG/drilldown/timezone, dùng chung formatter tiền cùng contract | Gate PASS, WorkQueue về dashboard |
+| Content/Home | useAdminContent/usePublicContent, controls chung; giữ artwork/hero và query page đơn giản | Gate PASS, page về feature |
+| App/layout/routes | AppProviders giữ thứ tự, Storefront/AdminLayout, Sidebar/navigation, guards/fallback. Tách tải page, HTTP/types/utils/navigation về shared | Gate PASS |
 
 ## Quyết định và giới hạn
 
@@ -49,6 +49,7 @@ Hướng dẫn: [AGENTS](./AGENTS.md), [Context](./FIDO_FE_REFACTOR_CONTEXT.md),
 - Field compact chỉ sở hữu border/padding/type; width là layout của consumer. Giữ nguyên computed style; cả bộ form compact 12 captures exact.
 - Bảng/chart/artwork, OTP, Stocktake/Correction/OrderOperations panel và các query page ngắn giữ cohesion; không ép hook/wrapper chỉ để chia LOC. Primitive plain dành cho search/gallery/file control và report CSS có thiết kế riêng; action thường dùng variant, action link dùng Button asChild.
 - JSX có text node cần bảo toàn (status content và mô tả kỳ report) dùng chuỗi rõ ràng để giữ cả subpixel text shaping sau format.
+- AppRoutes giữ khai báo URL tập trung; AdminRoutes chỉ làm route adapter và dynamic import từng feature page. Không tạo thêm route factory/wrapper trống. Category/brand dùng chung AdminCatalogMetadataPage với activeTab, giữ cả hai URL và key/tab remount.
 - Không backend/schema/API/business changes. Baseline worktree detached cùng SHA chỉ dùng kiểm thử, không nhánh triển khai thứ hai.
 
 ## Test và visual đã chạy
@@ -83,10 +84,10 @@ Harness chờ h1 thật trước chụp (tránh Suspense/loading); các capture 
 
 ## Git/CI và bước tiếp theo
 
-Commit nền tảng `5d915e64` nhóm stages 2–4 cùng consumer/test có gate; chưa push. Auth/cart `239f19a7` có gate độc lập. Catalog `74f422c1` có gate độc lập. Checkout/Orders `a6d1c31e` đã commit sau gate. Inventory/Access `66487e26` có gate độc lập. Final CI chưa chạy cho refactor.
+Commit nền tảng `5d915e64` nhóm stages 2–4 cùng consumer/test có gate; chưa push. Auth/cart `239f19a7` có gate độc lập. Catalog `74f422c1` có gate độc lập. Checkout/Orders `a6d1c31e` đã commit sau gate. Inventory/Access `66487e26` có gate độc lập. Promotion/content/report `1f23449d` đã commit sau gate. Stage 6 build chia AdminRoutes từ ~245 kB còn 8,83 kB; page chunks 4,31–26,29 kB (chưa gzip). Final CI chưa chạy cho refactor.
 
-1. Bắt đầu giai đoạn 6: chuyển toàn bộ screens/components/services/routes/types root về feature/app/shared.
-2. Tách AppProviders, layout/guards/fallback; giữ provider order, dirty scope, URL/redirect và quyền. Admin lazy phải tải từng page thật sự.
-3. Thêm kiểm tra graph imports (alias/relative/type/dynamic), cycle và boundary. Không chuyển giai đoạn 7 trước gate 6.
+1. Rà soát consumer, lockfile, CSS và bundle production. Chạy toàn bộ gate local tương đương CI.
+2. Chụp 102 ảnh cuối và các trạng thái tương tác so với source baseline. Ghi kết quả, sai lệch và quyết định thay component vào ARCHITECTURE.md.
+3. Commit kiểm chứng cuối, push đúng nhánh và xác minh CI theo SHA.
 
 Khi tiếp tục: đọc đầy đủ bốn tài liệu, đối chiếu Git/source/evidence, không chạy lại baseline đã có hoặc bỏ qua thay đổi chưa commit. Giữ mọi invariants trong Context.

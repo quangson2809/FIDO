@@ -1,6 +1,6 @@
-import type { ApiResponse } from '../../../types/api';
-import { apiClient } from '../../../services/http/apiClient';
-import type { OrderConfirmationDto } from '../../orders/types/index';
+import type { ApiResponse } from '../../../shared/api/types';
+import { apiClient } from '../../../shared/api/apiClient';
+import type { OrderConfirmationDto } from '../../orders/types';
 import type { CheckoutQuoteDto, CheckoutService } from '../types';
 
 export const checkoutService: CheckoutService = {

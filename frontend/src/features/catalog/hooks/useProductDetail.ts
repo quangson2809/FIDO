@@ -1,6 +1,6 @@
 import { useAuthSession } from '@/features/auth/session/useAuthSession';
 import { useCart } from '@/features/cart/hooks/useCart';
-import { catalogService } from '@/features/catalog/api/service';
+import { catalogService } from '@/features/catalog/api/catalogApi';
 import { useCatalogMetadata } from '@/features/catalog/hooks/useCatalogMetadata';
 import {
   changeFamilySelection,
@@ -11,9 +11,9 @@ import {
 } from '@/features/catalog/model/productFamilySelection';
 import { buildFamilyGallery } from '@/features/catalog/model/productImageOrder';
 import type { ProductDetailDto } from '@/features/catalog/types';
-import { productDetailPath } from '@/routes/paths';
-import { normalizeApiError } from '@/services/http/apiError';
-import { getStorefrontErrorMessage } from '@/services/http/storefrontError';
+import { productDetailPath } from '@/shared/navigation/paths';
+import { normalizeApiError } from '@/shared/api/apiError';
+import { getStorefrontErrorMessage } from '@/shared/api/storefrontError';
 import { useToast } from '@/shared/components/toast/useToast';
 import { useRemoteQuery } from '@/shared/hooks/useRemoteQuery';
 import { useCallback, useEffect, useState } from 'react';

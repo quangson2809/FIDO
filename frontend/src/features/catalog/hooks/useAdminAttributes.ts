@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
-import { adminCatalogMetaService } from '../api/adminCatalogMetaService';
+import { adminCatalogMetaService } from '../api/adminCatalogMetaApi';
 import type { AdminCatalogMetaDto } from '../types';
-import { getApiErrorMessage } from '../../../services/http/apiError';
+import { getApiErrorMessage } from '../../../shared/api/apiError';
 
 type Mutation = () => Promise<unknown>;
 

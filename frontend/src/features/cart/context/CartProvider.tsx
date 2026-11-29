@@ -1,11 +1,11 @@
 import React, { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
-import { cartService } from '../api/service';
+import { cartService } from '../api/cartApi';
 import { LatestMutationQueue } from '../model/LatestMutationQueue';
 import type { CartDto, CartViewItem } from '../types';
-import { hasApiAccessToken, subscribeToApiAccessToken } from '../../../services/http/apiClient';
-import { resolveImageUrl } from '../../../services/media/imageUrl';
+import { hasApiAccessToken, subscribeToApiAccessToken } from '../../../shared/api/apiClient';
+import { resolveImageUrl } from '../../../shared/utils/imageUrl';
 import { useToast } from '../../../shared/components/toast/useToast';
-import { getStorefrontErrorMessage } from '../../../services/http/storefrontError';
+import { getStorefrontErrorMessage } from '../../../shared/api/storefrontError';
 import { CartContext, type CartContextValue } from './cartContext';
 
 const toCartItems = (cart: CartDto): CartViewItem[] =>

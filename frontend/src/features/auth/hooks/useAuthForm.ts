@@ -1,8 +1,8 @@
-import { authService } from '@/features/auth/api/service';
-import { isAdminProfile } from '@/features/auth/session/sessionAccess';
+import { authService } from '@/features/auth/api/authApi';
+import { isAdminProfile } from '@/features/auth/model/sessionAccess';
 import { useAuthSession } from '@/features/auth/session/useAuthSession';
 import { useCart } from '@/features/cart/hooks/useCart';
-import { getStorefrontErrorMessage } from '@/services/http/storefrontError';
+import { getStorefrontErrorMessage } from '@/shared/api/storefrontError';
 import { useToast } from '@/shared/components/toast/useToast';
 import React, { useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';

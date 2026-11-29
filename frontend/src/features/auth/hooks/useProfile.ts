@@ -1,7 +1,7 @@
-import { profileService } from '@/features/auth/api/profileService';
+import { profileService } from '@/features/auth/api/profileApi';
 import { emptyAddressInput, normalizeAddressInput } from '@/features/auth/model/addressForm';
 import type { AddressInput, MeDto } from '@/features/auth/types';
-import { getStorefrontErrorMessage } from '@/services/http/storefrontError';
+import { getStorefrontErrorMessage } from '@/shared/api/storefrontError';
 import { useToast } from '@/shared/components/toast/useToast';
 import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';

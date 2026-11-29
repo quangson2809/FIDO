@@ -15,7 +15,7 @@ import {
   ProductsSection,
 } from './ReportSections';
 import { Link } from 'react-router-dom';
-import { OrderStatusDonut } from './OrderStatusDonut';
+import { OrderStatusDonut } from './charts/OrderStatusDonut';
 import { ReportFilters } from './ReportFilters';
 
 export function SalesReport({ query }: { query: TrendQuery }) {

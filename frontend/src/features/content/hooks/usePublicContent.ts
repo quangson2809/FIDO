@@ -1,7 +1,7 @@
-import { contentService } from '@/features/content/api/service';
+import { contentService } from '@/features/content/api/contentApi';
 import type { PublicContentPageDto } from '@/features/content/types';
-import { normalizeApiError } from '@/services/http/apiError';
-import { getStorefrontErrorMessage } from '@/services/http/storefrontError';
+import { normalizeApiError } from '@/shared/api/apiError';
+import { getStorefrontErrorMessage } from '@/shared/api/storefrontError';
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 

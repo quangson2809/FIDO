@@ -1,7 +1,7 @@
-import { orderService } from '@/features/orders/api/service';
+import { orderService } from '@/features/orders/api/orderApi';
 import type { OrderCustomerDetailDto } from '@/features/orders/types';
-import { normalizeApiError } from '@/services/http/apiError';
-import { getStorefrontErrorMessage } from '@/services/http/storefrontError';
+import { normalizeApiError } from '@/shared/api/apiError';
+import { getStorefrontErrorMessage } from '@/shared/api/storefrontError';
 import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 

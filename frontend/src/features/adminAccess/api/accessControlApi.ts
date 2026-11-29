@@ -1,5 +1,5 @@
-import { apiClient } from '../../../services/http/apiClient';
-import type { ApiResponse } from '../../../types/api';
+import { apiClient } from '../../../shared/api/apiClient';
+import type { ApiResponse } from '../../../shared/api/types';
 import { parsePermission } from '../../auth/api/runtimeContract';
 import type { PermissionDto } from '../../auth/types';
 import type {

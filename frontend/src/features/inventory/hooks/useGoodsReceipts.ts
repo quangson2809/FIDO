@@ -1,13 +1,13 @@
 import { goodsReceiptApi } from '@/features/inventory/api/goodsReceiptApi';
-import { useActiveSuppliers } from '@/features/inventory/api/useActiveSuppliers';
+import { useActiveSuppliers } from '@/features/inventory/hooks/useActiveSuppliers';
 import { emptyReceiptItem as emptyItem } from '@/features/inventory/model/goodsReceiptForm';
 import type {
   GoodsReceiptDetailDto,
   GoodsReceiptItemInput,
   GoodsReceiptStatus,
 } from '@/features/inventory/types';
-import { getApiErrorMessage } from '@/services/http/apiError';
-import { useDirtyForm } from '@/shared/admin/dirtyFormContext';
+import { getApiErrorMessage } from '@/shared/api/apiError';
+import { useDirtyForm } from '@/shared/forms/dirtyFormContext';
 import { useRemoteQuery } from '@/shared/hooks/useRemoteQuery';
 import React, { useCallback, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';

@@ -1,8 +1,8 @@
 import { accessControlApi } from '@/features/adminAccess/api/accessControlApi';
 import { staffAdminApi } from '@/features/adminAccess/api/staffAdminApi';
 import type { AccessControlDto, StaffAccountDetailDto } from '@/features/adminAccess/types';
-import { getApiErrorMessage } from '@/services/http/apiError';
-import { useDirtyForm } from '@/shared/admin/dirtyFormContext';
+import { getApiErrorMessage } from '@/shared/api/apiError';
+import { useDirtyForm } from '@/shared/forms/dirtyFormContext';
 import { useRemoteQuery } from '@/shared/hooks/useRemoteQuery';
 import React, { useCallback, useEffect, useState } from 'react';
 

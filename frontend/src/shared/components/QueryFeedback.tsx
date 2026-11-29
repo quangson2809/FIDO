@@ -1,4 +1,4 @@
-import type { ApiClientError } from '../../services/http/apiError';
+import type { ApiClientError } from '../api/apiError';
 import { Button } from '../ui/button';
 
 interface QueryFeedbackProps {

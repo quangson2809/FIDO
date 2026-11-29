@@ -1,9 +1,9 @@
 import { useOperationalReport } from '@/features/report/hooks/useOperationalReport';
 import { Link } from 'react-router-dom';
-import { adminOrderDetailPath, adminProductDetailPath } from '../../../routes/paths';
+import { adminOrderDetailPath, adminProductDetailPath } from '../../../shared/navigation/paths';
 import { PaginationControls } from '../../../shared/components/PaginationControls';
 import { QueryFeedback } from '../../../shared/components/QueryFeedback';
-import { formatVietnamDateTime } from '../../../shared/time/formatVietnamDateTime';
+import { formatVietnamDateTime } from '../../../shared/utils/formatVietnamDateTime';
 import { Button } from '../../../shared/ui/button';
 import { Label } from '../../../shared/ui/label';
 import { NativeSelect } from '../../../shared/ui/native-select';

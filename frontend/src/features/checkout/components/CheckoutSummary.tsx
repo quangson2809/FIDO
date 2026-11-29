@@ -1,4 +1,4 @@
-import { StorefrontIcon } from '@/components/StorefrontIcon';
+import { StorefrontIcon } from '@/shared/components/StorefrontIcon';
 import { ImageWithFallback } from '@/shared/components/ImageWithFallback';
 import { Button } from '@/shared/ui/button';
 import { formatCurrency as money } from '@/shared/utils/formatCurrency';

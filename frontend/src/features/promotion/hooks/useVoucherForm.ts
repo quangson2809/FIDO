@@ -1,10 +1,10 @@
-import { voucherService } from '@/features/promotion/api/service';
+import { voucherService } from '@/features/promotion/api/voucherApi';
 import {
   voucherRequestFields,
   voucherSubmission,
 } from '@/features/promotion/model/voucherFormModel';
 import type { VoucherDetail, VoucherInput, VoucherStatus } from '@/features/promotion/types';
-import { getApiErrorMessage } from '@/services/http/apiError';
+import { getApiErrorMessage } from '@/shared/api/apiError';
 import { useRef, useState, type FormEvent } from 'react';
 
 const blank: VoucherInput = {

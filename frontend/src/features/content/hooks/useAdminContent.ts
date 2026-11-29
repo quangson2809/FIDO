@@ -1,7 +1,7 @@
-import { contentService } from '@/features/content/api/service';
+import { contentService } from '@/features/content/api/contentApi';
 import type { ContentPageDto, ContentPageSummaryDto } from '@/features/content/types';
-import { getApiErrorMessage } from '@/services/http/apiError';
-import { useDirtyForm } from '@/shared/admin/dirtyFormContext';
+import { getApiErrorMessage } from '@/shared/api/apiError';
+import { useDirtyForm } from '@/shared/forms/dirtyFormContext';
 import React, { useEffect, useState } from 'react';
 
 export function useAdminContent({

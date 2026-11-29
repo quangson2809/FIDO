@@ -1,7 +1,7 @@
 import { supplierApi } from '@/features/inventory/api/supplierApi';
 import type { SupplierCreateInput, SupplierDto, SupplierStatus } from '@/features/inventory/types';
-import { getApiErrorMessage } from '@/services/http/apiError';
-import { useDirtyForm } from '@/shared/admin/dirtyFormContext';
+import { getApiErrorMessage } from '@/shared/api/apiError';
+import { useDirtyForm } from '@/shared/forms/dirtyFormContext';
 import { useRemoteQuery } from '@/shared/hooks/useRemoteQuery';
 import React, { useCallback, useState } from 'react';
 

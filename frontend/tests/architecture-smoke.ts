@@ -13,7 +13,7 @@ import { selectHomepageParentCategories } from '../src/features/catalog/model/ca
 import {
   canAccessAdminModule,
   canWriteAdminModule,
-} from '../src/features/auth/session/adminAccessPolicy';
+} from '../src/features/auth/model/adminAccessPolicy';
 import { canPurchaseProduct } from '../src/features/catalog/model/purchaseAvailability';
 import { buildCheckoutQuoteKey } from '../src/features/checkout/model/checkoutQuoteKey';
 import {
@@ -22,8 +22,8 @@ import {
   voucherSubmission,
 } from '../src/features/promotion/model/voucherFormModel';
 import type { VoucherInput } from '../src/features/promotion/types';
-import { getVietnamMonthStart, getVietnamToday } from '../src/shared/time/vietnamCalendar';
-import { isAdminProfile, isSuperAdminProfile } from '../src/features/auth/session/sessionAccess';
+import { getVietnamMonthStart, getVietnamToday } from '../src/shared/utils/vietnamCalendar';
+import { isAdminProfile, isSuperAdminProfile } from '../src/features/auth/model/sessionAccess';
 import {
   adminCustomerDetailPath,
   adminOrderDetailPath,
@@ -33,8 +33,8 @@ import {
   productDetailPath,
   resolveAdminRoute,
   toAdminChildPath,
-} from '../src/routes/paths';
-import { setApiAccessToken, subscribeToApiAccessToken } from '../src/services/http/apiClient';
+} from '../src/shared/navigation/paths';
+import { setApiAccessToken, subscribeToApiAccessToken } from '../src/shared/api/apiClient';
 import type { MeDto } from '../src/features/auth/types';
 
 const homepageCategoryFixture = [
@@ -325,7 +325,7 @@ assert.deepEqual(
 
 process.stdout.write('Đã kiểm tra kiến trúc frontend\n');
 
-const { formatVietnamDateTime } = await import('../src/shared/time/formatVietnamDateTime');
+const { formatVietnamDateTime } = await import('../src/shared/utils/formatVietnamDateTime');
 assert.equal(
   formatVietnamDateTime('2026-10-07T17:30:00'),
   formatVietnamDateTime('2026-10-07T17:30:00Z'),
@@ -481,8 +481,8 @@ import {
   catalogUrlParams,
 } from '../src/features/catalog/model/catalogQuery';
 import { recipientErrors } from '../src/features/checkout/model/recipientValidation';
-import { getStorefrontErrorMessage } from '../src/services/http/storefrontError';
-import { ApiClientError, getApiErrorMessage } from '../src/services/http/apiError';
+import { getStorefrontErrorMessage } from '../src/shared/api/storefrontError';
+import { ApiClientError, getApiErrorMessage } from '../src/shared/api/apiError';
 assert.deepEqual(
   readCatalogQuery(
     new URLSearchParams('page=NaN&category_id=-1&brand_id=1.2&min_price=-2&max_price=bad'),
