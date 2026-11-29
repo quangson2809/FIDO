@@ -20,7 +20,7 @@ export function adminVisualFixture() {
     description: null,
     status: 'ACTIVE',
   };
-  let me = {
+  const me = {
     account: {
       id: 1,
       full_name: 'Test Account',
@@ -54,7 +54,7 @@ export function adminVisualFixture() {
       },
     ],
   };
-  let product = {
+  const product = {
     product_id: 1,
     parent_product_id: null,
     child_product_ids: [],
@@ -85,7 +85,7 @@ export function adminVisualFixture() {
     created_at: date,
     updated_at: date,
   };
-  let order = {
+  const order = {
     order_id: 1,
     order_code: 'ORD-001',
     order_status: 'PENDING',
@@ -113,7 +113,6 @@ export function adminVisualFixture() {
     },
     allowed_actions: ['CONFIRM', 'CANCEL'],
   };
-  let productPatchAttempts = 0;
   const supplier = {
     supplier_id: 1,
     code: 'SUP-001',
@@ -122,7 +121,7 @@ export function adminVisualFixture() {
     email: null,
     status: 'ACTIVE',
   };
-  let receipt = {
+  const receipt = {
     receipt_id: 1,
     receipt_code: 'GR-001',
     supplier_id: 1,
@@ -135,8 +134,6 @@ export function adminVisualFixture() {
     confirmed_by_account_id: null,
     items: [{ receipt_item_id: 1, product_id: 1, quantity_received: 2, unit_cost: 100000 }],
   };
-  let createdReceipt = null;
-  let skuLookupError = false;
   const inventoryRows = [
     {
       warehouse_id: 1,
@@ -157,11 +154,7 @@ export function adminVisualFixture() {
       updated_at: null,
     },
   ];
-  let customerError = false;
-  let reportError = false;
-  let writes = [];
-  const reads = [];
-  let voucher = {
+  const voucher = {
     id: 27,
     code: 'SAVE10K',
     discount_type: 'FIXED',
@@ -174,7 +167,6 @@ export function adminVisualFixture() {
     usage_count: 2,
     status: 'ACTIVE',
   };
-  let customerRequests = 0;
   const handler = async (route) => {
     const request = route.request();
     const url = new URL(request.url());
@@ -195,7 +187,7 @@ export function adminVisualFixture() {
           'access-control-allow-methods': '*',
         },
       });
-    if (request.method() === 'GET') reads.push({ path, query: url.searchParams });
+    if (request.method() !== 'GET') return send({ message: 'Fixture chỉ đọc' }, 405);
     if (path === '/admin/vouchers') return send(pagination([voucher]));
     if (path === '/me') return send({ data: me });
     if (path === '/cart')
@@ -233,10 +225,7 @@ export function adminVisualFixture() {
       });
     if (path === '/admin/customers/1') return send({ message: 'Không tải được hồ sơ' }, 500);
     if (path === '/admin/customers') {
-      customerRequests++;
       const q = url.searchParams.get('q');
-      if (q === 'slow') await new Promise((resolve) => setTimeout(resolve, 400));
-      if (customerError) return send({ message: 'Lỗi danh sách' }, 500);
       return send(
         pagination(
           [
@@ -254,18 +243,16 @@ export function adminVisualFixture() {
       );
     }
     if (path === '/admin/reports/overview')
-      return reportError
-        ? send({ message: 'Báo cáo lỗi' }, 500)
-        : send({
-            data: {
-              from: url.searchParams.get('from'),
-              to: url.searchParams.get('to'),
-              completed_sales: 123456,
-              returned_adjustment: 0,
-              net_sales: 123456,
-              orders_by_status: reportStatusCounts,
-            },
-          });
+      return send({
+        data: {
+          from: url.searchParams.get('from'),
+          to: url.searchParams.get('to'),
+          completed_sales: 123456,
+          returned_adjustment: 0,
+          net_sales: 123456,
+          orders_by_status: reportStatusCounts,
+        },
+      });
     if (path === '/admin/reports/sales-trend')
       return send({
         data: {
@@ -318,13 +305,9 @@ export function adminVisualFixture() {
         },
       });
     if (path === '/admin/suppliers') return send(pagination([supplier]));
-    if (path === '/admin/goods-receipts')
-      return send(pagination([receipt, ...(createdReceipt ? [createdReceipt] : [])]));
+    if (path === '/admin/goods-receipts') return send(pagination([receipt]));
     if (path === '/admin/goods-receipts/1') return send({ data: receipt });
-    if (path === '/admin/goods-receipts/2') return send({ data: createdReceipt });
     if (path === '/admin/inventory') {
-      if (skuLookupError && url.searchParams.has('sku'))
-        return send({ message: 'Lỗi tìm SKU' }, 500);
       return send(
         pagination(
           inventoryRows.filter(

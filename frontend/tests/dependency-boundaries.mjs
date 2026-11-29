@@ -41,7 +41,6 @@ const publicFeatureFiles = new Set([
 ]);
 const violations = [];
 const graph = new Map();
-const crossFeature = new Set();
 for (const legacy of ['screens', 'components', 'routes', 'services', 'types', 'constants']) {
   if (fs.existsSync(path.join(root, legacy))) violations.push(`Remove obsolete src/${legacy}`);
 }
@@ -108,7 +107,6 @@ for (const file of files) {
       'hook cannot import render layer',
     );
     if (local && feature(owner) && feature(local) && feature(owner) !== feature(local)) {
-      crossFeature.add(local);
       reject(
         !publicFeatureFiles.has(local),
         'cross-feature import must use an explicit public file',
@@ -161,10 +159,6 @@ function visit(file) {
   visited.add(file);
 }
 for (const file of graph.keys()) visit(file);
-assert.ok(
-  [...crossFeature].every((file) => publicFeatureFiles.has(file)),
-  'Unknown cross-feature interface',
-);
 assert.deepEqual(violations, [], violations.join('\n'));
 console.log(
   `Dependency boundaries PASS: ${files.length} source files, relative/alias/type/dynamic imports, pure models, API/UI layers and cycles.`,

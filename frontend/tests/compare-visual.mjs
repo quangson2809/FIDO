@@ -11,6 +11,7 @@ const baseline = await readJson(path.join(baselinePath, 'manifest.json'));
 const candidate = await readJson(path.join(candidatePath, 'manifest.json'));
 assert.equal(candidate.browser, baseline.browser, 'Use the same browser for visual comparison');
 assert.deepEqual(candidate.fonts, baseline.fonts, 'Use the same fonts');
+assert.equal(candidate.date, baseline.date, 'Use the same browser time');
 const results = [];
 for (const record of candidate.records) {
   assert.ok(

@@ -6,6 +6,7 @@ import { chromium } from 'playwright';
 import { storefrontFixture } from './helpers/storefrontFixture.mjs';
 import { adminVisualFixture } from './helpers/adminVisualFixture.mjs';
 import { loadVisualFonts } from './helpers/visualFonts.mjs';
+import { visualScenarios } from './helpers/visualScenarios.mjs';
 
 const phase = process.env.VISUAL_PHASE || 'candidate';
 
@@ -62,6 +63,12 @@ const defaultRoutes = [
 ];
 
 const routes = process.env.VISUAL_ROUTES ? JSON.parse(process.env.VISUAL_ROUTES) : defaultRoutes;
+const scenarios = process.argv.includes('--states')
+  ? visualScenarios
+  : routes.map((route) => ({
+      route,
+      name: route === '/' ? 'home' : route.slice(1).replaceAll('/', '-'),
+    }));
 
 const server = await createServer({
   root: process.env.VISUAL_APP_ROOT,
@@ -77,7 +84,8 @@ const browser = await chromium.launch({
 const records = [];
 try {
   for (const width of [375, 768, 1440]) {
-    for (const routePath of routes) {
+    for (const scenario of scenarios) {
+      const routePath = scenario.route;
       const page = await browser.newPage({
         viewport: { width, height: 1000 },
         reducedMotion: 'reduce',
@@ -129,22 +137,26 @@ try {
         }
         return routePath.startsWith('/admin') ? admin.handler(route) : storefront.handler(route);
       });
-      await page.goto(`http://localhost:5199${routePath}`);
+      const release = await scenario.before?.(page, storefront);
+      await page.goto(`http://localhost:5199${routePath}`, { waitUntil: 'domcontentloaded' });
       await page.locator('#root h1').first().waitFor({ state: 'visible' });
-      await page.waitForLoadState('networkidle');
-      await page.waitForFunction(
-        () =>
-          ![...document.querySelectorAll('[role="status"]')].some(
-            (element) =>
-              element.getClientRects().length &&
-              /Đang tải|Đang kiểm tra/.test(element.textContent || ''),
-          ),
-      );
-      if (routePath === '/admin/dashboard' || routePath === '/admin/reports') {
-        await page
-          .getByRole('heading', { name: 'Doanh số theo kỳ hoàn tất', exact: true })
-          .waitFor();
+      if (!scenario.loading) {
+        await page.waitForLoadState('networkidle');
+        await page.waitForFunction(
+          () =>
+            ![...document.querySelectorAll('[role="status"]')].some(
+              (element) =>
+                element.getClientRects().length &&
+                /Đang tải|Đang kiểm tra/.test(element.textContent || ''),
+            ),
+        );
+        if (routePath === '/admin/dashboard' || routePath === '/admin/reports') {
+          await page
+            .getByRole('heading', { name: 'Doanh số theo kỳ hoàn tất', exact: true })
+            .waitFor();
+        }
       }
+      await scenario.interact?.(page, width);
 
       await page.evaluate(() => document.fonts.ready);
       await page.evaluate(
@@ -156,8 +168,7 @@ try {
         routePath,
         'capture the requested page rather than a redirect fallback',
       );
-      const name =
-        (routePath === '/' ? 'home' : routePath.slice(1).replaceAll('/', '-')) + '-' + width;
+      const name = `${scenario.name}-${width}`;
       const measure = async () =>
         page.evaluate(() => {
           const selectors = [
@@ -204,7 +215,7 @@ try {
       const metrics = await measure();
       await page.screenshot({
         path: path.join(output, `${name}.png`),
-        fullPage: true,
+        fullPage: !scenario.interact,
         animations: 'disabled',
       });
       assert.deepEqual(await measure(), metrics, `Layout changed while capturing ${name}`);
@@ -215,11 +226,12 @@ try {
         name,
         overflow: metrics.scrollWidth > width,
       });
+      release?.();
       await page.close();
     }
   }
   let captured = records;
-  if (process.env.VISUAL_ROUTES) {
+  if (process.env.VISUAL_ROUTES && !process.argv.includes('--states')) {
     let previous = { records: [] };
     try {
       previous = JSON.parse(await readFile(path.join(output, 'manifest.json'), 'utf8'));

@@ -6,9 +6,9 @@ Hướng dẫn: [AGENTS](./AGENTS.md), [Context](./FIDO_FE_REFACTOR_CONTEXT.md),
 ## Checkpoint hiện tại
 
 - Cập nhật: 2026-11-30, Asia/Ho_Chi_Minh.
-- Giai đoạn 1–6 DONE. Giai đoạn 7 kiểm tra toàn bộ FE và chuẩn bị push.
+- Giai đoạn 1–6 DONE. Giai đoạn 7 đã qua toàn bộ gate local và visual. GitHub Actions là gate còn lại khi push.
 - Baseline/HEAD trước refactor: `5b3b76fea4eae68d50baf77643cca0576423b7e3`.
-- Worktree sạch khi bắt đầu; thay đổi hiện tại thuộc nhiệm vụ này. Chưa push refactor.
+- Worktree sạch khi bắt đầu. Thay đổi giới hạn trong frontend và checkpoint.
 - Skills đã đọc/áp dụng: frontend-engineering, frontend-react, frontend-ui, cloud-environment-runtime, 11-testing-debugging-and-quality (testing-strategy).
 - Source thực tế có OTP và initial stock trong tạo sản phẩm; bảo toàn source này, không hồi sinh nghiệp vụ lịch sử.
 
@@ -22,13 +22,13 @@ Hướng dẫn: [AGENTS](./AGENTS.md), [Context](./FIDO_FE_REFACTOR_CONTEXT.md),
 | 4. Composites | DONE | FormField, QueryFeedback, SearchBar, PageHeader, PaginationControls, ImageWithFallback, DialogPanels, toast; không import feature/app; gate bên dưới |
 | 5. Business components | DONE | Tất cả feature đã migrate/review; behavior/API/visual theo các lát cắt bên dưới |
 | 6. Page/layout/routing | DONE | AppProviders/layout/guards/sidebar, lazy page riêng và ownership mới. Build/lint/boundary/API/render, admin-ux và storefront-browser PASS. 27/27 ảnh khớp pixel và metric |
-| 7. Final verification/CI | IN PROGRESS | Full FE gates + visual + final review/push/CI đúng SHA |
+| 7. Final verification/CI | LOCAL PASS | Lint/build/architecture/API/render/selection/reports, 17 nhóm browser, About và hai lượt UI contract PASS. 129 cặp ảnh đã đối chiếu. Xem GitHub Actions cho SHA của commit này |
 
 ## Coverage
 
 | Khu vực | Hiện trạng triển khai | Việc còn lại |
 |---|---|---|
-| Shared/style | Token/cascade và primitive/composite hoàn thành; không còn shared status mapping/auth import | Audit consumer toàn bộ, boundary checker, cleanup |
+| Shared/style | Token/cascade và primitive/composite hoàn thành; không còn shared status mapping/auth import | Dọn DaisyUI và module rỗng không có tham chiếu. Tailwind quét source ứng dụng. |
 | Auth/Profile/Cart | useAuthForm/useProfile, addressForm model, controls chung; giữ CartProvider/LatestMutationQueue vì đã cohesive | Gate PASS, page về feature |
 | Catalog | useAdminProductCreate/useAdminProductDetail/useProductDetail, toàn bộ controls catalog/admin metadata/attributes dùng shared, giữ section form và artwork | Gate PASS, page về feature |
 | Checkout/Orders | Checkout feature/API/model/types riêng; useCheckout + RecipientForm/CheckoutSummary; useMyOrders/useOrderDetail/useAdminOrderDetail; UI common | Gate PASS, page về feature |
@@ -75,19 +75,41 @@ Mọi browser gate dùng HTTP fixture; không phải chứng nhận backend live
 
 Harness chờ h1 thật trước chụp (tránh Suspense/loading); các capture baseline cần sửa điều kiện chờ được chạy trên detached baseline source, không dùng source candidate. Baseline không được thay bằng ảnh candidate. Đã phát hiện metric dashboard768 lấy trước khi report render xong dù PNG đã đúng. Baseline dashboard được chạy lại bằng source gốc detached và readiness mới; cả 3 PNG bằng pixel với bản cũ. `visual/baseline/` giữ nguyên; `baseline-verified/` lưu 3 lần kiểm chứng; `baseline-stable/` chứa 102 captures với metric dashboard được kiểm chứng. Harness nay chờ status loading biến mất, report heading và assert metric trước/sau screenshot bằng nhau. Không dùng candidate sửa baseline. Font manifest SHA256 giúp tái lập; VISUAL_FONTS có thể dùng cache. Script compare xuất diff và metrics, không tự duyệt pixel khác bằng ngưỡng phần trăm.
 
+## Kiểm chứng final
+
+- `npm ci` OK. Gate lint, build, architecture/boundary, API, render, selection và reports PASS trên Node 24.22.3 và 22.23.5. Build manifest xác nhận trang Admin tải chunk riêng. Artifact `final-static.log`, `final-node22.log` và `production-chunks.json`.
+- `npm run test:browser` PASS toàn bộ 17 nhóm, gồm test focus SKU tại điểm từng lỗi ở baseline. `node tests/about-browser-smoke.mjs`, `npm run test:ui` và `npm run test:ui-replacement` PASS. Artifact `final-browser.log`. Các luồng chạy với HTTP fixture.
+- Đã xóa dependency DaisyUI vì cây source và CSS không nạp plugin/class của nó. Đã xóa `summaryFields.ts` vì file chỉ có comment và `export {}` cùng kết quả tìm kiếm không có consumer. Tailwind giới hạn quét `src` và `index.html`. CSS entry production 79,08 kB trước gzip.
+- Chromium 156.0.8078.79, thời gian cố định và font gốc có SHA256. 34 route × 375/768/1440 px cho 102 cặp ảnh. Tất cả khớp kích thước, hình học và computed style. 95 ảnh khớp pixel. 27 cặp ảnh trạng thái gồm admin login, menu hover/keyboard, giỏ trống, dialog/disabled/focus, validation, xác nhận checkout, loading và lỗi catalog. 26 ảnh khớp pixel, cả 27 bộ đo khớp baseline. Không phát hiện tràn ngang trong 129 lần chụp candidate.
+- Đối chiếu trực tiếp với `visual/baseline-stable` và `visual/baseline-states`. Bản trạng thái được chụp trên checkout detached `5b3b76fe` bằng cùng kịch bản. `visual/final-routes/comparison.json`, `pixel-review.png` và `visual/final-states/comparison.json` lưu kết quả và ảnh diff. Lượt xác minh fixture sau dọn code có 15/15 ảnh khớp từng pixel với candidate.
+
+| Ảnh có chênh pixel | Số pixel | Vùng đã xem |
+|---|---:|---|
+| orders-1-375 | 15 | Mép nút ở header |
+| checkout-375 | 21 | Mép vòng tròn bước checkout |
+| admin-orders-375, admin-suppliers-375, admin-reports-375 | 15 mỗi ảnh | Mép select điều hướng |
+| admin-customers-1-375 | 34 | Mép/lớp mờ sau dialog |
+| admin-inventory-1440 | 21 | Mép nút ở header |
+| catalog-error-375 | 3 | Mép nút thử lại |
+
 ## Lỗi và blocker
 
 | ID | Hiện tượng/bằng chứng | Xử lý |
 |---|---|---|
 | BASE-01 | Baseline admin-product-management-browser.mjs:609: focus SKU sau lỗi trùng SKU timeout; setActiveSection và focus cùng rAF trước React commit | ĐÃ SỬA: useLayoutEffect focus sau commit section/errors, giữ assertion; product management PASS |
-| ENV-01 | gh API Actions bị Forbidden, không xem được API từ môi trường; GitHub web công khai truy cập được | Tiếp tục toàn bộ local work; sau push kiểm tra run/SHA bằng kênh khả dụng; chưa tuyên bố CI xanh |
+| ENV-01 | API Actions trả 403 từ proxy môi trường | Trang Actions công khai truy cập được và hiển thị SHA của từng run |
 
-## Git/CI và bước tiếp theo
+## Git và CI
 
-Commit nền tảng `5d915e64` nhóm stages 2–4 cùng consumer/test có gate; chưa push. Auth/cart `239f19a7` có gate độc lập. Catalog `74f422c1` có gate độc lập. Checkout/Orders `a6d1c31e` đã commit sau gate. Inventory/Access `66487e26` có gate độc lập. Promotion/content/report `1f23449d` đã commit sau gate. Stage 6 build chia AdminRoutes từ ~245 kB còn 8,83 kB; page chunks 4,31–26,29 kB (chưa gzip). Final CI chưa chạy cho refactor.
+| Commit | Phạm vi |
+|---|---|
+| `5d915e64` | Design system, primitives và composites |
+| `239f19a7` | Auth, hồ sơ và cart |
+| `74f422c1` | Catalog, tạo sản phẩm và focus SKU |
+| `a6d1c31e` | Checkout và orders |
+| `66487e26` | Inventory và admin access |
+| `1f23449d` | Promotion, content, home và report |
+| `bc1535bc` | Ownership, app shell, route và boundary check |
+| Commit kiểm chứng cuối | Dọn code/dependency, xác minh visual và tài liệu |
 
-1. Rà soát consumer, lockfile, CSS và bundle production. Chạy toàn bộ gate local tương đương CI.
-2. Chụp 102 ảnh cuối và các trạng thái tương tác so với source baseline. Ghi kết quả, sai lệch và quyết định thay component vào ARCHITECTURE.md.
-3. Commit kiểm chứng cuối, push đúng nhánh và xác minh CI theo SHA.
-
-Khi tiếp tục: đọc đầy đủ bốn tài liệu, đối chiếu Git/source/evidence, không chạy lại baseline đã có hoặc bỏ qua thay đổi chưa commit. Giữ mọi invariants trong Context.
+CI chạy workflow Frontend verification trên push nhánh này. Kết quả và SHA thực tế ở [GitHub Actions](https://github.com/quangson2809/FIDO/actions?query=branch%3Arefactor%2Ffrontend-architecture). Bản ghi này được commit sau gate local, trước khi workflow nhận SHA từ push.
