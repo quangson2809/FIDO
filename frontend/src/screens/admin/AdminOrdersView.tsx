@@ -76,7 +76,7 @@ export const AdminOrdersView: React.FC<Props> = ({ onSelectOrder }) => {
     <div className="space-y-6">
       <div>
         <p className="text-xs font-bold uppercase tracking-[0.2em] text-[#1B5038]">
-          Order management
+          Xử lý đơn hàng
         </p>
         <h1 className="mt-1 font-serif text-2xl font-bold text-[#0B2419]">Đơn hàng</h1>
         <p className="mt-1 text-sm text-[#606863]">
@@ -199,7 +199,7 @@ export const AdminOrdersView: React.FC<Props> = ({ onSelectOrder }) => {
                     <button
                       type="button"
                       onClick={() => onSelectOrder(order.order_id)}
-                      className="border border-[#0B2419] px-3 py-2 text-xs font-bold uppercase tracking-wider"
+                      className="action-secondary"
                     >
                       Chi tiết
                     </button>

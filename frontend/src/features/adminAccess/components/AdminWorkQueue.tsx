@@ -1,12 +1,12 @@
 import { useCallback } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Link } from 'react-router-dom';
+import { ADMIN_PATHS, adminOrderDetailPath } from '../../../routes/paths';
 import { adminOrderService } from '../../orders/api/adminService';
 import { inventoryAdminService } from '../../inventory/api/adminService';
 import { useRemoteQuery } from '../../../shared/hooks/useRemoteQuery';
 import { QueryFeedback } from '../../../shared/admin/QueryFeedback';
 
 function PendingOrders({ showAmounts }: { showAmounts: boolean }) {
-  const navigate = useNavigate();
   const query = useRemoteQuery(
     useCallback(
       () => adminOrderService.list({ order_status: 'PENDING', page: 1, page_size: 5 }),
@@ -28,27 +28,22 @@ function PendingOrders({ showAmounts }: { showAmounts: boolean }) {
           <ul>
             {query.data.data.map((order) => (
               <li key={order.order_id}>
-                <button type="button" onClick={() => navigate(`/admin/orders/${order.order_id}`)}>
+                <Link className="action-secondary" to={adminOrderDetailPath(order.order_id)}>
                   {order.order_code}
                   {showAmounts && <span>{order.total.toLocaleString('vi-VN')}₫</span>}
-                </button>
+                </Link>
               </li>
             ))}
           </ul>
-          <button
-            type="button"
-            className="action-secondary"
-            onClick={() => navigate('/admin/orders?status=PENDING')}
-          >
+          <Link className="mt-4 action-secondary" to={`${ADMIN_PATHS.orders}?status=PENDING`}>
             Xem tất cả đơn chờ
-          </button>
+          </Link>
         </>
       )}
     </article>
   );
 }
 function DraftReceipts() {
-  const navigate = useNavigate();
   const query = useRemoteQuery(
     useCallback(
       () => inventoryAdminService.listReceipts({ receipt_status: 'DRAFT', page: 1, page_size: 5 }),
@@ -68,13 +63,9 @@ function DraftReceipts() {
         <>
           <p className="admin-metric">{query.data.meta.total}</p>
           <p>Các phiếu đang chờ kiểm tra và xác nhận nhập kho.</p>
-          <button
-            type="button"
-            className="action-secondary"
-            onClick={() => navigate('/admin/goods-receipts?status=DRAFT')}
-          >
+          <Link className="mt-4 action-secondary" to={`${ADMIN_PATHS.inward}?status=DRAFT`}>
             Kiểm tra phiếu nháp
-          </button>
+          </Link>
         </>
       )}
     </article>

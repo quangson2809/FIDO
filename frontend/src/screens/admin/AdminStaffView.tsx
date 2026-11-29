@@ -164,7 +164,7 @@ export const AdminStaffView: React.FC<{ showToast: (msg: string) => void }> = ({
       <header className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <p className="text-xs font-bold uppercase tracking-[0.2em] text-[#1B5038]">
-            Internal accounts
+            Tài khoản nội bộ
           </p>
           <h1 className="mt-1 font-serif text-3xl">Nhân viên</h1>
           <p className="mt-2 max-w-3xl text-sm text-[#606863]">
@@ -176,7 +176,7 @@ export const AdminStaffView: React.FC<{ showToast: (msg: string) => void }> = ({
           onClick={() => {
             if (!busy && (!showCreate || canDiscard())) setShowCreate((value) => !value);
           }}
-          className="bg-[#0B2419] px-4 py-2 text-xs font-bold uppercase text-white"
+          className="action-primary"
         >
           {showCreate ? 'Đóng' : 'Thêm nhân viên'}
         </button>
@@ -244,7 +244,7 @@ export const AdminStaffView: React.FC<{ showToast: (msg: string) => void }> = ({
             </div>
             <button
               disabled={busy}
-              className="bg-[#0B2419] px-4 py-2 text-xs font-bold uppercase text-white disabled:opacity-40"
+              className="action-primary"
             >
               Tạo tài khoản
             </button>
@@ -287,7 +287,7 @@ export const AdminStaffView: React.FC<{ showToast: (msg: string) => void }> = ({
         </select>
         <button
           type="submit"
-          className="bg-[#0B2419] px-4 py-2 text-xs font-bold uppercase tracking-wider text-white"
+          className="action-primary"
         >
           Tìm
         </button>
@@ -345,7 +345,7 @@ export const AdminStaffView: React.FC<{ showToast: (msg: string) => void }> = ({
                       type="button"
                       disabled={busy}
                       onClick={() => void openDetail(member.account.account_id)}
-                      className="border border-[#0B2419] px-3 py-1.5 text-xs font-semibold"
+                      className="action-secondary"
                     >
                       Chi tiết
                     </button>

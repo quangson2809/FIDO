@@ -54,13 +54,13 @@ export const normalizeApiError = (error: unknown): ApiClientError => {
   return new ApiClientError('Đã xảy ra lỗi không xác định.', undefined, undefined, error);
 };
 
+export const isDisplayableApiMessage = (message: string): boolean =>
+  /[À-ỹ]/.test(message) &&
+  !/^Yêu cầu API/.test(message) &&
+  !/exception|stack|\bat\s+\w+\.|sql|java\.|\bAPI\b|\bHTTP\b|backend|frontend|metadata|payload|\/api\/|https?:\/\//i.test(message) &&
+  !/\b[A-Z][A-Z0-9]*(?:_[A-Z0-9]+)+\b|\b[a-z]+(?:_[a-z]+)+\b|^\s*[[{]/.test(message);
+
 export const getApiErrorMessage = (error: unknown, fallback: string): string => {
-  const normalized = normalizeApiError(error);
-  const message = normalized.message.trim();
-
-  if (!message || /^Yêu cầu API thất bại \(\d+\)\.$/.test(message)) {
-    return normalized.status ? `${fallback} (HTTP ${normalized.status})` : fallback;
-  }
-
-  return message;
+  const { message } = normalizeApiError(error);
+  return isDisplayableApiMessage(message) ? message : fallback;
 };

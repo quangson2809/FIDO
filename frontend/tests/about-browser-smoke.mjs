@@ -23,15 +23,17 @@ try {
     const apis = [],
       errors = [];
     page.on('pageerror', (error) => errors.push(error.message));
+    const layoutApi = new Set(['/api/v1/cart', '/api/v1/catalog/meta']);
     await page.route('**/api/v1/**', (route) => {
-      apis.push(route.request().url());
+      const { pathname } = new URL(route.request().url());
+      if (!layoutApi.has(pathname)) apis.push(pathname);
       return route.abort();
     });
     await page.goto('http://127.0.0.1:5173/about');
     await page.getByRole('heading', { level: 1 }).waitFor();
     await page.locator('.about-hero-art img').evaluate((image) => image.decode());
     assert.equal(new URL(page.url()).pathname, '/about');
-    assert.equal(apis.length, 0, 'No About content/auth/cart API');
+    assert.deepEqual(apis, [], 'Trang giới thiệu không gọi API riêng ngoài khung cửa hàng');
     assert.equal(await page.getByRole('heading', { level: 2 }).count(), 5);
     assert.ok(
       await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth),
@@ -41,7 +43,7 @@ try {
       await page.getByRole('button', { name: 'Mở menu', exact: true }).focus();
       await page.keyboard.press('Enter');
       const mobile = page.getByRole('navigation', {
-        name: 'Điều hướng mobile',
+        name: 'Điều hướng trên thiết bị di động',
       });
       assert.equal(
         await mobile.getByRole('link', { name: 'Giới thiệu' }).getAttribute('aria-current'),
@@ -76,7 +78,7 @@ try {
     });
     await page.reload();
     await page.getByRole('heading', { level: 1 }).waitFor();
-    assert.equal(apis.length, 0);
+    assert.deepEqual(apis, []);
     for (const name of ['Khám phá sản phẩm', 'Mua sắm ngay']) {
       await page.getByRole('link', { name, exact: false }).click();
       await page.waitForURL('**/products');

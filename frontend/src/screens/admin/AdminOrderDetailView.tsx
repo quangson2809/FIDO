@@ -167,7 +167,7 @@ export const AdminOrderDetailView: React.FC<Props> = ({ orderId, onBack }) => {
         <button
           type="button"
           onClick={onBack}
-          className="border border-[#0B2419] px-4 py-2 text-xs font-bold uppercase"
+          className="action-secondary"
         >
           Quay lại
         </button>
@@ -335,7 +335,7 @@ export const AdminOrderDetailView: React.FC<Props> = ({ orderId, onBack }) => {
                     type="button"
                     disabled={busy}
                     onClick={() => void collectCod()}
-                    className="w-full bg-[#0B2419] px-3 py-2 text-xs font-bold uppercase text-white disabled:opacity-40"
+                    className="w-full action-primary"
                   >
                     Hoàn tất giao hàng & thu COD
                   </button>
@@ -345,7 +345,7 @@ export const AdminOrderDetailView: React.FC<Props> = ({ orderId, onBack }) => {
                     type="button"
                     disabled={busy || !reason.trim()}
                     onClick={() => void acceptReturn()}
-                    className="w-full border border-[#0B2419] px-3 py-2 text-xs font-bold uppercase disabled:opacity-40"
+                    className="w-full action-secondary"
                   >
                     Tiếp nhận trả hàng
                   </button>

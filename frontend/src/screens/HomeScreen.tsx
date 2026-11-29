@@ -159,7 +159,7 @@ export const HomeScreen: React.FC = () => {
         <div className="relative mx-auto grid max-w-7xl grid-cols-1 items-center gap-6 px-4 py-8 sm:px-8 lg:grid-cols-[minmax(0,1fr)_minmax(320px,440px)] lg:gap-14 lg:px-14 lg:py-12">
           <div className="max-w-2xl">
             <span className="text-[10px] font-bold uppercase tracking-[0.28em] text-[#E8C75B]">
-              FIDO Editorial
+              Câu chuyện FIDO
             </span>
             <h2 className="mt-3 font-serif text-3xl leading-tight sm:text-4xl">
               Tối giản trong hình thức. Rõ ràng trong từng lựa chọn.

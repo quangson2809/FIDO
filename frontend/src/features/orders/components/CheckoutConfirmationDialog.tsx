@@ -109,7 +109,7 @@ export function CheckoutConfirmationDialog({
             type="button"
             disabled={busy}
             onClick={onCancel}
-            className="min-h-11 border border-[#0B2419] px-5 py-3 text-sm font-semibold disabled:opacity-40"
+            className="action-secondary"
           >
             {replaying ? 'Đóng xác minh' : 'Quay lại chỉnh sửa'}
           </button>
@@ -117,7 +117,7 @@ export function CheckoutConfirmationDialog({
             type="button"
             disabled={busy || !current}
             onClick={onConfirm}
-            className="min-h-11 bg-[#0B2419] px-5 py-3 text-sm font-semibold text-white disabled:opacity-40"
+            className="action-primary"
           >
             {busy
               ? replaying

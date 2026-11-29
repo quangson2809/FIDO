@@ -46,7 +46,7 @@ export const AdminCustomersView: React.FC<AdminCustomersViewProps> = ({
     <section className="space-y-6">
       <header>
         <p className="text-xs font-bold uppercase tracking-[0.2em] text-[#1B5038]">
-          Customer accounts
+          Tài khoản khách hàng
         </p>
         <h1 className="mt-1 font-serif text-3xl text-[#0B2419]">Khách hàng</h1>
         <p className="mt-2 max-w-3xl text-sm text-[#606863]">
@@ -72,7 +72,7 @@ export const AdminCustomersView: React.FC<AdminCustomersViewProps> = ({
         />
         <button
           type="submit"
-          className="bg-[#0B2419] px-4 py-2 text-xs font-bold uppercase tracking-wider text-white"
+          className="action-primary"
         >
           Tìm
         </button>
@@ -117,7 +117,7 @@ export const AdminCustomersView: React.FC<AdminCustomersViewProps> = ({
                     <button
                       type="button"
                       onClick={() => void openDetail(customer.account_id)}
-                      className="border border-[#0B2419] px-3 py-1.5 text-xs font-semibold"
+                      className="action-secondary"
                     >
                       Chi tiết
                     </button>

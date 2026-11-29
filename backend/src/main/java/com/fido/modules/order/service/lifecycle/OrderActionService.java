@@ -98,7 +98,8 @@ public class OrderActionService {
 
     private Payment payment(Long orderId) {
         return payments.findById(orderId)
-                .orElseThrow(() -> new IllegalStateException("ORDER_PAYMENT_MISSING"));
+                .orElseThrow(
+                        () -> new IllegalStateException("Thiếu thông tin thanh toán của đơn hàng"));
     }
 
     private void applyAction(Long actor, Order order, Payment payment, OrderActionRequest request) {

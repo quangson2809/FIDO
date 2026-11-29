@@ -63,7 +63,8 @@ public class OrderProductSnapshotService {
             if (row.getOptionId() == null
                     || row.getOptionValue() == null
                     || row.getOptionLabel() == null) {
-                throw new IllegalStateException("ORDER_ATTRIBUTE_SNAPSHOT_INVALID");
+                throw new IllegalStateException(
+                        "Dữ liệu thuộc tính lưu theo đơn hàng không hợp lệ");
             }
             Map<String, Object> snapshot = new LinkedHashMap<>();
             snapshot.put("attribute_id", row.getAttributeId());

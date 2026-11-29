@@ -114,7 +114,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({ adminOnly = false }) => 
       >
         <div className="mb-6 text-center">
           <p className="text-[11px] font-semibold uppercase tracking-[0.25em] text-[#0B2419]/60">
-            {adminOnly ? 'FIDO Admin' : 'FIDO Fashion'}
+            {adminOnly ? 'Quản trị FIDO' : 'FIDO Fashion'}
           </p>
           <h1 className="mt-2 font-serif text-3xl font-bold">
             {adminOnly ? 'Đăng nhập quản trị' : mode === 'login' ? 'Đăng nhập' : 'Tạo tài khoản'}

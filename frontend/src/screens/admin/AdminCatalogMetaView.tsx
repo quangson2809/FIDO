@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { adminCatalogMetaService } from '../../features/catalog/api/adminCatalogMetaService';
 import type { AdminCatalogMetaDto } from '../../features/catalog/types';
+import { Modal } from '../../shared/admin/Modal';
 import { getApiErrorMessage } from '../../services/http/apiError';
 
 type Tab = 'categories' | 'brands';
@@ -81,6 +82,11 @@ export const AdminCatalogMetaView: React.FC<Props> = ({
     } finally {
       setBusy(false);
     }
+  };
+
+  const closeRename = () => {
+    setRenameTarget(null);
+    setError(null);
   };
 
   const saveRename = async () => {
@@ -167,7 +173,7 @@ export const AdminCatalogMetaView: React.FC<Props> = ({
       <header className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <p className="text-xs font-bold uppercase tracking-[0.2em] text-[#1B5038]">
-            Catalog master data
+            Dữ liệu sản phẩm
           </p>
           <h1 className="mt-1 font-serif text-3xl font-bold text-[#0B2419]">
             Danh mục & thương hiệu
@@ -177,7 +183,7 @@ export const AdminCatalogMetaView: React.FC<Props> = ({
           type="button"
           disabled={loading || busy}
           onClick={() => void load()}
-          className="border border-[#0B2419] px-4 py-2 text-xs font-bold uppercase disabled:opacity-40"
+          className="action-secondary"
         >
           Làm mới
         </button>
@@ -188,7 +194,7 @@ export const AdminCatalogMetaView: React.FC<Props> = ({
         Đơn cũ và nghiệp vụ kho vẫn được xử lý. Kích hoạt lại để tiếp tục hiển thị và bán hàng.
       </p>
 
-      {error && (
+      {error && !renameTarget && (
         <div role="alert" className="border border-red-200 bg-red-50 p-4 text-sm text-red-700">
           {error}
         </div>
@@ -206,7 +212,7 @@ export const AdminCatalogMetaView: React.FC<Props> = ({
               onNavigateTab(tab, tab);
               setError(null);
             }}
-            className={`px-4 py-2 text-xs font-bold uppercase ${activeTab === tab ? 'bg-[#0B2419] text-white' : 'border border-[#D9DDD6] bg-white'}`}
+            className={activeTab === tab ? 'action-primary' : 'action-secondary'}
           >
             {{ categories: 'Danh mục', brands: 'Thương hiệu' }[tab]}
           </button>
@@ -268,7 +274,7 @@ export const AdminCatalogMetaView: React.FC<Props> = ({
                 value={metadataSearch}
                 onChange={(event) => setMetadataSearch(event.target.value)}
                 className="w-full border border-[#D9DDD6] px-3 py-2 text-sm"
-                placeholder="Tên hoặc slug danh mục"
+                placeholder="Tên hoặc đường dẫn danh mục"
               />
             </label>
             <label className="space-y-1 text-sm">
@@ -299,6 +305,7 @@ export const AdminCatalogMetaView: React.FC<Props> = ({
                       <div className="flex flex-wrap justify-end gap-2">
                         <button type="button" disabled={busy} className="action-secondary" onClick={() => void changeStatus('categories', category.category_id, category.status === 'ACTIVE' ? 'INACTIVE' : 'ACTIVE', category.name)}>{category.status === 'ACTIVE' ? 'Ngừng hiển thị / bán' : 'Kích hoạt lại'}</button>
                         <button type="button" disabled={busy} className="action-secondary" onClick={() => {
+                          setError(null);
                           setRenameTarget({ kind: 'categories', id: category.category_id, name: category.name });
                           setRenameValue(category.name);
                         }}>Đổi tên</button>
@@ -324,7 +331,7 @@ export const AdminCatalogMetaView: React.FC<Props> = ({
                 value={metadataSearch}
                 onChange={(event) => setMetadataSearch(event.target.value)}
                 className="w-full border border-[#D9DDD6] px-3 py-2 text-sm"
-                placeholder="Tên hoặc slug thương hiệu"
+                placeholder="Tên hoặc đường dẫn thương hiệu"
               />
             </label>
             {metadataSearch.trim() && <button type="button" className="action-secondary" onClick={() => setMetadataSearch('')}>Xóa tìm kiếm</button>}
@@ -344,6 +351,7 @@ export const AdminCatalogMetaView: React.FC<Props> = ({
                       <div className="flex flex-wrap justify-end gap-2">
                         <button type="button" disabled={busy} className="action-secondary" onClick={() => void changeStatus('brands', brand.brand_id, brand.status === 'ACTIVE' ? 'INACTIVE' : 'ACTIVE', brand.name)}>{brand.status === 'ACTIVE' ? 'Ngừng hiển thị / bán' : 'Kích hoạt lại'}</button>
                         <button type="button" disabled={busy} className="action-secondary" onClick={() => {
+                          setError(null);
                           setRenameTarget({ kind: 'brands', id: brand.brand_id, name: brand.name });
                           setRenameValue(brand.name);
                         }}>Đổi tên</button>
@@ -360,16 +368,19 @@ export const AdminCatalogMetaView: React.FC<Props> = ({
       )}
 
       {renameTarget && canWrite && (
-        <div role="dialog" aria-modal="true" aria-label="Đổi tên danh mục hoặc thương hiệu" className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
-          <form onSubmit={(event) => { event.preventDefault(); void saveRename(); }} className="w-full max-w-md space-y-4 rounded-lg bg-white p-5">
-            <h2 className="font-semibold">Đổi tên: {renameTarget.name}</h2>
-            <input autoFocus value={renameValue} onChange={(event) => setRenameValue(event.target.value)} className="w-full border border-[#D9DDD6] px-3 py-2" maxLength={150} required />
-            <div className="flex justify-end gap-2">
-              <button type="button" disabled={busy} className="action-secondary" onClick={() => setRenameTarget(null)}>Hủy</button>
+        <Modal title={`Đổi tên: ${renameTarget.name}`} onClose={closeRename} busy={busy}>
+          <form onSubmit={(event) => { event.preventDefault(); void saveRename(); }} className="space-y-4">
+            <label className="block space-y-1">
+              <span className="text-sm font-semibold">Tên mới</span>
+              <input autoFocus value={renameValue} onChange={(event) => setRenameValue(event.target.value)} className="w-full" maxLength={150} required />
+            </label>
+            {error && <p role="alert" className="text-sm text-red-700">{error}</p>}
+            <div className="flex flex-wrap justify-end gap-2">
+              <button type="button" disabled={busy} className="action-secondary" onClick={closeRename}>Hủy</button>
               <button type="submit" disabled={busy || !renameValue.trim()} className="action-primary">Lưu</button>
             </div>
           </form>
-        </div>
+        </Modal>
       )}
     </div>
   );

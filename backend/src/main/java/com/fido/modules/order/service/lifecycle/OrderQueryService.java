@@ -182,7 +182,7 @@ public class OrderQueryService {
     private OrderAddress address(Long orderId) {
         return addresses
                 .findById(orderId)
-                .orElseThrow(() -> new IllegalStateException("ORDER_ADDRESS_SNAPSHOT_MISSING"));
+                .orElseThrow(() -> new IllegalStateException("Thiếu địa chỉ đã lưu theo đơn hàng"));
     }
 
     private List<com.fido.modules.order.dto.response.OrderItemDto> orderItems(Long orderId) {

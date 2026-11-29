@@ -45,7 +45,7 @@ public class AccountSecurityService {
 
     @Transactional
     public void sendOtp(String email) {
-        email = mail.normalizeEmail(email);
+        email = normalizeEmail(email);
 
         Account account = requireEmailAccount(email);
 
@@ -58,7 +58,7 @@ public class AccountSecurityService {
     }
 
     public PasswordResetTokenResponse verifyOtp(String email, String code) {
-        String normalized = mail.normalizeEmail(email);
+        String normalized = normalizeEmail(email);
 
         Account account = requireEmailAccount(normalized);
 
@@ -73,7 +73,7 @@ public class AccountSecurityService {
 
     @Transactional
     public void resetPassword(
-        String resetToken, String password, String confirmPassword, boolean authenticated) {
+            String resetToken, String password, String confirmPassword, boolean authenticated) {
 
         long accountId = tokens.requirePasswordResetAccountId(resetToken);
         Account account = requireActiveAccount(accountId);
@@ -87,7 +87,7 @@ public class AccountSecurityService {
     public void changePassword(long actor, String code, String password, String confirmPassword) {
         Account account = requireActiveAccount(actor);
 
-        String email = mail.normalizeEmail(account.getEmail());
+        String email = normalizeEmail(account.getEmail());
 
         Otp otp = requireOtp(account, email, code);
 
@@ -141,27 +141,30 @@ public class AccountSecurityService {
     }
 
     private Account requireEmailAccount(String email) {
-        Account account = accounts.findByEmail(email)
-            .orElseThrow(
-                ()->
-                    new ResponseStatusException(HttpStatus.BAD_REQUEST, "ACCOUNT_NOT_FOUND"));
-
-        if (!account.isEnabled()) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "ACCOUNT_DISABLED");
+        var matches =
+                accounts.findTop2ByEmailIgnoreCaseAndStatusAndDeletedAtIsNull(email, "ACTIVE");
+        if (matches.isEmpty()) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "RECOVERY_ACCOUNT_NOT_FOUND");
         }
-        return account;
+        if (matches.size() > 1) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "RECOVERY_EMAIL_AMBIGUOUS");
+        }
+        return matches.get(0);
     }
 
     private Account requireActiveAccount(long id) {
-        Account account = accounts.findById(id)
+        return accounts.findById(id)
+                .filter(Account::isEnabled)
                 .orElseThrow(
                         () ->
                                 new ResponseStatusException(
                                         HttpStatus.BAD_REQUEST, "RECOVERY_ACCOUNT_NOT_FOUND"));
-        if (!account.isEnabled()) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "ACCOUNT_DISABLED");
-        }
-        return account;
     }
 
+    private String normalizeEmail(String email) {
+        if (email == null || email.isBlank()) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "EMAIL_REQUIRED");
+        }
+        return email.trim().toLowerCase(Locale.ROOT);
+    }
 }

@@ -271,7 +271,7 @@ export const ProfileScreen: React.FC = () => {
               </div>
               <div>
                 <p className="text-[10px] font-bold uppercase tracking-[0.22em] text-[#E8C75B]">
-                  FIDO Account
+                  Tài khoản FIDO
                 </p>
                 <h1 className="mt-1 font-serif text-3xl">Hồ sơ của tôi</h1>
                 <p className="mt-1 text-xs text-white/55">{profile.account.full_name}</p>

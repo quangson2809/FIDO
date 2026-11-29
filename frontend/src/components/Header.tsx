@@ -217,7 +217,7 @@ export const Header: React.FC = () => {
         {isMenuOpen && (
           <nav
             id="storefront-mobile-menu"
-            aria-label="Điều hướng mobile"
+            aria-label="Điều hướng trên thiết bị di động"
             onKeyDown={(event) => {
               if (event.key === 'Escape') {
                 setActiveMenu(null);

@@ -34,7 +34,7 @@ const values = [
 const steps = [
   {
     title: 'Khám phá',
-    text: 'Tìm kiếm và xem các sản phẩm trong catalog FIDO.',
+    text: 'Tìm kiếm và xem các sản phẩm trong danh mục FIDO.',
   },
   {
     title: 'Tìm sự phù hợp',
@@ -171,7 +171,7 @@ export const AboutScreen = () => (
           Khám phá theo nhịp của riêng mình, với thông tin sản phẩm và các bước mua sắm rõ ràng.
         </p>
         <Link onClick={scrollToTop} className="about-text-link" to={APP_PATHS.catalog}>
-          Mở catalog <span aria-hidden="true">→</span>
+          Xem danh mục <span aria-hidden="true">→</span>
         </Link>
       </div>
       <ol>
@@ -191,7 +191,7 @@ export const AboutScreen = () => (
 
     <section className="about-editorial about-container" aria-labelledby="about-editorial-title">
       <div className="about-editorial-heading">
-        <p className="about-eyebrow">FIDO Editorial</p>
+        <p className="about-eyebrow">Câu chuyện FIDO</p>
         <h2 id="about-editorial-title">
           Ít hơn trong chi tiết.
           <br />

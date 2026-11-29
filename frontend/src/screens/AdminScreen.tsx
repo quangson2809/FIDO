@@ -4,8 +4,8 @@ import { DirtyFormContext } from '../shared/admin/dirtyFormContext';
 import { AdminIcon } from '../shared/admin/AdminIcon';
 import '../shared/admin/admin.css';
 import React from 'react';
-import { Outlet, useLocation, useNavigate } from 'react-router-dom';
-import { getAdminPath, resolveAdminRoute } from '../routes/paths';
+import { Link, Outlet, useLocation, useNavigate } from 'react-router-dom';
+import { ADMIN_PATHS, APP_PATHS, getAdminPath, resolveAdminRoute } from '../routes/paths';
 import {
   canAccessAdminModule,
   canWriteAdminModule,
@@ -17,16 +17,16 @@ interface NavItem {
   key: AdminModuleKey;
   label: string;
   icon: string;
-  group: 'Vận hành' | 'Catalog' | 'Kho' | 'Tài khoản' | 'Hệ thống';
+  group: 'Vận hành' | 'Sản phẩm' | 'Kho' | 'Tài khoản' | 'Hệ thống';
 }
 
 const navItems: NavItem[] = [
   { key: 'dashboard', label: 'Tổng quan', icon: 'dashboard', group: 'Vận hành' },
   { key: 'orders', label: 'Đơn hàng', icon: 'receipt_long', group: 'Vận hành' },
-  { key: 'products', label: 'Sản phẩm', icon: 'styler', group: 'Catalog' },
-  { key: 'categories', label: 'Danh mục', icon: 'category', group: 'Catalog' },
-  { key: 'brands', label: 'Thương hiệu', icon: 'verified', group: 'Catalog' },
-  { key: 'attributes', label: 'Thuộc tính', icon: 'tune', group: 'Catalog' },
+  { key: 'products', label: 'Sản phẩm', icon: 'styler', group: 'Sản phẩm' },
+  { key: 'categories', label: 'Danh mục', icon: 'category', group: 'Sản phẩm' },
+  { key: 'brands', label: 'Thương hiệu', icon: 'verified', group: 'Sản phẩm' },
+  { key: 'attributes', label: 'Thuộc tính', icon: 'tune', group: 'Sản phẩm' },
   { key: 'inventory', label: 'Tồn kho', icon: 'inventory_2', group: 'Kho' },
   { key: 'inward', label: 'Phiếu nhập', icon: 'move_to_inbox', group: 'Kho' },
   { key: 'suppliers', label: 'Nhà cung cấp', icon: 'local_shipping', group: 'Kho' },
@@ -39,7 +39,7 @@ const navItems: NavItem[] = [
   { key: 'content', label: 'Nội dung', icon: 'article', group: 'Hệ thống' },
 ];
 
-const groups: NavItem['group'][] = ['Vận hành', 'Catalog', 'Kho', 'Tài khoản', 'Hệ thống'];
+const groups: NavItem['group'][] = ['Vận hành', 'Sản phẩm', 'Kho', 'Tài khoản', 'Hệ thống'];
 
 export const AdminScreen: React.FC = () => {
   const dirtyForms = useContext(DirtyFormContext);
@@ -73,21 +73,17 @@ export const AdminScreen: React.FC = () => {
       </a>
       <aside className="fixed inset-y-0 left-0 z-40 hidden w-72 overflow-y-auto border-r border-white/10 bg-[#071A12] text-white lg:flex lg:flex-col">
         <div className="border-b border-white/10 px-5 py-6">
-          <button
-            type="button"
-            onClick={() => navigateAdmin('dashboard')}
-            className="flex items-center gap-3 text-left"
-          >
+          <Link to={ADMIN_PATHS.dashboard} className="flex items-center gap-3 text-left">
             <span className="flex h-11 w-11 items-center justify-center rounded-full bg-[#E8C75B] text-[#071A12]">
               <AdminIcon name="storefront" />
             </span>
             <div>
               <p className="text-xl font-black tracking-[0.18em] text-white">FIDO</p>
               <p className="text-[9px] font-bold uppercase tracking-[0.2em] text-[#E8C75B]">
-                Operations Console
+                Quản trị cửa hàng
               </p>
             </div>
-          </button>
+          </Link>
         </div>
 
         <nav aria-label="Menu quản trị" className="flex-1 px-3 py-4">
@@ -103,11 +99,10 @@ export const AdminScreen: React.FC = () => {
                   {groupItems.map((item) => {
                     const active = activeMenu === item.key;
                     return (
-                      <button
+                      <Link
                         key={item.key}
-                        type="button"
+                        to={getAdminPath(item.key)}
                         aria-current={active ? 'page' : undefined}
-                        onClick={() => navigateAdmin(item.key)}
                         className={`group flex w-full items-center justify-between gap-3 rounded-lg px-3 py-2.5 text-left text-xs font-semibold transition ${active ? 'bg-[#E8C75B] text-[#071A12] shadow-sm' : 'text-white/70 hover:bg-white/8 hover:text-white'}`}
                       >
                         <span className="flex items-center gap-3">
@@ -115,7 +110,7 @@ export const AdminScreen: React.FC = () => {
                           {item.label}
                         </span>
                         {active && <span className="h-1.5 w-1.5 rounded-full bg-[#071A12]" />}
-                      </button>
+                      </Link>
                     );
                   })}
                 </div>
@@ -125,9 +120,8 @@ export const AdminScreen: React.FC = () => {
         </nav>
 
         <div className="border-t border-white/10 p-4">
-          <button
-            type="button"
-            onClick={() => navigate('/')}
+          <Link
+            to={APP_PATHS.home}
             className="flex w-full items-center justify-between border border-white/15 bg-white/5 px-3 py-3 text-xs font-bold uppercase tracking-wider text-white/80 transition hover:bg-white/10 hover:text-white"
           >
             <span className="flex items-center gap-2">
@@ -135,7 +129,7 @@ export const AdminScreen: React.FC = () => {
               Về cửa hàng
             </span>
             <AdminIcon name="open_in_new" />
-          </button>
+          </Link>
         </div>
       </aside>
 
@@ -153,21 +147,12 @@ export const AdminScreen: React.FC = () => {
                 <h2 className="truncate font-serif text-lg text-[#0B2419]">{route.breadcrumb}</h2>
               </div>
             </div>
-            <div className="flex items-center gap-2">
-              <LogoutButton
-                admin
-                beforeLogout={dirtyForms.confirmDiscard}
-                className="border border-[#D9DDD6]"
-              />
-              <button
-                type="button"
-                aria-label="Về cửa hàng"
-                onClick={() => navigate('/')}
-                className="inline-flex items-center gap-2 border border-[#D9DDD6] bg-white px-3 py-2 text-xs font-bold uppercase tracking-wider transition hover:border-[#0B2419]"
-              >
+            <div className="flex shrink-0 items-center gap-2">
+              <LogoutButton admin beforeLogout={dirtyForms.confirmDiscard} />
+              <Link to={APP_PATHS.home} aria-label="Về cửa hàng" className="action-secondary">
                 <AdminIcon name="storefront" />
                 <span className="hidden sm:inline">Cửa hàng</span>
-              </button>
+              </Link>
             </div>
           </div>
           <div className="border-t border-[#E8E9E3] bg-[#FFFDF5] px-4 py-2 lg:hidden">
@@ -189,13 +174,15 @@ export const AdminScreen: React.FC = () => {
         <main id="admin-main" tabIndex={-1} className="min-h-[calc(100vh-64px)] p-4 sm:p-6 lg:p-8">
           {activeNavItem ? (
             <>
-              <div className="mb-5 flex flex-wrap items-center gap-2 text-xs text-[#59665e]">
-                <button type="button" onClick={() => navigateAdmin('dashboard')}>
-                  Tổng quan
-                </button>
-                <span aria-hidden="true">/</span>
-                <span>{route.breadcrumb}</span>
-              </div>
+              {route.menuKey !== 'dashboard' && (
+                <nav aria-label="Vị trí trong trang quản trị" className="mb-5 flex flex-wrap items-center gap-2 text-xs text-[#59665e]">
+                  <Link to={ADMIN_PATHS.dashboard} className="underline underline-offset-4">
+                    Tổng quan
+                  </Link>
+                  <span aria-hidden="true">/</span>
+                  <span aria-current="page">{route.breadcrumb}</span>
+                </nav>
+              )}
               {[
                 'products',
                 'categories',
@@ -217,9 +204,9 @@ export const AdminScreen: React.FC = () => {
             <section role="alert" className="admin-state">
               <h1>Không có quyền truy cập</h1>
               <p>Tài khoản của bạn chưa được cấp quyền xem mục này.</p>
-              <button type="button" className="action-secondary" onClick={() => navigateAdmin('dashboard')}>
+              <Link to={ADMIN_PATHS.dashboard} className="mt-3 action-secondary">
                 Về tổng quan
-              </button>
+              </Link>
             </section>
           )}
         </main>

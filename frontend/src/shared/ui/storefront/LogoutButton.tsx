@@ -16,7 +16,7 @@ export function LogoutButton({
   return (
     <button
       type="button"
-      className={`min-h-11 shrink-0 px-3 text-sm font-semibold ${className}`}
+      className={`shrink-0 action-secondary ${className}`}
       onClick={() => {
         if (beforeLogout && !beforeLogout()) return;
         logout();

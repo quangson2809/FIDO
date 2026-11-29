@@ -393,6 +393,6 @@ public class RbacCommandService {
 
     private Role lockSuperadminRole() {
         return roles.lockSuperadminRole()
-                .orElseThrow(() -> new IllegalStateException("System role missing"));
+                .orElseThrow(() -> new IllegalStateException("Không tìm thấy vai trò hệ thống"));
     }
 }

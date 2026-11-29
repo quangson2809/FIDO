@@ -261,3 +261,8 @@ Owner-approved behavior and target schema are recorded; application/DTO/frontend
 - `ApiExceptionHandler.publicMessage` sở hữu câu lỗi công khai. Giữ mã lỗi và trạng thái do luồng nghiệp vụ chọn, dùng thông báo dự phòng cho mã không công khai và lỗi kỹ thuật.
 - Nút tác vụ cửa hàng và quản trị dùng các kiểu `action-primary`, `action-secondary`, `action-danger` trong CSS chung. Link điều hướng giữ ngữ nghĩa link.
 - Luồng nhận hàng trả về và báo cáo vận hành gọi API qua service của tính năng. React component giữ trạng thái giao diện và hiển thị dữ liệu.
+
+## 2026-11-29 — Kiểm tra OTP và rà soát giao diện quản trị
+
+- AccountSecurityService chuẩn hóa email trước khi truy vấn. Tìm tối đa hai tài khoản đang hoạt động bằng email không phân biệt hoa thường để từ chối email trùng trước khi gửi OTP. EmailService chỉ phụ trách gửi thư.
+- Giao diện quản trị dùng chung kiểu nút và hộp thoại. Phản hồi lỗi từ máy chủ chỉ được hiển thị trực tiếp khi phù hợp với người dùng, các trường hợp khác dùng thông báo theo thao tác.

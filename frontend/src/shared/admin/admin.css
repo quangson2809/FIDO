@@ -203,9 +203,8 @@
   font-size: 24px;
 }
 .admin-ui .admin-modal > header button {
-  min-width: 42px;
-  height: 42px;
-  background: #f0f3ed;
+  flex: 0 0 44px;
+  padding: 0;
   font-size: 24px;
 }
 .admin-ui .admin-variant-option {
@@ -238,17 +237,13 @@
   color: #0b2419;
   margin-block: 12px;
 }
-.admin-ui .admin-work-card li button {
-  display: flex;
-  justify-content: space-between;
-  gap: 16px;
-  width: 100%;
-  padding: 10px 0;
-  border-bottom: 1px solid #e8eee1;
-  text-align: left;
+.admin-ui .admin-work-card li + li {
+  margin-top: 8px;
 }
-.admin-ui .admin-work-card > button {
-  margin-top: 16px;
+.admin-ui .admin-work-card li a {
+  width: 100%;
+  justify-content: space-between;
+  text-align: left;
 }
 .admin-ui .admin-steps {
   display: flex;

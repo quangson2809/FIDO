@@ -213,7 +213,7 @@ export const AdminAttributesView: React.FC<Props> = ({ showToast, canWrite }) =>
       <header className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <p className="text-xs font-bold uppercase tracking-[0.2em] text-[#1B5038]">
-            Catalog master data
+            Dữ liệu sản phẩm
           </p>
           <h1 className="mt-1 font-serif text-3xl font-bold text-[#0B2419]">
             Quản lý thuộc tính
@@ -226,7 +226,7 @@ export const AdminAttributesView: React.FC<Props> = ({ showToast, canWrite }) =>
           type="button"
           disabled={loading || busy}
           onClick={() => void refresh()}
-          className="border border-[#0B2419] px-4 py-2 text-xs font-bold uppercase disabled:opacity-40"
+          className="action-secondary"
         >
           Làm mới
         </button>

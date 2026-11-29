@@ -200,7 +200,10 @@ public class StaffCommandService {
     private Long defaultAdminRoleId() {
         return roles.findByCode("ADMIN")
                 .filter(role -> "ACTIVE".equals(role.getStatus()))
-                .orElseThrow(() -> new IllegalStateException("ACTIVE ADMIN role is missing"))
+                .orElseThrow(
+                        () ->
+                                new IllegalStateException(
+                                        "Không tìm thấy vai trò quản trị đang hoạt động"))
                 .getRoleId();
     }
 

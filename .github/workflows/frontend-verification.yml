@@ -121,7 +121,11 @@ jobs:
             node tests/admin-product-management-browser.mjs
             node tests/admin-attributes-browser.mjs
             node tests/admin-ux.mjs
+            node tests/catalog-browser.mjs
             node tests/storefront-browser.mjs
+            node tests/header-mega-menu-browser.mjs
+            node tests/about-browser-smoke.mjs
+            node tests/checkout-flow.mjs
           elif [ "$ORDER_MODEL_FOCUSED" = "true" ]; then
             node tests/customer-order-cancel-browser.mjs
             node tests/checkout-flow.mjs

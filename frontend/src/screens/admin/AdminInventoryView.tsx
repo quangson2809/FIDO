@@ -174,7 +174,7 @@ export const AdminInventoryView: React.FC<{
             placeholder="Lọc theo SKU"
             className="min-w-64 flex-1 border border-[#D9DDD6] px-3 py-2 text-sm"
           />
-          <button className="bg-[#0B2419] px-4 py-2 text-xs font-bold uppercase text-white">
+          <button className="action-primary">
             Tìm
           </button>
         </form>
@@ -218,7 +218,7 @@ export const AdminInventoryView: React.FC<{
                             setReasonCode('COUNT_CORRECTION');
                             setSourceOperationId(createSourceOperationId());
                           }}
-                          className="border border-[#0B2419] px-3 py-2 text-xs font-bold uppercase"
+                          className="action-secondary"
                         >
                           Điều chỉnh
                         </button>
@@ -278,7 +278,7 @@ export const AdminInventoryView: React.FC<{
                 </label>
                 <button
                   disabled={saving}
-                  className="bg-[#0B2419] px-4 py-2 text-xs font-bold uppercase text-white disabled:opacity-40"
+                  className="action-primary"
                 >
                   {saving ? 'Đang lưu...' : 'Xác nhận'}
                 </button>

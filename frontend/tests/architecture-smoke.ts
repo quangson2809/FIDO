@@ -481,7 +481,7 @@ import {
 } from '../src/features/catalog/model/catalogQuery';
 import { recipientErrors } from '../src/features/orders/model/recipientValidation';
 import { getStorefrontErrorMessage } from '../src/services/http/storefrontError';
-import { ApiClientError } from '../src/services/http/apiError';
+import { ApiClientError, getApiErrorMessage } from '../src/services/http/apiError';
 assert.deepEqual(
   readCatalogQuery(
     new URLSearchParams('page=NaN&category_id=-1&brand_id=1.2&min_price=-2&max_price=bad'),
@@ -549,6 +549,14 @@ assert.ok(recipientErrors({ ...validRecipient, province: ' ' }).province);
 assert.ok(recipientErrors({ ...validRecipient, district: ' ' }).district);
 assert.ok(recipientErrors({ ...validRecipient, ward: ' ' }).ward);
 assert.ok(recipientErrors({ ...validRecipient, address_line: ' ' }).addressLine);
+assert.equal(
+  getApiErrorMessage(new Error('Network Error'), 'Không thể tải dữ liệu.'),
+  'Không thể tải dữ liệu.',
+);
+assert.equal(
+  getApiErrorMessage(new ApiClientError('Không thể lưu tên này.', 409), 'Vui lòng thử lại.'),
+  'Không thể lưu tên này.',
+);
 assert.equal(
   getStorefrontErrorMessage(new ApiClientError('SQL private stack', 500), 'Thử lại.'),
   'Thử lại.',

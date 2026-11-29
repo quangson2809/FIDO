@@ -65,7 +65,7 @@ const RelationCard: React.FC<{
           aria-label={isParent
             ? 'Xem Sản phẩm cha #' + relation.product_id
             : 'Xem chi tiết Sản phẩm #' + relation.product_id}
-          className="mt-auto inline-flex min-h-10 items-center justify-center self-start border border-[#0B2419] px-3 py-2 text-xs font-bold text-[#0B2419] transition hover:bg-[#0B2419] hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2">
+          className="mt-auto self-start action-secondary">
           {isParent ? 'Mở Sản phẩm cha' : 'Xem chi tiết'} →
         </Link>
       </div>

@@ -39,7 +39,7 @@ export function HeaderSearch({ onSearch }: { onSearch: () => void }) {
       <button
         type="submit"
         aria-label="Tìm kiếm trong cửa hàng"
-        className="shrink-0 bg-forest-deep px-4 text-sm font-semibold text-white"
+        className="shrink-0 action-primary"
       >
         Tìm
       </button>

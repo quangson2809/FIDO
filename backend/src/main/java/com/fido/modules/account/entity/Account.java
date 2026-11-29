@@ -106,7 +106,7 @@ public class Account implements UserDetails, CredentialsContainer {
 
     @Override
     public boolean isEnabled() {
-        return  "ACTIVE".equals(status) && deletedAt == null;
+        return "ACTIVE".equals(status) && deletedAt == null;
     }
 
     @Override

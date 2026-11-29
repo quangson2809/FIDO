@@ -101,7 +101,7 @@ export function CatalogBrowse({
               type="search"
             />
           </label>
-          <button type="submit" className="bg-forest-deep px-4 text-sm font-semibold text-white">
+          <button type="submit" className="action-primary">
             Tìm kiếm
           </button>
         </form>
@@ -111,7 +111,7 @@ export function CatalogBrowse({
           type="button"
           aria-haspopup="dialog"
           onClick={() => setFiltersOpen(true)}
-          className="inline-flex min-h-11 items-center gap-2 border border-forest-deep px-4 text-sm font-semibold lg:hidden"
+          className="action-secondary lg:hidden"
         >
           <StorefrontIcon name="tune" className="h-5 w-5" />
           Bộ lọc {catalog.activeFilterCount > 0 ? `(${catalog.activeFilterCount})` : ''}
@@ -230,7 +230,7 @@ export function CatalogBrowse({
             <button
               type="button"
               onClick={() => apply(true)}
-              className="min-h-11 w-full bg-forest-deep px-4 text-sm font-semibold text-white"
+              className="min-h-11 w-full action-primary"
             >
               Áp dụng bộ lọc
             </button>

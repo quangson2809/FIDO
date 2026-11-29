@@ -189,14 +189,17 @@ class PasswordOtpHttpTests extends AccountHttpSupport {
         assertEquals(
                 400,
                 call("POST", "/api/v1/email/send-otp", null, Map.of("email", "invalid")).status());
-        assertEquals(
-                404,
+        var missing =
                 call(
-                                "POST",
-                                "/api/v1/email/send-otp",
-                                null,
-                                Map.of("email", "missing-" + UUID.randomUUID() + "@example.test"))
-                        .status());
+                        "POST",
+                        "/api/v1/email/send-otp",
+                        null,
+                        Map.of("email", "missing-" + UUID.randomUUID() + "@example.test"));
+        assertEquals(404, missing.status());
+        assertEquals("RECOVERY_ACCOUNT_NOT_FOUND", missing.data().get("code").asText());
+        assertEquals(
+                "Không tìm thấy tài khoản đang hoạt động với email này.",
+                missing.data().get("message").asText());
         String token = verifyOtp(owner, issue(owner));
         var mismatch = confirm(token, "Changed-password-123", "Different-password-123", null);
         assertEquals(400, mismatch.status());
@@ -269,15 +272,18 @@ class PasswordOtpHttpTests extends AccountHttpSupport {
         var owner = identity();
         var other = identity();
         db.update("UPDATE accounts SET email=? WHERE id=?", owner.email(), other.id());
+        var ambiguous =
+                call("POST", "/api/v1/email/send-otp", null, Map.of("email", owner.email()));
+        assertEquals(409, ambiguous.status());
+        assertEquals("RECOVERY_EMAIL_AMBIGUOUS", ambiguous.data().get("code").asText());
         assertEquals(
-                409,
-                call("POST", "/api/v1/email/send-otp", null, Map.of("email", owner.email()))
-                        .status());
+                "Email đang được nhiều tài khoản sử dụng. Vui lòng cập nhật email riêng trong hồ sơ.",
+                ambiguous.data().get("message").asText());
+
         db.update("UPDATE accounts SET status='LOCKED' WHERE id IN (?,?)", owner.id(), other.id());
-        assertEquals(
-                404,
-                call("POST", "/api/v1/email/send-otp", null, Map.of("email", owner.email()))
-                        .status());
+        var locked = call("POST", "/api/v1/email/send-otp", null, Map.of("email", owner.email()));
+        assertEquals(404, locked.status());
+        assertEquals("RECOVERY_ACCOUNT_NOT_FOUND", locked.data().get("code").asText());
         verifyNoInteractions(mail);
     }
 

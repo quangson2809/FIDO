@@ -450,7 +450,7 @@ export function AdminProductCreateForm({
         </section>
         <details className="space-y-3 rounded-lg border p-3">
           <summary className="cursor-pointer font-semibold">
-            Thông tin bổ sung (slug, giá vốn, mô tả)
+            Thông tin bổ sung (đường dẫn, giá vốn, mô tả)
           </summary>
           <div className="mt-3 grid gap-3 sm:grid-cols-2">
             {textField('slug', 'Đường dẫn', 200)}

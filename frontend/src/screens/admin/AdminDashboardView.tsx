@@ -37,7 +37,7 @@ export const AdminDashboardView: React.FC<{
         <div className="relative flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
           <div className="max-w-2xl">
             <p className="text-[10px] font-bold uppercase tracking-[0.24em] text-[#E8C75B]">
-              FIDO Operations
+              Vận hành FIDO
             </p>
             <h1 className="mt-2 font-serif text-3xl sm:text-4xl">Tổng quan hệ thống</h1>
             <p className="mt-3 max-w-xl text-sm leading-6 text-white/60">
@@ -50,7 +50,7 @@ export const AdminDashboardView: React.FC<{
             </span>
             <div>
               <p className="text-[9px] font-bold uppercase tracking-wider text-white/45">
-                Workspace
+                Khu vực làm việc
               </p>
               <p className="text-xs font-semibold text-white">Trang quản trị</p>
             </div>
@@ -73,12 +73,12 @@ export const AdminDashboardView: React.FC<{
       <div className="flex items-end justify-between border-b border-[#D9DDD6] pb-4">
         <div>
           <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-[#687069]">
-            Modules
+            Chức năng quản trị
           </p>
           <h2 className="font-serif text-2xl">Không gian vận hành</h2>
         </div>
         <span className="hidden text-[10px] font-bold uppercase tracking-wider text-[#687069] sm:inline">
-          {visibleModules.length} module khả dụng
+          {visibleModules.length} chức năng khả dụng
         </span>
       </div>
 
@@ -99,7 +99,7 @@ export const AdminDashboardView: React.FC<{
             <h3 className="mt-5 font-serif text-xl">{label}</h3>
             <p className="mt-2 text-xs leading-5 text-[#687069]">{description}</p>
             <span className="mt-5 inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider text-[#1B5038]">
-              Mở module <AdminIcon name="arrow_forward" />
+              Mở <AdminIcon name="arrow_forward" />
             </span>
           </button>
         ))}

@@ -85,7 +85,7 @@ export const CatalogFiltersPanel: React.FC<{
       <button
         type="button"
         onClick={onClear}
-        className="text-[11px] font-bold uppercase text-[#725c00]"
+        className="action-secondary"
       >
         Đặt lại
       </button>
@@ -156,7 +156,7 @@ export const CatalogFiltersPanel: React.FC<{
           <button
             type="button"
             onClick={onApplyPriceRange}
-            className="mt-2 w-full border border-[#0B2419] bg-white py-2 text-[11px] font-bold uppercase tracking-wider transition hover:bg-[#0B2419] hover:text-white"
+            className="mt-2 w-full action-secondary"
           >
             Áp dụng bộ lọc
           </button>
@@ -209,12 +209,12 @@ export const CatalogProductGrid: React.FC<{
     )}
     {!loading && !error && products.length === 0 && (
       <div className="border border-[#E8E9E3] bg-[#FFFDF5] py-20 text-center text-sm text-[#687069]">
-        {emptyMessage}
+        <p>{emptyMessage}</p>
         {onClear && (
           <button
             type="button"
             onClick={onClear}
-            className="mx-auto mt-4 block min-h-11 border border-[#0B2419] px-5"
+            className="mt-4 action-secondary"
           >
             Xóa tất cả bộ lọc
           </button>
@@ -236,7 +236,7 @@ export const CatalogProductGrid: React.FC<{
               type="button"
               disabled={page <= 1 || loading}
               onClick={() => onPageChange(Math.max(1, page - 1))}
-              className="border border-[#D9DDD6] px-4 py-2 transition hover:border-[#0B2419] disabled:opacity-40"
+              className="action-secondary"
             >
               Trang trước
             </button>
@@ -247,7 +247,7 @@ export const CatalogProductGrid: React.FC<{
               type="button"
               disabled={page >= totalPages || loading}
               onClick={() => onPageChange(page + 1)}
-              className="border border-[#D9DDD6] px-4 py-2 transition hover:border-[#0B2419] disabled:opacity-40"
+              className="action-secondary"
             >
               Trang sau
             </button>

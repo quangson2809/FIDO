@@ -466,6 +466,13 @@ try {
   const beforeMasterData = reads.length;
   await goto('/admin/catalog/categories');
   await page.getByLabel('Tìm danh mục', { exact: true }).waitFor();
+  const renameTrigger = page.getByRole('button', { name: 'Đổi tên', exact: true }).first();
+  await renameTrigger.click();
+  const renameDialog = page.getByRole('dialog', { name: /Đổi tên/ });
+  await renameDialog.getByRole('textbox', { name: 'Tên mới' }).waitFor();
+  await page.keyboard.press('Escape');
+  await renameDialog.waitFor({ state: 'hidden' });
+  assert.equal(await renameTrigger.evaluate((button) => document.activeElement === button), true);
   await page.locator('main').getByRole('button', { name: 'Thương hiệu', exact: true }).click();
   await page.getByLabel('Tìm thương hiệu', { exact: true }).waitFor();
   assert.match(page.url(), /catalog\/brands/);
@@ -483,12 +490,12 @@ try {
   assert.equal(await page.getByRole('button', { name: 'Lưu nội dung' }).isEnabled(), true,
     'selecting the current summary must not clear its loaded detail');
   await page.getByRole('textbox', { name: 'Tiêu đề' }).fill('Bản chưa lưu');
-  await withConfirm(() => page.getByRole('button', { name: /Đơn hàng/ }).click(), 'dismiss');
+  await withConfirm(() => page.getByRole('navigation', { name: 'Menu quản trị' }).getByRole('link', { name: 'Đơn hàng', exact: true }).click(), 'dismiss');
   assert.match(page.url(), /admin\/content/);
   await page.getByRole('button', { name: 'Lưu nội dung' }).click();
   await page.getByText('Lỗi lưu thử nghiệm', { exact: false }).waitFor();
   assert.equal(await page.getByRole('textbox', { name: 'Tiêu đề' }).inputValue(), 'Bản chưa lưu');
-  await withConfirm(() => page.getByRole('button', { name: /Đơn hàng/ }).click(), 'accept');
+  await withConfirm(() => page.getByRole('navigation', { name: 'Menu quản trị' }).getByRole('link', { name: 'Đơn hàng', exact: true }).click(), 'accept');
   await page.waitForURL('**/admin/orders');
   await page.getByRole('cell', { name: 'ORD-001', exact: true }).waitFor();
   await goto('/admin/goods-receipts');
@@ -728,7 +735,7 @@ try {
     '/admin/catalog/attributes',
   ];
   reportError = false;
-  for (const width of [1440, 768, 375]) {
+  for (const width of [1440, 1024, 768, 375]) {
     await page.setViewportSize({ width, height: 1000 });
     for (const path of routes) {
       await goto(path);

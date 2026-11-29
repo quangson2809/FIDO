@@ -166,12 +166,16 @@ public class OrderCreationService {
         Payment payment =
                 payments.findById(orderId)
                         .orElseThrow(
-                                () -> new IllegalStateException("ORDER_PAYMENT_SNAPSHOT_MISSING"));
+                                () ->
+                                        new IllegalStateException(
+                                                "Thiếu thông tin thanh toán đã lưu theo đơn hàng"));
         OrderAddress address =
                 addresses
                         .findById(orderId)
                         .orElseThrow(
-                                () -> new IllegalStateException("ORDER_ADDRESS_SNAPSHOT_MISSING"));
+                                () ->
+                                        new IllegalStateException(
+                                                "Thiếu địa chỉ đã lưu theo đơn hàng"));
         return new OrderCreationResult(
                 OrderMapper.confirmation(order, payment, address), orderId, true);
     }
@@ -238,7 +242,7 @@ public class OrderCreationService {
             return;
         }
         if (discount.discountType() == null || discount.discountValue() == null) {
-            throw new IllegalStateException("VOUCHER_SNAPSHOT_METADATA_MISSING");
+            throw new IllegalStateException("Thiếu thông tin mã giảm giá đã áp dụng cho đơn hàng");
         }
         OrderVoucherSnapshot snapshot = new OrderVoucherSnapshot();
         snapshot.setOrderId(orderId);

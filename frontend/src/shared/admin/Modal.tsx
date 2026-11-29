@@ -33,7 +33,7 @@ export function Modal({
     >
       <header>
         <h2 id={titleId}>{title}</h2>
-        <button type="button" aria-label="Đóng hộp thoại" disabled={busy} onClick={onClose}>
+        <button type="button" className="action-secondary" aria-label="Đóng hộp thoại" disabled={busy} onClick={onClose}>
           ×
         </button>
       </header>

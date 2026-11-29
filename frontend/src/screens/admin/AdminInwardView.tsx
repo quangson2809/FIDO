@@ -161,8 +161,8 @@ export const AdminInwardView: React.FC<{
           <p className="mt-2 text-sm text-[#606863]">Chọn sản phẩm theo SKU, nhập số lượng nhận, giá vốn VND và nhà cung cấp để tạo phiếu nháp.</p>
         </div>
         <div className="flex gap-2">
-          {canWrite && <button type="button" disabled={saving} onClick={() => { if (canDiscard()) resetDraftForm(); }} className="bg-[#0B2419] px-4 py-2 text-xs font-bold uppercase text-white">Phiếu mới</button>}
-          <button type="button" onClick={() => onNavigateTab('suppliers', 'Nhà cung cấp')} className="border border-[#0B2419] px-4 py-2 text-xs font-bold uppercase">Nhà cung cấp</button>
+          {canWrite && <button type="button" disabled={saving} onClick={() => { if (canDiscard()) resetDraftForm(); }} className="action-primary">Phiếu mới</button>}
+          <button type="button" onClick={() => onNavigateTab('suppliers', 'Nhà cung cấp')} className="action-secondary">Nhà cung cấp</button>
         </div>
       </header>
 
@@ -190,7 +190,7 @@ export const AdminInwardView: React.FC<{
                   <td className="px-4 py-3">{suppliers.find((supplier) => supplier.supplier_id === receipt.supplier_id)?.name ?? 'Nhà cung cấp #' + receipt.supplier_id}</td>
                   <td className="px-4 py-3">{formatVietnamDateTime(receipt.created_at)}</td>
                   <td className="px-4 py-3 font-bold"><StatusBadge status={receipt.receipt_status} /></td>
-                  <td className="px-4 py-3 text-right"><button type="button" disabled={saving} onClick={() => void openDetail(receipt.receipt_id)} className="border border-[#0B2419] px-3 py-2 text-xs font-bold uppercase">Chi tiết</button></td>
+                  <td className="px-4 py-3 text-right"><button type="button" disabled={saving} onClick={() => void openDetail(receipt.receipt_id)} className="action-secondary">Chi tiết</button></td>
                 </tr>)}
               </tbody></table>
             )}
@@ -234,7 +234,7 @@ export const AdminInwardView: React.FC<{
                       {item.product_id > 0 ? <ReceiptProductLabel productId={item.product_id} /> : <p className="text-sm text-[#606863]">Chưa chọn SKU</p>}
                       {canWrite && (selected === null || isDraft) && <button type="button"
                         aria-label={'Chọn SKU dòng ' + (index + 1)} onClick={() => setPickingRow(index)}
-                        className="border border-[#D9DDD6] px-3 py-2 text-xs font-bold">{item.product_id ? 'Đổi SKU' : 'Chọn SKU'}</button>}
+                        className="action-secondary">{item.product_id ? 'Đổi SKU' : 'Chọn SKU'}</button>}
                     </div>
                     <div className="grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto] items-end gap-2">
                     <label className="min-w-0 text-xs">Số lượng nhận
@@ -249,7 +249,7 @@ export const AdminInwardView: React.FC<{
                       placeholder="Giá vốn" className="mt-1 w-full border border-[#D9DDD6] px-2 py-2 text-sm disabled:bg-[#F5F6F2]" /></label>
                     {canWrite && (selected === null || isDraft) && <button type="button" disabled={items.length === 1 || saving}
                       onClick={() => setItems((current) => current.filter((_, itemIndex) => itemIndex !== index))}
-                      aria-label={'Xóa dòng ' + (index + 1)} className="px-2 text-red-700 disabled:opacity-30">×</button>}
+                      aria-label={'Xóa dòng ' + (index + 1)} className="action-danger">×</button>}
                     </div>
                   </div>)}
                 </div>
@@ -257,14 +257,14 @@ export const AdminInwardView: React.FC<{
                   <p>{items.length} dòng · Tổng {items.reduce((sum, item) => sum + item.quantity_received, 0)} sản phẩm</p>
                   <p>{dirty ? 'Có thay đổi chưa lưu. Lưu bản nháp trước khi xác nhận.' : 'Đang xem dữ liệu đã lưu.'}</p>
                 </div>}
-                {canWrite && (selected === null || isDraft) && <button disabled={saving} className="w-full bg-[#0B2419] px-4 py-2.5 text-xs font-bold uppercase text-white disabled:opacity-40">
+                {canWrite && (selected === null || isDraft) && <button disabled={saving} className="w-full action-primary">
                   {saving ? 'Đang lưu...' : selected ? 'Lưu bản nháp' : 'Tạo bản nháp'}</button>}
               </fieldset>
             </form>
           ) : <p className="mt-5 text-sm text-[#606863]">Chọn phiếu trong danh sách để xem chi tiết. Bạn đang ở chế độ chỉ đọc.</p>}
           {canWrite && selected && isDraft && <div className="mt-4 grid grid-cols-2 gap-2">
-            <button type="button" disabled={saving} onClick={() => void runAction('CONFIRM')} className="bg-[#0B2419] px-3 py-2 text-xs font-bold uppercase text-white disabled:opacity-40">Xác nhận nhập kho</button>
-            <button type="button" disabled={saving} onClick={() => void runAction('CANCEL')} className="border border-red-300 px-3 py-2 text-xs font-bold uppercase text-red-700 disabled:opacity-40">Hủy phiếu</button>
+            <button type="button" disabled={saving} onClick={() => void runAction('CONFIRM')} className="action-primary">Xác nhận nhập kho</button>
+            <button type="button" disabled={saving} onClick={() => void runAction('CANCEL')} className="action-danger">Hủy phiếu</button>
           </div>}
           {selected?.receipt_status === 'CONFIRMED' && <ReceiptCorrectionPanel key={selected.receipt_id} receipt={selected} canWrite={canWrite} onChanged={list.reload} />}
         </aside>

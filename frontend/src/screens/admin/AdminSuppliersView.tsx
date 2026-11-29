@@ -101,7 +101,7 @@ export const AdminSuppliersView: React.FC<{
           <p className="mt-2 text-sm text-[#606863]">Quản lý mã, thông tin liên hệ và trạng thái sử dụng.</p>
         </div>
         {onNavigateTab && <button type="button" onClick={() => onNavigateTab('inward', 'Phiếu nhập')}
-          className="border border-[#0B2419] px-4 py-2 text-xs font-bold uppercase">Phiếu nhập</button>}
+          className="action-secondary">Phiếu nhập</button>}
       </div>
       <QueryFeedback loading={list.loading} error={list.error} onRetry={list.reload} />
       {error && <div role="alert" className="border border-red-200 bg-red-50 p-4 text-sm text-red-700">{error}</div>}
@@ -118,7 +118,7 @@ export const AdminSuppliersView: React.FC<{
           <option value="ACTIVE">{statusLabel('ACTIVE')}</option>
           <option value="INACTIVE">{statusLabel('INACTIVE')}</option>
         </select>
-        <button className="bg-[#0B2419] px-4 py-2 text-xs font-bold uppercase text-white">Tìm</button>
+        <button className="action-primary">Tìm</button>
       </form>
 
       {canWrite && (
@@ -152,7 +152,7 @@ export const AdminSuppliersView: React.FC<{
                 </select>
               </label>
             </div>
-            <button disabled={saving} className="bg-[#0B2419] px-5 py-2.5 text-xs font-bold uppercase text-white disabled:opacity-40">
+            <button disabled={saving} className="action-primary">
               {saving ? 'Đang lưu...' : editingId === null ? 'Tạo nhà cung cấp' : 'Lưu thay đổi'}
             </button>
           </fieldset>
@@ -176,7 +176,7 @@ export const AdminSuppliersView: React.FC<{
                   <td className="px-4 py-3 font-bold"><StatusBadge status={supplier.status} /></td>
                   <td className="px-4 py-3 text-right">
                     <button type="button" className="action-secondary" onClick={() => setDetail(supplier)}>Chi tiết</button>
-                    {canWrite && <button type="button" onClick={() => startEdit(supplier)} className="ml-2 border border-[#0B2419] px-3 py-2 text-xs font-bold uppercase">Sửa</button>}
+                    {canWrite && <button type="button" onClick={() => startEdit(supplier)} className="ml-2 action-secondary">Sửa</button>}
                   </td>
                 </tr>
               ))}

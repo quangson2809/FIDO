@@ -138,12 +138,6 @@ export const PermissionManagementPanel: React.FC<{
 
       {editingPermission && (
         <Modal title="Chỉnh sửa quyền" onClose={closeEdit} busy={busy}>
-          <div className="flex justify-between">
-            <h2 className="font-serif text-2xl">Chỉnh sửa quyền</h2>
-            <button type="button" onClick={closeEdit} className="text-2xl">
-              ×
-            </button>
-          </div>
           {error && (
             <p role="alert" className="text-sm text-red-700">
               {error}
@@ -170,7 +164,7 @@ export const PermissionManagementPanel: React.FC<{
               type="button"
               disabled={busy}
               onClick={() => void savePermission()}
-              className="bg-[#0B2419] px-4 py-2 text-xs font-bold uppercase text-white disabled:opacity-40"
+              className="action-primary"
             >
               Lưu
             </button>

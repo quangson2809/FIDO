@@ -62,7 +62,7 @@ export const AdminAuditView: React.FC<{ showToast: (msg: string) => void }> = ()
         />
         <button
           type="submit"
-          className="bg-[#0B2419] px-4 py-2 text-xs font-bold uppercase tracking-wider text-white"
+          className="action-primary"
         >
           Lọc
         </button>

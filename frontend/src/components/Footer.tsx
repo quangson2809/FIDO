@@ -1,12 +1,11 @@
 import React from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 
 import { APP_PATHS } from '../routes/paths';
 import { supportContact } from '../features/content/model/supportContact';
 import { useAuthSession } from '../features/auth/session/useAuthSession';
 
 export const Footer: React.FC = () => {
-  const navigate = useNavigate();
   const { isAuthenticated } = useAuthSession();
 
   return (
@@ -32,13 +31,9 @@ export const Footer: React.FC = () => {
           <div>
             <h4 className="text-xs font-bold uppercase tracking-[0.14em] text-white">Khám phá</h4>
             <div className="mt-4 flex flex-col items-start gap-2.5 text-xs text-white/60">
-              <button
-                type="button"
-                onClick={() => navigate('/')}
-                className="transition-colors hover:text-white"
-              >
+              <Link to={APP_PATHS.home} className="transition-colors hover:text-white">
                 Trang chủ
-              </button>
+              </Link>
               <Link
                 to={APP_PATHS.about}
                 onClick={() => window.scrollTo(0, 0)}
@@ -46,48 +41,28 @@ export const Footer: React.FC = () => {
               >
                 Về FIDO
               </Link>
-              <button
-                type="button"
-                onClick={() => navigate('/products')}
-                className="transition-colors hover:text-white"
-              >
+              <Link to={APP_PATHS.catalog} className="transition-colors hover:text-white">
                 Sản phẩm
-              </button>
-              <button
-                type="button"
-                onClick={() => navigate('/policies')}
-                className="transition-colors hover:text-white"
-              >
+              </Link>
+              <Link to={APP_PATHS.policy} className="transition-colors hover:text-white">
                 Chính sách
-              </button>
+              </Link>
             </div>
           </div>
 
           <div>
             <h4 className="text-xs font-bold uppercase tracking-[0.14em] text-white">Tài khoản</h4>
             <div className="mt-4 flex flex-col items-start gap-2.5 text-xs text-white/60">
-              <button
-                type="button"
-                onClick={() => navigate('/account')}
-                className="transition-colors hover:text-white"
-              >
+              <Link to={APP_PATHS.profile} className="transition-colors hover:text-white">
                 Hồ sơ
-              </button>
-              <button
-                type="button"
-                onClick={() => navigate('/orders')}
-                className="transition-colors hover:text-white"
-              >
+              </Link>
+              <Link to={APP_PATHS.myOrders} className="transition-colors hover:text-white">
                 Đơn hàng của tôi
-              </button>
+              </Link>
               {!isAuthenticated && (
-                <button
-                  type="button"
-                  onClick={() => navigate('/login')}
-                  className="transition-colors hover:text-white"
-                >
+                <Link to={APP_PATHS.auth} className="transition-colors hover:text-white">
                   Đăng nhập / đăng ký
-                </button>
+                </Link>
               )}
             </div>
           </div>
@@ -113,7 +88,7 @@ export const Footer: React.FC = () => {
                 )}
                 {supportContact.hotline && (
                   <div>
-                    <dt className="text-xs text-white/60">Hotline</dt>
+                    <dt className="text-xs text-white/60">Đường dây hỗ trợ</dt>
                     <dd className="mt-1">
                       <a
                         className="inline-flex min-h-11 items-center underline"
@@ -136,7 +111,7 @@ export const Footer: React.FC = () => {
         </div>
 
         <div className="flex flex-col gap-3 pt-6 text-[11px] text-white/45 sm:flex-row sm:items-center sm:justify-between">
-          <p>© 2026 FIDO Fashion. All rights reserved.</p>
+          <p>© 2026 FIDO Fashion. Bảo lưu mọi quyền.</p>
           <p className="uppercase tracking-[0.16em]">Thời trang may sẵn • COD</p>
         </div>
       </div>

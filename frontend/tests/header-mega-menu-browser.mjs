@@ -306,10 +306,10 @@ try {
         await panel.getByRole('link', { name: 'Áo công sở', exact: true }).waitFor();
         await page.getByRole('button', { name: 'Mở menu', exact: true }).tap();
         await closed();
-        await page.getByRole('navigation', { name: 'Điều hướng mobile', exact: true }).waitFor();
+        await page.getByRole('navigation', { name: 'Điều hướng trên thiết bị di động', exact: true }).waitFor();
         await toggle.tap();
         assert.equal(
-          await page.getByRole('navigation', { name: 'Điều hướng mobile', exact: true }).count(),
+          await page.getByRole('navigation', { name: 'Điều hướng trên thiết bị di động', exact: true }).count(),
           0,
         );
         await panel.getByRole('link', { name: 'Áo công sở', exact: true }).tap();

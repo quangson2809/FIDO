@@ -222,6 +222,10 @@ jobs:
             ./gradlew --no-daemon test --rerun-tasks \
               --tests 'com.fido.common.exception.*' \
               --tests com.fido.modules.account.AuthenticationProfileHttpTests \
+              --tests com.fido.modules.account.PasswordOtpHttpTests \
+              --tests com.fido.modules.account.EmailServiceTests \
+              --tests com.fido.modules.account.OtpStorageServiceTests \
+              --tests com.fido.modules.account.TokenServiceTests \
               --tests com.fido.modules.order.OrderActionContractHttpTests \
               --tests com.fido.modules.order.CheckoutCartTransactionTests \
               --tests com.fido.modules.promotion.service.VoucherManagementContractTests \

@@ -463,49 +463,52 @@ a:hover > .material-symbols-outlined {
 }
 
 /* Kiểu nút hành động dùng chung cho cửa hàng và quản trị. */
-.action-primary,
-.action-secondary,
-.action-danger {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  padding: 10px 15px;
-  min-height: 44px;
-  font-size: 13px;
-  font-weight: 650;
-  border: 1px solid transparent;
-  border-radius: 8px;
-  cursor: pointer;
-  text-align: center;
-  text-decoration: none;
-}
-.action-primary {
-  background: #0b2419;
-  color: white;
-}
-.action-primary:hover:not(:disabled) {
-  background: #1b5038;
-}
-.action-secondary {
-  background: white;
-  color: #153f29;
-  border-color: #cbd7c8;
-}
-.action-secondary:hover:not(:disabled) {
-  background: #f4f7ee;
-}
-.action-danger {
-  background: #fff9f7;
-  color: #a73131;
-  border-color: #e7c7c0;
-}
-.action-danger:hover:not(:disabled) {
-  background: #fceae5;
-}
-:is(.action-primary, .action-secondary, .action-danger):disabled {
-  cursor: not-allowed;
-  opacity: 0.5;
+@layer components {
+  .action-primary,
+  .action-secondary,
+  .action-danger {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 10px 15px;
+    min-height: 44px;
+    font-size: 13px;
+    font-weight: 650;
+    border: 1px solid transparent;
+    border-radius: 8px;
+    cursor: pointer;
+    text-align: center;
+    text-decoration: none;
+  }
+  .action-primary {
+    background: #0b2419;
+    color: white;
+  }
+  .action-primary:hover:not(:disabled) {
+    background: #1b5038;
+  }
+  .action-secondary {
+    background: white;
+    color: #153f29;
+    border-color: #cbd7c8;
+  }
+  .action-secondary:hover:not(:disabled) {
+    background: #f4f7ee;
+    border-color: #809681;
+  }
+  .action-danger {
+    background: #fff9f7;
+    color: #a73131;
+    border-color: #e7c7c0;
+  }
+  .action-danger:hover:not(:disabled) {
+    background: #fceae5;
+  }
+  :is(.action-primary, .action-secondary, .action-danger):disabled {
+    cursor: not-allowed;
+    opacity: 0.5;
+  }
 }
 
 /* Storefront primitives are scoped to the customer layout. */

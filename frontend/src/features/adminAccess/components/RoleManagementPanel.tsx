@@ -225,7 +225,7 @@ export const RoleManagementPanel: React.FC<{
           <button
             type="submit"
             disabled={busy}
-            className="bg-[#0B2419] px-4 py-2 text-xs font-bold uppercase text-white disabled:opacity-40"
+            className="action-primary"
           >
             Tạo vai trò
           </button>
@@ -291,16 +291,7 @@ export const RoleManagementPanel: React.FC<{
 
       {editingRole && (
         <Modal title="Chỉnh sửa vai trò" onClose={closeEdit} busy={busy}>
-          <div className="flex items-start justify-between">
-            <div>
-              <p className="font-mono text-xs text-[#687069]">{editingRole.code}</p>
-              <h2 className="font-serif text-2xl">Chỉnh sửa vai trò</h2>
-            </div>
-            <button type="button" onClick={closeEdit} className="text-2xl">
-              ×
-            </button>
-          </div>
-
+          <p className="font-mono text-xs text-[#687069]">{editingRole.code}</p>
           {error && (
             <p role="alert" className="text-sm text-red-700">
               {error}
@@ -360,7 +351,7 @@ export const RoleManagementPanel: React.FC<{
               type="button"
               disabled={busy}
               onClick={() => void saveRole()}
-              className="bg-[#0B2419] px-4 py-2 text-xs font-bold uppercase text-white disabled:opacity-40"
+              className="action-primary"
             >
               Lưu
             </button>

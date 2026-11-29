@@ -132,7 +132,7 @@ export function ProductParentPicker({
                 <button
                   type="button"
                   disabled={disabled}
-                  className="w-full break-words rounded border p-2 text-left text-sm"
+                  className="admin-variant-option break-words"
                   onClick={() => {
                     onChange(String(product.product_id));
                     setSearching(false);
@@ -144,10 +144,11 @@ export function ProductParentPicker({
             ))}
           </ul>
           {matches.data && (
-            <div className="flex items-center gap-3 text-xs">
+            <div className="flex flex-wrap items-center gap-3 text-xs">
               <button
                 type="button"
                 disabled={disabled || matches.loading || page <= 1}
+                className="action-secondary"
                 onClick={() => setPage((n) => n - 1)}
               >
                 Trang cha trước
@@ -158,6 +159,7 @@ export function ProductParentPicker({
               <button
                 type="button"
                 disabled={disabled || matches.loading || page >= matches.data.meta.total_pages}
+                className="action-secondary"
                 onClick={() => setPage((n) => n + 1)}
               >
                 Trang cha sau

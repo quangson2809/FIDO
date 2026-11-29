@@ -327,7 +327,7 @@ const verifyDetailImageSelection = async () => {
   assert.equal(await input.isDisabled(), true);
   for (const button of await gallery.getByRole('button').all()) assert.equal(await button.isDisabled(), true);
   releaseUpload();
-  await page.getByText('storage temporarily unavailable', { exact: true }).waitFor();
+  await page.getByText('Không thể tải ảnh sản phẩm.', { exact: true }).waitFor();
   await assertPending(['shirt.png', 'retry-shirt.png']);
   assert.equal(await input.isEnabled(), true);
   await gallery.getByRole('button', { name: 'Tải 2 ảnh', exact: true }).click();
@@ -370,7 +370,7 @@ try {
   await page.getByRole('button', { name: 'Thêm sản phẩm', exact: true }).click();
   await page.getByLabel('SKU *').fill('TEE-NEW');
   await page.getByLabel('Tên sản phẩm').fill('Áo mới');
-  await page.getByText('Thông tin bổ sung (slug, giá vốn, mô tả)', { exact: true }).click();
+  await page.getByText('Thông tin bổ sung (đường dẫn, giá vốn, mô tả)', { exact: true }).click();
   await page.getByLabel('Đường dẫn').fill('ao-moi');
   await page.getByRole('button', { name: 'Chọn sản phẩm cha', exact: true }).click();
   await page.getByRole('button', { name: /^Chọn TEE-101/ }).click();
@@ -487,7 +487,7 @@ try {
   failNextCreate = true;
   const sizeBeforeFailure = products.size;
   await page.getByRole('button', { name: /^(Tạo sản phẩm|Lưu nháp)$/, exact: true }).click();
-  await page.getByText('create rejected', { exact: true }).waitFor();
+  await page.getByText('Không thể tạo sản phẩm.', { exact: true }).waitFor();
   assert.equal(products.size, sizeBeforeFailure, 'failed Create must not claim a new persisted Product');
   await page.getByLabel('SKU *').fill('NO-IMAGE');
   const beforeDoubleSubmit = createRequests().length;

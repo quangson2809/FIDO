@@ -246,7 +246,7 @@ export const AdminSettingsView: React.FC<{
                   disabled={
                     !canWrite || saving || detailLoading || !detail || selectedId == null || !title.trim() || !content.trim()
                   }
-                  className="bg-[#0B2419] px-4 py-2.5 text-xs font-bold uppercase tracking-wider text-white disabled:opacity-50"
+                  className="action-primary"
                 >
                   {saving ? 'Đang lưu...' : 'Lưu nội dung'}
                 </button>
