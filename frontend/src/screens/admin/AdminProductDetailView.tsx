@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { useDirtyForm } from '../../shared/admin/dirtyFormContext';
-import { StatusBadge } from '../../shared/admin/StatusBadge';
+import { ProductStatusBadge } from '../../features/catalog/components/ProductStatusBadge';
 import { adminCatalogMetaService } from '../../features/catalog/api/adminCatalogMetaService';
 import { adminProductService } from '../../features/catalog/api/adminService';
 import { ProductAttributeFields } from '../../features/catalog/components/ProductAttributeFields';
@@ -406,7 +406,7 @@ export const AdminProductDetailView: React.FC<Props> = ({
           <p className="mt-1 font-mono text-xs text-[#606863]">Sản phẩm #{product.product_id} · {product.sku}</p>
         </div>
         <div className="flex flex-wrap items-center gap-3">
-          <StatusBadge status={product.status} />
+          <ProductStatusBadge status={product.status} />
           {canWrite && !editing && product.parent_product_id === null && onCreateChild && (
             <button type="button" disabled={busy} className="action-secondary" onClick={() => {
               if (canDiscard()) onCreateChild(product.product_id);

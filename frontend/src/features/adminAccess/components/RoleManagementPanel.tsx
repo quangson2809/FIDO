@@ -1,7 +1,7 @@
 import { AccessChangePreview } from './AccessChangePreview';
-import { ListSearch } from '../../../shared/admin/ListSearch';
+import { SearchBar } from '../../../shared/components/SearchBar';
 import { useDirtyForm } from '../../../shared/admin/dirtyFormContext';
-import { Modal } from '../../../shared/admin/Modal';
+import { Modal } from '../../../shared/components/DialogPanels';
 import React, { useState } from 'react';
 import { adminAccessService } from '../api/service';
 import type { AccessControlDto, RoleDetailDto } from '../types';
@@ -232,7 +232,7 @@ export const RoleManagementPanel: React.FC<{
         </fieldset>
       </form>
 
-      <ListSearch label="Tìm vai trò" value={search} onChange={setSearch} count={filtered.length} />
+      <SearchBar label="Tìm vai trò" value={search} onChange={setSearch} count={filtered.length} />
       {filtered.length === 0 && (
         <p role="status" className="admin-state">
           Không có vai trò khớp tìm kiếm.

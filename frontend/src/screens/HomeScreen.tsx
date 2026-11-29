@@ -4,8 +4,8 @@ import { selectHomepageParentCategories } from '../features/catalog/model/catego
 import { HomeCategoryShowcase, HomeProductsFallback } from './home/HomeCategoryShowcase';
 import { StorefrontIcon } from '../components/StorefrontIcon';
 import { Link } from 'react-router-dom';
-import { StorefrontImage } from '../shared/ui/storefront/StorefrontImage';
-import { QueryFeedback } from '../shared/ui/storefront/QueryFeedback';
+import { ImageWithFallback } from '../shared/components/ImageWithFallback';
+import { QueryFeedback } from '../shared/components/QueryFeedback';
 import React, { useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { catalogService } from '../features/catalog/api/service';
@@ -69,7 +69,7 @@ export const HomeScreen: React.FC = () => {
             </p>
           )}
           {!metaQuery.loading && metaError && (
-            <QueryFeedback error={metaError} onRetry={metaQuery.reload} />
+            <QueryFeedback variant="storefront" error={metaError} onRetry={metaQuery.reload} />
           )}
         </div>
       </section>
@@ -177,7 +177,7 @@ export const HomeScreen: React.FC = () => {
             </button>
           </div>
           <figure className="min-w-0 overflow-hidden rounded-xl border border-white/15 bg-[#F2EBDD] shadow-xl">
-            <StorefrontImage
+            <ImageWithFallback
               src="/images/about/palette.svg"
               alt="Minh họa phối trang phục xanh, trung tính và vàng theo phong cách FIDO"
               className="aspect-[9/6.5] h-auto w-full object-cover"

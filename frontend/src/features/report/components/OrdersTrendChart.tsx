@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import type { OrdersPoint } from '../types';
 import { reportStatuses } from '../types';
-import { statusLabel } from '../../../shared/admin/statusLabels';
+import { adminOrderStatusLabel } from '../../orders/model/orderLabels';
 
 const colors = [
   '#1B5038',
@@ -157,7 +157,7 @@ export function OrdersChart({
       dates={points.map((point) => point.period_start)}
       onPeriod={onPeriod}
       series={reportStatuses.map((status, index) => ({
-        label: statusLabel(status),
+        label: adminOrderStatusLabel(status),
         color: colors[index] ?? '#071A12',
         values: points.map((point) => point.orders_by_status[status]),
       }))}

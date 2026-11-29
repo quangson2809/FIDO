@@ -1,7 +1,7 @@
 import React from 'react';
 import { StorefrontIcon } from '../../../components/StorefrontIcon';
-import { StorefrontImage } from '../../../shared/ui/storefront/StorefrontImage';
-import { QueryFeedback } from '../../../shared/ui/storefront/QueryFeedback';
+import { ImageWithFallback } from '../../../shared/components/ImageWithFallback';
+import { QueryFeedback } from '../../../shared/components/QueryFeedback';
 import type {
   CatalogProductView,
   ProductDetailDto,
@@ -36,7 +36,7 @@ export const ProductGallerySection: React.FC<{
                 : 'ring-1 ring-[#E8E9E3] hover:ring-[#687069]')
             }
           >
-            <StorefrontImage
+            <ImageWithFallback
               src={image}
               alt={productName + ' ' + (index + 1)}
               className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
@@ -47,7 +47,7 @@ export const ProductGallerySection: React.FC<{
     )}
     <div className="group relative aspect-[4/5] min-w-0 flex-1 overflow-hidden bg-[#F3F4EF] shadow-sm">
       {gallery.length > 0 ? (
-        <StorefrontImage
+        <ImageWithFallback
           loading="eager"
           key={gallery[activeImageIndex] ?? gallery[0]}
           src={gallery[activeImageIndex] ?? gallery[0]}
@@ -231,7 +231,7 @@ export const ProductRecommendationsSection: React.FC<{
             Xem sản phẩm
           </button>
         </div>
-        <QueryFeedback loading={loading} error={error} onRetry={onRetry} />
+        <QueryFeedback variant="storefront" loading={loading} error={error} onRetry={onRetry} />
         <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
           {recommendations.map((item) => (
             <ProductSummaryCard key={item.id} product={item} onOpenProduct={onOpenProduct} />

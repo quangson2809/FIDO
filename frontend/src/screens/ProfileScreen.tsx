@@ -1,10 +1,10 @@
 import { AccountSecurityPanel } from '../features/auth/components/AccountSecurityPanel';
 import { StorefrontIcon } from '../components/StorefrontIcon';
-import { LogoutButton } from '../shared/ui/storefront/LogoutButton';
-import { QueryFeedback } from '../shared/ui/storefront/QueryFeedback';
+import { LogoutButton } from '../features/auth/components/LogoutButton';
+import { QueryFeedback } from '../shared/components/QueryFeedback';
 import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { useToast } from '../shared/ui/toast/useToast';
+import { useToast } from '../shared/components/toast/useToast';
 import { profileService } from '../features/auth/api/profileService';
 import type { AddressDto, AddressInput, MeDto } from '../features/auth/types';
 import { getStorefrontErrorMessage } from '../services/http/storefrontError';
@@ -243,7 +243,7 @@ export const ProfileScreen: React.FC = () => {
   if (error || !profile) {
     return (
       <div className="min-h-screen bg-[#FAF9F5] px-6 py-20 text-center text-[#0B2419]">
-        <QueryFeedback
+        <QueryFeedback variant="storefront"
           error={error ?? 'Không có dữ liệu hồ sơ.'}
           onRetry={() => setRetry((value) => value + 1)}
         />

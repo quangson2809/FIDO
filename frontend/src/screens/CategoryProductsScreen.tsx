@@ -3,7 +3,7 @@ import { CatalogBrowse } from '../features/catalog/components/CatalogBrowse';
 import { getCategoryAncestors } from '../features/catalog/model/categoryTree';
 import { categoryProductsPath } from '../routes/paths';
 import { useCatalogMetadata } from '../features/catalog/hooks/useCatalogMetadata';
-import { QueryFeedback } from '../shared/ui/storefront/QueryFeedback';
+import { QueryFeedback } from '../shared/components/QueryFeedback';
 import { catalogQueryParams, readCatalogQuery } from '../features/catalog/model/catalogQuery';
 
 export function CategoryProductsScreen() {
@@ -48,7 +48,7 @@ export function CategoryProductsScreen() {
           </>
         )}
       </nav>
-      <QueryFeedback loading={metadata.loading} error={metadata.error} onRetry={metadata.reload} />
+      <QueryFeedback variant="storefront" loading={metadata.loading} error={metadata.error} onRetry={metadata.reload} />
       {!metadata.loading && !metadata.error && !category && (
         <section role="alert" className="border border-border-subtle p-8">
           <h1 className="font-serif text-3xl">Không tìm thấy danh mục</h1>

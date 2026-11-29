@@ -1,3 +1,5 @@
+import { FormField } from '../../../shared/components/FormField';
+import { Input } from '../../../shared/ui/input';
 import { useCallback, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import type { AdminCatalogMetaDto, CatalogMetaDto, ProductStatus } from '../types';
 import { adminProductService } from '../api/adminService';
@@ -6,7 +8,7 @@ import { ProductAttributeFields } from './ProductAttributeFields';
 import { ProductParentPicker } from './ProductParentPicker';
 import { Link } from 'react-router-dom';
 import { adminProductDetailPath } from '../../../routes/paths';
-import { QueryFeedback } from '../../../shared/admin/QueryFeedback';
+import { QueryFeedback } from '../../../shared/components/QueryFeedback';
 import { useRemoteQuery } from '../../../shared/hooks/useRemoteQuery';
 import { ActiveSupplierPicker } from '../../inventory/components/ActiveSupplierPicker';
 import { useActiveSuppliers } from '../../inventory/api/useActiveSuppliers';
@@ -274,33 +276,27 @@ export function AdminProductCreateForm({
     ) : null;
   const textField = (
     key:
-      | 'sku'
-      | 'name'
-      | 'slug'
-      | 'sellingPrice'
-      | 'costPrice'
-      | 'stockQuantity'
-      | 'receiptUnitCost',
+      'sku' | 'name' | 'slug' | 'sellingPrice' | 'costPrice' | 'stockQuantity' | 'receiptUnitCost',
     label: string,
     maxLength?: number,
     numeric = false,
   ) => (
-    <label className="block min-w-0 space-y-1 text-sm">
-      <span className="block text-xs font-semibold">{label}</span>
-      <input
-        {...describe(key)}
-        value={form[key]}
-        maxLength={maxLength}
-        inputMode={numeric ? 'numeric' : undefined}
-        type={key === 'sellingPrice' || key === 'costPrice' ? 'number' : 'text'}
-        min={key === 'sellingPrice' || key === 'costPrice' ? 0 : undefined}
-        step={key === 'sellingPrice' || key === 'costPrice' ? 1 : undefined}
-        required={key === 'sku' || key === 'sellingPrice'}
-        onChange={(event) => field(key, event.target.value)}
-        className="w-full border border-[#D9DDD6] px-3 py-2"
-      />
-      {fieldError(key)}
-    </label>
+    <FormField id={productCreateControlId(key)} label={label} error={errors[key]}>
+      {(attributes) => (
+        <Input
+          variant="compact"
+          {...attributes}
+          value={form[key]}
+          maxLength={maxLength}
+          inputMode={numeric ? 'numeric' : undefined}
+          type={key === 'sellingPrice' || key === 'costPrice' ? 'number' : 'text'}
+          min={key === 'sellingPrice' || key === 'costPrice' ? 0 : undefined}
+          step={key === 'sellingPrice' || key === 'costPrice' ? 1 : undefined}
+          required={key === 'sku' || key === 'sellingPrice'}
+          onChange={(event) => field(key, event.target.value)}
+        />
+      )}
+    </FormField>
   );
 
   return (

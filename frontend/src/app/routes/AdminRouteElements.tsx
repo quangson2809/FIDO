@@ -1,7 +1,7 @@
 import { useEffect, type ComponentProps } from 'react';
 import { AdminVouchersView } from '../../screens/admin/AdminVouchersView';
 import { Navigate, useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom';
-import { useToast } from '../../shared/ui/toast/useToast';
+import { useToast } from '../../shared/components/toast/useToast';
 import { ADMIN_PATHS, adminProductCreatePath, adminProductDetailPath, getAdminPath } from '../../routes/paths';
 import { AdminProductCreateForm } from '../../features/catalog/components/AdminProductCreateForm';
 import { adminCatalogMetaService } from '../../features/catalog/api/adminCatalogMetaService';

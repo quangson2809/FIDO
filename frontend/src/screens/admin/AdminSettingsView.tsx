@@ -1,5 +1,5 @@
-import { Modal } from '../../shared/admin/Modal';
-import { ListSearch } from '../../shared/admin/ListSearch';
+import { Modal } from '../../shared/components/DialogPanels';
+import { SearchBar } from '../../shared/components/SearchBar';
 import { useDirtyForm } from '../../shared/admin/dirtyFormContext';
 import React, { useEffect, useState } from 'react';
 import { contentService } from '../../features/content/api/service';
@@ -180,7 +180,7 @@ export const AdminSettingsView: React.FC<{
         <div className="grid gap-5 lg:grid-cols-[280px_1fr]">
           <aside className="border border-[#E8E9E3] bg-white p-3">
             <p className="px-2 pb-2 text-xs font-bold uppercase text-[#687069]">Trang nội dung</p>
-            <ListSearch
+            <SearchBar
               label="Tìm trang nội dung"
               value={search}
               onChange={setSearch}

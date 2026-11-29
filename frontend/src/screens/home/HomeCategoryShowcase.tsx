@@ -4,7 +4,7 @@ import { catalogService } from '../../features/catalog/api/service';
 import { ProductSummaryCard } from '../../features/catalog/components/ProductSummaryCard';
 import type { CategoryDto } from '../../features/catalog/types';
 import { useRemoteQuery } from '../../shared/hooks/useRemoteQuery';
-import { QueryFeedback } from '../../shared/ui/storefront/QueryFeedback';
+import { QueryFeedback } from '../../shared/components/QueryFeedback';
 import { getStorefrontErrorMessage } from '../../services/http/storefrontError';
 import { categoryProductsPath } from '../../routes/paths';
 import { StorefrontIcon } from '../../components/StorefrontIcon';
@@ -80,7 +80,7 @@ export function HomeCategoryShowcase({ category, index, onOpenProduct }: Showcas
           Xem tất cả <StorefrontIcon name="arrow_forward" className="h-4 w-4" />
         </Link>
       </div>
-      <QueryFeedback
+      <QueryFeedback variant="storefront"
         loading={result.loading}
         error={
           result.error
@@ -130,7 +130,7 @@ export function HomeProductsFallback({
           Xem tất cả sản phẩm
         </Link>
       </div>
-      <QueryFeedback
+      <QueryFeedback variant="storefront"
         loading={result.loading}
         error={
           result.error

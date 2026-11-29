@@ -1,5 +1,5 @@
 import { StorefrontIcon } from '../components/StorefrontIcon';
-import { StorefrontImage } from '../shared/ui/storefront/StorefrontImage';
+import { ImageWithFallback } from '../shared/components/ImageWithFallback';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useCart } from '../features/cart/hooks/useCart';
@@ -12,7 +12,7 @@ import { recipientErrors } from '../features/orders/model/recipientValidation';
 import type { AddressDto } from '../features/auth/types';
 import { buildCheckoutQuoteKey } from '../features/orders/model/checkoutQuoteKey';
 import { CheckoutConfirmationDialog } from '../features/orders/components/CheckoutConfirmationDialog';
-import { useToast } from '../shared/ui/toast/useToast';
+import { useToast } from '../shared/components/toast/useToast';
 
 interface PendingCheckout {
   request: CheckoutRequest;
@@ -622,7 +622,7 @@ export const CheckoutScreen: React.FC = () => {
                   <div key={item.id} className="grid grid-cols-[48px_minmax(0,1fr)] gap-3 py-4">
                     <div className="h-16 w-12 shrink-0 overflow-hidden bg-[#F3F4EF]">
                       {item.imageUrl ? (
-                        <StorefrontImage src={item.imageUrl} alt={item.name} className="h-full w-full object-cover" />
+                        <ImageWithFallback src={item.imageUrl} alt={item.name} className="h-full w-full object-cover" />
                       ) : (
                         <span className="flex h-full items-center justify-center text-center text-[9px] text-[#687069]">
                           Chưa có ảnh

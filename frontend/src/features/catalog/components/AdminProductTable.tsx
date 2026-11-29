@@ -1,6 +1,7 @@
+import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from '../../../shared/ui/table';
 import type { AdminProductSummaryDto, CatalogMetaDto } from '../types';
 import { resolveImageUrl } from '../../../services/media/imageUrl';
-import { StatusBadge } from '../../../shared/admin/StatusBadge';
+import { ProductStatusBadge } from './ProductStatusBadge';
 
 export function AdminProductTable({
   products,
@@ -15,23 +16,23 @@ export function AdminProductTable({
 }) {
   return (
     <div className="overflow-x-auto rounded-xl border border-[#E2E5DE] bg-white">
-      <table className="w-full">
-        <thead>
-          <tr>
-            <th>Sản phẩm / SKU</th>
-            <th>Danh mục / Thương hiệu</th>
-            <th>Sản phẩm cha</th>
-            <th>Giá bán</th>
-            <th>Trạng thái</th>
-            <th aria-label="Thao tác" />
-          </tr>
-        </thead>
-        <tbody>
+      <Table className="w-full">
+        <TableHeader>
+          <TableRow>
+            <TableHead>Sản phẩm / SKU</TableHead>
+            <TableHead>Danh mục / Thương hiệu</TableHead>
+            <TableHead>Sản phẩm cha</TableHead>
+            <TableHead>Giá bán</TableHead>
+            <TableHead>Trạng thái</TableHead>
+            <TableHead aria-label="Thao tác" />
+          </TableRow>
+        </TableHeader>
+        <TableBody>
           {products.map((product) => {
             const image = resolveImageUrl(product.thumbnail);
             return (
-              <tr key={product.product_id}>
-                <td>
+              <TableRow key={product.product_id}>
+                <TableCell>
                   <div className="flex min-w-52 items-center gap-3">
                     {image ? (
                       <img src={image} alt="" className="h-14 w-11 rounded object-cover" />
@@ -44,28 +45,28 @@ export function AdminProductTable({
                       <p className="text-xs text-[#606863]">Sản phẩm #{product.product_id}</p>
                     </div>
                   </div>
-                </td>
-                <td>
+                </TableCell>
+                <TableCell>
                   {meta?.categories.find((category) => category.category_id === product.category_id)
                     ?.name ?? (product.category_id === null ? '—' : '#' + product.category_id)}
                   <p className="text-xs text-[#606863]">
                     {meta?.brands.find((brand) => brand.brand_id === product.brand_id)?.name ??
                       (product.brand_id === null ? '—' : '#' + product.brand_id)}
                   </p>
-                </td>
-                <td className="whitespace-nowrap text-sm">
+                </TableCell>
+                <TableCell className="whitespace-nowrap text-sm">
                   {product.parent_product_id === null ? 'Độc lập' : '#' + product.parent_product_id}
-                </td>
-                <td className="whitespace-nowrap font-semibold">
+                </TableCell>
+                <TableCell className="whitespace-nowrap font-semibold">
                   {product.selling_price.toLocaleString('vi-VN')}₫
                   <p className="mt-1 text-xs font-normal text-[#606863]">
                     Giá vốn: {product.cost_price === null ? '—' : product.cost_price.toLocaleString('vi-VN') + '₫'}
                   </p>
-                </td>
-                <td>
-                  <StatusBadge status={product.status} />
-                </td>
-                <td>
+                </TableCell>
+                <TableCell>
+                  <ProductStatusBadge status={product.status} />
+                </TableCell>
+                <TableCell>
                   <div className="flex flex-wrap gap-2">
                     <button
                       type="button"
@@ -84,12 +85,12 @@ export function AdminProductTable({
                       </button>
                     )}
                   </div>
-                </td>
-              </tr>
+                </TableCell>
+              </TableRow>
             );
           })}
-        </tbody>
-      </table>
+        </TableBody>
+      </Table>
     </div>
   );
 }

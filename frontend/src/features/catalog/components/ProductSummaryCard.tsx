@@ -1,9 +1,9 @@
 import { useCallback, useState } from 'react';
 import { catalogService } from '../api/service';
 import type { CatalogProductView, ProductAttributeValueDto } from '../types';
-import { StorefrontImage } from '../../../shared/ui/storefront/StorefrontImage';
-import { StorefrontDialog } from '../../../shared/ui/storefront/StorefrontDialog';
-import { QueryFeedback } from '../../../shared/ui/storefront/QueryFeedback';
+import { ImageWithFallback } from '../../../shared/components/ImageWithFallback';
+import { StorefrontDialog } from '../../../shared/components/DialogPanels';
+import { QueryFeedback } from '../../../shared/components/QueryFeedback';
 import { useRemoteQuery } from '../../../shared/hooks/useRemoteQuery';
 import { getStorefrontErrorMessage } from '../../../services/http/storefrontError';
 import { productSummaryMetadata } from '../model/productSummary';
@@ -24,7 +24,7 @@ function ProductSummaryDetails({ productId }: { productId: number }) {
 
   return (
     <>
-      <QueryFeedback
+      <QueryFeedback variant="storefront"
         loading={detail.loading}
         error={
           detail.error
@@ -71,7 +71,7 @@ export function ProductSummaryCard({
         className="product-summary-open"
       >
         <span className="product-summary-photo">
-          <StorefrontImage
+          <ImageWithFallback
             loading="lazy"
             src={product.imageUrl || undefined}
             alt={product.name}

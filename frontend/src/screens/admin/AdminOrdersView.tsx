@@ -1,11 +1,11 @@
-import { StatusBadge } from '../../shared/admin/StatusBadge';
-import { Pagination } from '../../shared/admin/Pagination';
+import { OrderStatusBadge } from '../../features/orders/components/OrderStatusBadge';
+import { PaginationControls } from '../../shared/components/PaginationControls';
 import { useSearchParams } from 'react-router-dom';
 import { formatVietnamDateTime } from '../../shared/time/formatVietnamDateTime';
-import { statusLabel } from '../../shared/admin/statusLabels';
+import { adminOrderStatusLabel } from '../../features/orders/model/orderLabels';
 import { useCallback } from 'react';
 import { useRemoteQuery } from '../../shared/hooks/useRemoteQuery';
-import { QueryFeedback } from '../../shared/admin/QueryFeedback';
+import { QueryFeedback } from '../../shared/components/QueryFeedback';
 import React from 'react';
 import { adminOrderService } from '../../features/orders/api/adminService';
 import type { OrderStatus, PaymentStatus } from '../../features/orders/types';
@@ -108,7 +108,7 @@ export const AdminOrdersView: React.FC<Props> = ({ onSelectOrder }) => {
             <option value="">Tất cả</option>
             {orderStatuses.map((item) => (
               <option key={item} value={item}>
-                {statusLabel(item)}
+                {adminOrderStatusLabel(item)}
               </option>
             ))}
           </select>
@@ -125,7 +125,7 @@ export const AdminOrdersView: React.FC<Props> = ({ onSelectOrder }) => {
             <option value="">Tất cả</option>
             {paymentStatuses.map((item) => (
               <option key={item} value={item}>
-                {statusLabel(item)}
+                {adminOrderStatusLabel(item)}
               </option>
             ))}
           </select>
@@ -184,10 +184,10 @@ export const AdminOrdersView: React.FC<Props> = ({ onSelectOrder }) => {
                 <tr key={order.order_id}>
                   <td className="px-4 py-3 font-mono font-semibold">{order.order_code}</td>
                   <td className="px-4 py-3">
-                    <StatusBadge status={order.order_status} />
+                    <OrderStatusBadge status={order.order_status} />
                   </td>
                   <td className="px-4 py-3">
-                    <StatusBadge status={order.payment_status} />
+                    <OrderStatusBadge status={order.payment_status} />
                   </td>
                   <td className="px-4 py-3 font-semibold">
                     {order.total.toLocaleString('vi-VN')}₫
@@ -212,7 +212,7 @@ export const AdminOrdersView: React.FC<Props> = ({ onSelectOrder }) => {
       )}
 
       {data && data.meta.total_pages > 1 && (
-        <Pagination meta={data.meta} loading={loading} onPage={setPage} />
+        <PaginationControls meta={data.meta} loading={loading} onPage={setPage} />
       )}
     </div>
   );

@@ -2,7 +2,7 @@ import { Link } from 'react-router-dom';
 import { APP_PATHS, categoryProductsPath } from '../../../routes/paths';
 import type { CategoryNode } from '../model/categoryTree';
 import { CategoryLinks } from './CategoryLinks';
-import { QueryFeedback } from '../../../shared/ui/storefront/QueryFeedback';
+import { QueryFeedback } from '../../../shared/components/QueryFeedback';
 
 interface Props {
   nodes: readonly CategoryNode[];
@@ -19,7 +19,7 @@ export function CategoryMegaMenu({ nodes, loading, error, onRetry, onNavigate }:
         <Link to={APP_PATHS.catalog} onClick={onNavigate} className="category-mega-all">
           Tất cả sản phẩm <span aria-hidden="true">↗</span>
         </Link>
-        <QueryFeedback loading={loading} error={error} onRetry={onRetry} />
+        <QueryFeedback variant="storefront" loading={loading} error={error} onRetry={onRetry} />
         {!loading &&
           !error &&
           (nodes.length ? (

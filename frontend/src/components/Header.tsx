@@ -1,14 +1,14 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useCart } from '../features/cart/hooks/useCart';
-import { useToast } from '../shared/ui/toast/useToast';
+import { useToast } from '../shared/components/toast/useToast';
 import { useAuthSession } from '../features/auth/session/useAuthSession';
 
 import { StorefrontIcon } from './StorefrontIcon';
 import { APP_PATHS } from '../routes/paths';
 import { CategoryNavigation } from '../features/catalog/components/CategoryNavigation';
 import { HeaderSearch } from '../features/catalog/components/HeaderSearch';
-import { LogoutButton } from '../shared/ui/storefront/LogoutButton';
+import { LogoutButton } from '../features/auth/components/LogoutButton';
 
 const navItems = [
   {

@@ -1,8 +1,8 @@
-import { LogoutButton } from '../shared/ui/storefront/LogoutButton';
+import { LogoutButton } from '../features/auth/components/LogoutButton';
 import { useContext } from 'react';
 import { DirtyFormContext } from '../shared/admin/dirtyFormContext';
 import { AdminIcon } from '../shared/admin/AdminIcon';
-import '../shared/admin/admin.css';
+import '../shared/styles/admin.css';
 import React from 'react';
 import { Link, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { ADMIN_PATHS, APP_PATHS, getAdminPath, resolveAdminRoute } from '../routes/paths';

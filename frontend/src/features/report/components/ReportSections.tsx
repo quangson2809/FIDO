@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom';
-import { QueryFeedback } from '../../../shared/admin/QueryFeedback';
+import { QueryFeedback } from '../../../shared/components/QueryFeedback';
 import type { ApiClientError } from '../../../services/http/apiError';
-import { statusLabel } from '../../../shared/admin/statusLabels';
+import { adminOrderStatusLabel } from '../../orders/model/orderLabels';
 import type {
   ReportOverviewDto,
   SalesTrendDto,
@@ -150,7 +150,7 @@ export function OrdersSection({
                 <th>Kỳ bắt đầu</th>
                 <th>Tổng đơn</th>
                 {reportStatuses.map((status) => (
-                  <th key={status}>{statusLabel(status)}</th>
+                  <th key={status}>{adminOrderStatusLabel(status)}</th>
                 ))}
               </tr>
             </thead>

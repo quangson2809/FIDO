@@ -1,6 +1,6 @@
 import React, { useCallback, useState } from 'react';
-import { Pagination } from '../../shared/admin/Pagination';
-import { QueryFeedback } from '../../shared/admin/QueryFeedback';
+import { PaginationControls } from '../../shared/components/PaginationControls';
+import { QueryFeedback } from '../../shared/components/QueryFeedback';
 import { useRemoteQuery } from '../../shared/hooks/useRemoteQuery';
 import { catalogService } from '../../features/catalog/api/service';
 import { adminProductService } from '../../features/catalog/api/adminService';
@@ -209,7 +209,7 @@ export const AdminProductsView: React.FC<AdminProductsViewProps> = ({
           onEdit={(id) => openProduct(id, true)}
         />
       )}
-      <Pagination meta={pagination} loading={list.loading} onPage={setPage} />
+      <PaginationControls meta={pagination} loading={list.loading} onPage={setPage} />
       {lastCreatedId !== null && (
         <div className="flex items-center gap-3 border border-[#C8DDCC] bg-[#EEF6EE] p-3 text-sm">
           <span>Sản phẩm #{lastCreatedId} đã được tạo.</span>

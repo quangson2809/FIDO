@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { adminProductDetailPath } from '../../../routes/paths';
 import type { AdminProductDetailDto, AdminProductRelationDto, ProductImageDto } from '../types';
 import { resolveImageUrl } from '../../../services/media/imageUrl';
-import { StatusBadge } from '../../../shared/admin/StatusBadge';
+import { ProductStatusBadge } from './ProductStatusBadge';
 
 const displayMoney = (value: number | null): string =>
   value === null ? '—' : value.toLocaleString('vi-VN') + '₫';
@@ -38,7 +38,7 @@ const RelationCard: React.FC<{
           <p className="text-[10px] font-bold uppercase tracking-wider text-[#606863]">
             {isParent ? 'Sản phẩm cha' : 'Sản phẩm con'} #{relation.product_id}
           </p>
-          <StatusBadge status={relation.status} />
+          <ProductStatusBadge status={relation.status} />
         </div>
         <div>
           <h4 className="break-words text-sm font-bold">{relation.name ?? relation.sku}</h4>

@@ -1,9 +1,9 @@
 import { OrderOperationsPanel } from '../../features/orders/components/OrderOperationsPanel';
-import { StatusBadge } from '../../shared/admin/StatusBadge';
+import { OrderStatusBadge } from '../../features/orders/components/OrderStatusBadge';
 import { OrderProgress } from '../../features/orders/components/OrderProgress';
-import { useToast } from '../../shared/ui/toast/useToast';
+import { useToast } from '../../shared/components/toast/useToast';
 import { formatVietnamDateTime } from '../../shared/time/formatVietnamDateTime';
-import { statusLabel } from '../../shared/admin/statusLabels';
+import { adminOrderStatusLabel } from '../../features/orders/model/orderLabels';
 import { useDirtyForm } from '../../shared/admin/dirtyFormContext';
 import React, { useEffect, useState } from 'react';
 import { profileService } from '../../features/auth/api/profileService';
@@ -199,9 +199,9 @@ export const AdminOrderDetailView: React.FC<Props> = ({ orderId, onBack }) => {
         </div>
         <div className="text-right">
           <span className="inline-block bg-[#FAF4DF] px-3 py-2 text-xs font-bold">
-            <StatusBadge status={order.order_status} />
+            <OrderStatusBadge status={order.order_status} />
           </span>
-          <p className="mt-2 text-xs">Thanh toán: {statusLabel(order.payment.payment_status)}</p>
+          <p className="mt-2 text-xs">Thanh toán: {adminOrderStatusLabel(order.payment.payment_status)}</p>
         </div>
       </div>
 

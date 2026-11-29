@@ -1,12 +1,12 @@
 import { StocktakePanel } from '../../features/inventory/components/StocktakePanel';
-import { Pagination } from '../../shared/admin/Pagination';
+import { PaginationControls } from '../../shared/components/PaginationControls';
 import { Link, useLocation } from 'react-router-dom';
 import { formatVietnamDateTime } from '../../shared/time/formatVietnamDateTime';
-import { statusLabel } from '../../shared/admin/statusLabels';
+import { inventoryStatusLabel } from '../../features/inventory/model/inventoryLabels';
 import { useDirtyForm } from '../../shared/admin/dirtyFormContext';
 import { useCallback } from 'react';
 import { useRemoteQuery } from '../../shared/hooks/useRemoteQuery';
-import { QueryFeedback } from '../../shared/admin/QueryFeedback';
+import { QueryFeedback } from '../../shared/components/QueryFeedback';
 import React, { useState } from 'react';
 import { inventoryAdminService } from '../../features/inventory/api/adminService';
 import { getApiErrorMessage } from '../../services/http/apiError';
@@ -232,7 +232,7 @@ export const AdminInventoryView: React.FC<{
         </section>
 
         {meta && meta.total_pages > 1 && (
-          <Pagination meta={meta} loading={loading} onPage={changePage} />
+          <PaginationControls meta={meta} loading={loading} onPage={changePage} />
         )}
 
         {canWrite && selected && (
@@ -307,7 +307,7 @@ export const AdminInventoryView: React.FC<{
             <option value="">Tất cả loại</option>
             {transactionTypes.map((item) => (
               <option key={item} value={item}>
-                {statusLabel(item)}
+                {inventoryStatusLabel(item)}
               </option>
             ))}
           </select>
@@ -338,7 +338,7 @@ export const AdminInventoryView: React.FC<{
                     <p className="text-xs">{formatVietnamDateTime(tx.created_at)}</p>
                   </td>
                   <td className="px-4 py-3">Sản phẩm #{tx.product_id}<p className="text-xs text-[#606863]">Kho #{tx.warehouse_id}</p></td>
-                  <td className="px-4 py-3">{statusLabel(tx.transaction_type)}</td>
+                  <td className="px-4 py-3">{inventoryStatusLabel(tx.transaction_type)}</td>
                   <td className="px-4 py-3 text-right font-bold">
                     {tx.quantity_delta > 0 ? '+' : ''}
                     {tx.quantity_delta}
@@ -357,7 +357,7 @@ export const AdminInventoryView: React.FC<{
           </table>
         </div>
         {transactionMeta && transactionMeta.total_pages > 1 && (
-          <Pagination meta={transactionMeta} loading={history.loading} onPage={setTransactionPage} />
+          <PaginationControls meta={transactionMeta} loading={history.loading} onPage={setTransactionPage} />
         )}
 
     </section>

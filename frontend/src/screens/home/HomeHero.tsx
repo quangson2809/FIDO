@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { StorefrontIcon } from '../../components/StorefrontIcon';
-import { StorefrontImage } from '../../shared/ui/storefront/StorefrontImage';
+import { ImageWithFallback } from '../../shared/components/ImageWithFallback';
 
 const slides = [
   {
@@ -142,7 +142,7 @@ export function HomeHero() {
                     : 'pointer-events-none absolute inset-0 opacity-0 transition-opacity duration-700 ease-in-out motion-reduce:transition-none'
                 }
               >
-                <StorefrontImage
+                <ImageWithFallback
                   src={slide.src}
                   alt={slide.alt}
                   loading={index === 0 ? 'eager' : 'lazy'}

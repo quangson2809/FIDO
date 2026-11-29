@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { adminCatalogMetaService } from '../../features/catalog/api/adminCatalogMetaService';
 import type { AdminCatalogMetaDto } from '../../features/catalog/types';
-import { Modal } from '../../shared/admin/Modal';
+import { Modal } from '../../shared/components/DialogPanels';
 import { getApiErrorMessage } from '../../services/http/apiError';
 
 type Tab = 'categories' | 'brands';

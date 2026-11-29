@@ -1,12 +1,13 @@
+import { PageHeader } from '../../shared/components/PageHeader';
 import { useAuthSession } from '../../features/auth/session/useAuthSession';
 import { canWriteAdminModule } from '../../features/auth/session/adminAccessPolicy';
 import { getApiErrorMessage } from '../../services/http/apiError';
 import { formatVietnamDateTime } from '../../shared/time/formatVietnamDateTime';
-import { statusLabel } from '../../shared/admin/statusLabels';
+import { accountStatusLabel } from '../../features/adminAccess/model/accountLabels';
 import { useRemoteQuery } from '../../shared/hooks/useRemoteQuery';
-import { QueryFeedback } from '../../shared/admin/QueryFeedback';
-import { Pagination } from '../../shared/admin/Pagination';
-import { Modal } from '../../shared/admin/Modal';
+import { QueryFeedback } from '../../shared/components/QueryFeedback';
+import { PaginationControls } from '../../shared/components/PaginationControls';
+import { Modal } from '../../shared/components/DialogPanels';
 import React, { useCallback, useState } from 'react';
 import { adminAccessService } from '../../features/adminAccess/api/service';
 
@@ -44,15 +45,12 @@ export const AdminCustomersView: React.FC<AdminCustomersViewProps> = ({
 
   return (
     <section className="space-y-6">
-      <header>
-        <p className="text-xs font-bold uppercase tracking-[0.2em] text-[#1B5038]">
-          Tài khoản khách hàng
-        </p>
-        <h1 className="mt-1 font-serif text-3xl text-[#0B2419]">Khách hàng</h1>
-        <p className="mt-2 max-w-3xl text-sm text-[#606863]">
-          Tra cứu thông tin liên hệ, địa chỉ và lịch sử mua hàng của khách hàng.
-        </p>
-      </header>
+      <PageHeader
+        eyebrow="Tài khoản khách hàng"
+        title="Khách hàng"
+        titleClassName="text-[#0B2419]"
+        description="Tra cứu thông tin liên hệ, địa chỉ và lịch sử mua hàng của khách hàng."
+      />
 
       <form
         onSubmit={(event) => {
@@ -70,10 +68,7 @@ export const AdminCustomersView: React.FC<AdminCustomersViewProps> = ({
           placeholder="Tìm theo số điện thoại hoặc email"
           className="min-w-0 flex-1 border border-[#D9DDD6] bg-white px-3 py-2 text-sm"
         />
-        <button
-          type="submit"
-          className="action-primary"
-        >
+        <button type="submit" className="action-primary">
           Tìm
         </button>
       </form>
@@ -129,7 +124,7 @@ export const AdminCustomersView: React.FC<AdminCustomersViewProps> = ({
         </table>
       </div>
 
-      <Pagination meta={list.data?.meta} loading={loading} onPage={setPage} />
+      <PaginationControls meta={list.data?.meta} loading={loading} onPage={setPage} />
       {detailId && <CustomerDetail key={detailId} customerId={detailId} onClose={closeDetail} />}
     </section>
   );
@@ -142,12 +137,22 @@ function CustomerDetail({ customerId, onClose }: { customerId: number; onClose: 
   const detail = query.data;
   const { profile, permissionCodes } = useAuthSession();
   const canWrite = canWriteAdminModule('customers', profile, permissionCodes);
-  const [reason, setReason] = useState(''); const [busy, setBusy] = useState(false); const [error, setError] = useState<string | null>(null);
+  const [reason, setReason] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
   const change = async (status: 'ACTIVE' | 'LOCKED') => {
-    if (busy || !reason.trim()) return; setBusy(true); setError(null);
-    try { await adminAccessService.changeCustomerStatus(customerId, status, reason.trim()); setReason(''); query.reload(); }
-    catch (cause: unknown) { setError(getApiErrorMessage(cause, 'Không thể đổi trạng thái khách hàng.')); }
-    finally { setBusy(false); }
+    if (busy || !reason.trim()) return;
+    setBusy(true);
+    setError(null);
+    try {
+      await adminAccessService.changeCustomerStatus(customerId, status, reason.trim());
+      setReason('');
+      query.reload();
+    } catch (cause: unknown) {
+      setError(getApiErrorMessage(cause, 'Không thể đổi trạng thái khách hàng.'));
+    } finally {
+      setBusy(false);
+    }
   };
   return (
     <Modal title="Hồ sơ khách hàng" onClose={onClose}>
@@ -156,9 +161,36 @@ function CustomerDetail({ customerId, onClose }: { customerId: number; onClose: 
         <div className="space-y-4">
           <h3>{detail.account.phone}</h3>
           <p>{detail.account.email ?? 'Không có email'}</p>
-          <p>Trạng thái: {statusLabel(detail.account.status)}</p>
+          <p>Trạng thái: {accountStatusLabel(detail.account.status)}</p>
           {error && <p role="alert">{error}</p>}
-          {canWrite && <fieldset disabled={busy} className="space-y-3"><label>Lý do khóa / mở khóa<textarea className="field-input" required maxLength={500} value={reason} onChange={e => setReason(e.target.value)} /></label><button type="button" className="action-secondary" disabled={!reason.trim() || !['ACTIVE', 'LOCKED'].includes(detail.account.status)} onClick={() => void change(detail.account.status === 'LOCKED' ? 'ACTIVE' : 'LOCKED')}>{busy ? 'Đang xử lý…' : detail.account.status === 'LOCKED' ? 'Mở khóa tài khoản' : 'Khóa tài khoản'}</button></fieldset>}
+          {canWrite && (
+            <fieldset disabled={busy} className="space-y-3">
+              <label>
+                Lý do khóa / mở khóa
+                <textarea
+                  className="field-input"
+                  required
+                  maxLength={500}
+                  value={reason}
+                  onChange={(e) => setReason(e.target.value)}
+                />
+              </label>
+              <button
+                type="button"
+                className="action-secondary"
+                disabled={!reason.trim() || !['ACTIVE', 'LOCKED'].includes(detail.account.status)}
+                onClick={() =>
+                  void change(detail.account.status === 'LOCKED' ? 'ACTIVE' : 'LOCKED')
+                }
+              >
+                {busy
+                  ? 'Đang xử lý…'
+                  : detail.account.status === 'LOCKED'
+                    ? 'Mở khóa tài khoản'
+                    : 'Khóa tài khoản'}
+              </button>
+            </fieldset>
+          )}
           <h3>Địa chỉ</h3>
           {detail.addresses.length ? (
             detail.addresses.map((address) => (
@@ -171,7 +203,7 @@ function CustomerDetail({ customerId, onClose }: { customerId: number; onClose: 
           {detail.orders.length ? (
             detail.orders.map((order) => (
               <p key={order.order_id}>
-                {order.order_code} · {statusLabel(order.order_status)} ·{' '}
+                {order.order_code} · {accountStatusLabel(order.order_status)} ·{' '}
                 {order.total.toLocaleString('vi-VN')}₫
               </p>
             ))

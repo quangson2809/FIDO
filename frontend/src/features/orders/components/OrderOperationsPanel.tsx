@@ -2,7 +2,7 @@ import { useCallback, useRef, useState, type FormEvent } from 'react';
 import { adminOrderService } from '../api/adminService';
 import type { AdminOrderDetailDto } from '../types';
 import { useRemoteQuery } from '../../../shared/hooks/useRemoteQuery';
-import { QueryFeedback } from '../../../shared/admin/QueryFeedback';
+import { QueryFeedback } from '../../../shared/components/QueryFeedback';
 import { getApiErrorMessage } from '../../../services/http/apiError';
 import { formatVietnamDateTime } from '../../../shared/time/formatVietnamDateTime';
 export function OrderOperationsPanel({ order, canReceive }: { order: AdminOrderDetailDto; canReceive: boolean }) {

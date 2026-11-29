@@ -4,7 +4,7 @@ import { Navigate, Outlet, Route, Routes, useLocation } from 'react-router-dom';
 import { Footer } from '../../components/Footer';
 import { Header } from '../../components/Header';
 import { useAuthSession } from '../../features/auth/session/useAuthSession';
-import { QueryFeedback } from '../../shared/ui/storefront/QueryFeedback';
+import { QueryFeedback } from '../../shared/components/QueryFeedback';
 import { ADMIN_PRODUCT_CREATE_PATH, ADMIN_DETAIL_PATHS, ADMIN_PATHS, APP_PATHS, toAdminChildPath } from '../../routes/paths';
 
 const AccountRecoveryScreen = lazy(() => import('../../screens/AccountRecoveryScreen').then(module => ({ default: module.AccountRecoveryScreen })));
@@ -148,7 +148,7 @@ const RequireAuthenticated: React.FC<{ children: ReactNode }> = ({ children }) =
   if (status === 'checking')
     return sessionError ? (
       <div className="mx-auto max-w-xl p-6">
-        <QueryFeedback
+        <QueryFeedback variant="storefront"
           error={sessionError}
           onRetry={() => {
             void refreshProfile().catch(() => undefined);
@@ -179,7 +179,7 @@ const RequireAdmin: React.FC<{ children: ReactNode }> = ({ children }) => {
     if (sessionError)
       return (
         <div className="mx-auto max-w-xl p-6">
-          <QueryFeedback
+          <QueryFeedback variant="storefront"
             error={sessionError}
             onRetry={() => {
               void refreshProfile().catch(() => undefined);

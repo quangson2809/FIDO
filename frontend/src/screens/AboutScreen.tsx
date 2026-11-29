@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { StorefrontIcon } from '../components/StorefrontIcon';
 import { APP_PATHS } from '../routes/paths';
-import './about.css';
+import '../features/content/styles/about.css';
 
 const values = [
   {

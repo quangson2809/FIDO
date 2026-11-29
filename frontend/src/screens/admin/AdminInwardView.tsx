@@ -1,10 +1,10 @@
 import { ReceiptCorrectionPanel } from '../../features/inventory/components/ReceiptCorrectionPanel';
-import { StatusBadge } from '../../shared/admin/StatusBadge';
+import { InventoryStatusBadge } from '../../features/inventory/components/InventoryStatusBadge';
 import { useSearchParams } from 'react-router-dom';
-import { Pagination } from '../../shared/admin/Pagination';
-import { statusLabel } from '../../shared/admin/statusLabels';
+import { PaginationControls } from '../../shared/components/PaginationControls';
+import { inventoryStatusLabel } from '../../features/inventory/model/inventoryLabels';
 import { useRemoteQuery } from '../../shared/hooks/useRemoteQuery';
-import { QueryFeedback } from '../../shared/admin/QueryFeedback';
+import { QueryFeedback } from '../../shared/components/QueryFeedback';
 import { useDirtyForm } from '../../shared/admin/dirtyFormContext';
 import React, { useCallback, useState } from 'react';
 import { ActiveSupplierPicker } from '../../features/inventory/components/ActiveSupplierPicker';
@@ -167,7 +167,7 @@ export const AdminInwardView: React.FC<{
         <section className="min-w-0 space-y-4">
           <select aria-label="Trạng thái phiếu nhập" value={status} onChange={(event) => { setPage(1); setStatus(event.target.value); }} className="border border-[#D9DDD6] bg-white px-3 py-2 text-sm">
             <option value="">Tất cả trạng thái</option>
-            {statuses.map((item) => <option key={item} value={item}>{statusLabel(item)}</option>)}
+            {statuses.map((item) => <option key={item} value={item}>{inventoryStatusLabel(item)}</option>)}
           </select>
           <div className="overflow-x-auto rounded-lg border border-[#E2E5DE] bg-white">
             {list.loading ? <div className="p-10 text-center text-sm">Đang tải...</div> : list.error ? null : receipts.length === 0 ? (
@@ -180,19 +180,19 @@ export const AdminInwardView: React.FC<{
                   <td className="px-4 py-3"><strong className="font-mono">{receipt.receipt_code}</strong><p className="text-xs text-[#606863]">#{receipt.receipt_id}</p></td>
                   <td className="px-4 py-3">{suppliers.find((supplier) => supplier.supplier_id === receipt.supplier_id)?.name ?? 'Nhà cung cấp #' + receipt.supplier_id}</td>
                   <td className="px-4 py-3">{formatVietnamDateTime(receipt.created_at)}</td>
-                  <td className="px-4 py-3 font-bold"><StatusBadge status={receipt.receipt_status} /></td>
+                  <td className="px-4 py-3 font-bold"><InventoryStatusBadge status={receipt.receipt_status} /></td>
                   <td className="px-4 py-3 text-right"><button type="button" disabled={saving} onClick={() => void openDetail(receipt.receipt_id)} className="action-secondary">Chi tiết</button></td>
                 </tr>)}
               </tbody></table>
             )}
           </div>
-          <Pagination meta={meta} loading={list.loading} onPage={setPage} />
+          <PaginationControls meta={meta} loading={list.loading} onPage={setPage} />
         </section>
 
         <aside className="min-w-0 rounded-lg border border-[#E2E5DE] bg-white p-5">
           <div className="flex items-center justify-between gap-3">
             <div><h2 className="font-serif text-xl font-bold">{selected?.receipt_code ?? (canWrite ? 'Tạo phiếu nháp' : 'Chi tiết phiếu nhập')}</h2>
-              {selected && <p className="mt-1 text-xs font-bold">{statusLabel(selected.receipt_status)}</p>}</div>
+              {selected && <p className="mt-1 text-xs font-bold">{inventoryStatusLabel(selected.receipt_status)}</p>}</div>
             {selected && canWrite && <button type="button" disabled={saving} onClick={() => { if (canDiscard()) resetDraftForm(); }} className="action-secondary">Phiếu mới</button>}
           </div>
           {canWrite || selected ? (

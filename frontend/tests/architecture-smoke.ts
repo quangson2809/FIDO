@@ -332,10 +332,11 @@ assert.equal(
   'backend UTC timestamps without offset must not use browser timezone',
 );
 assert.equal(formatVietnamDateTime('invalid'), '—');
-const { statusLabel } = await import('../src/shared/admin/statusLabels');
+const { adminOrderStatusLabel: statusLabel } = await import('../src/features/orders/model/orderLabels');
+const { productStatusLabel } = await import('../src/features/catalog/model/productLabels');
 assert.equal(statusLabel('PENDING'), 'Chờ xác nhận');
 assert.equal(statusLabel('REFUNDED'), 'Đã hoàn tiền');
-assert.equal(statusLabel('DRAFT'), 'Bản nháp');
+assert.equal(productStatusLabel('DRAFT'), 'Bản nháp');
 
 const { sameCheckoutQuote } = await import('../src/features/orders/model/sameCheckoutQuote');
 const confirmedQuote = {

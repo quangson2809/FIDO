@@ -1,4 +1,7 @@
-export function ListSearch({
+import { Input } from '../ui/input';
+import { Label } from '../ui/label';
+import { Button } from '../ui/button';
+export function SearchBar({
   label,
   value,
   onChange,
@@ -11,19 +14,20 @@ export function ListSearch({
 }) {
   return (
     <div className="flex flex-wrap items-end gap-3">
-      <label className="min-w-0 flex-1 space-y-1">
+      <Label className="min-w-0 flex-1 space-y-1">
         <span className="block text-sm font-semibold">{label}</span>
-        <input
+        <Input
+          variant="plain"
           type="search"
           value={value}
           onChange={(event) => onChange(event.target.value)}
           className="w-full"
         />
-      </label>
+      </Label>
       {value && (
-        <button type="button" onClick={() => onChange('')} className="action-secondary">
+        <Button type="button" onClick={() => onChange('')} variant="secondary">
           Xóa tìm kiếm
-        </button>
+        </Button>
       )}
       <p role="status" className="py-3 text-sm text-[#606863]">
         {count} kết quả

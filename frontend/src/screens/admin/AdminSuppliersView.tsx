@@ -1,11 +1,11 @@
-import { StatusBadge } from '../../shared/admin/StatusBadge';
-import { Pagination } from '../../shared/admin/Pagination';
-import { Modal } from '../../shared/admin/Modal';
-import { statusLabel } from '../../shared/admin/statusLabels';
+import { InventoryStatusBadge } from '../../features/inventory/components/InventoryStatusBadge';
+import { PaginationControls } from '../../shared/components/PaginationControls';
+import { Modal } from '../../shared/components/DialogPanels';
+import { inventoryStatusLabel } from '../../features/inventory/model/inventoryLabels';
 import { useDirtyForm } from '../../shared/admin/dirtyFormContext';
 import React, { useCallback, useState } from 'react';
 import { useRemoteQuery } from '../../shared/hooks/useRemoteQuery';
-import { QueryFeedback } from '../../shared/admin/QueryFeedback';
+import { QueryFeedback } from '../../shared/components/QueryFeedback';
 import { inventoryAdminService } from '../../features/inventory/api/adminService';
 import type { SupplierCreateInput, SupplierDto, SupplierStatus } from '../../features/inventory/types';
 import { getApiErrorMessage } from '../../services/http/apiError';
@@ -90,7 +90,7 @@ export const AdminSuppliersView: React.FC<{
             <div><dt>Mã nhà cung cấp</dt><dd className="font-mono">{detail.code}</dd></div>
             <div><dt>Điện thoại</dt><dd>{detail.phone ?? '—'}</dd></div>
             <div><dt>Email</dt><dd>{detail.email ?? '—'}</dd></div>
-            <div><dt>Trạng thái</dt><dd><StatusBadge status={detail.status} /></dd></div>
+            <div><dt>Trạng thái</dt><dd><InventoryStatusBadge status={detail.status} /></dd></div>
           </dl>
         </Modal>
       )}
@@ -115,8 +115,8 @@ export const AdminSuppliersView: React.FC<{
           onChange={(event) => { setPage(1); setStatus(event.target.value as SupplierStatus | ''); }}
           className="border border-[#D9DDD6] px-3 py-2 text-sm">
           <option value="">Tất cả trạng thái</option>
-          <option value="ACTIVE">{statusLabel('ACTIVE')}</option>
-          <option value="INACTIVE">{statusLabel('INACTIVE')}</option>
+          <option value="ACTIVE">{inventoryStatusLabel('ACTIVE')}</option>
+          <option value="INACTIVE">{inventoryStatusLabel('INACTIVE')}</option>
         </select>
         <button className="action-primary">Tìm</button>
       </form>
@@ -147,8 +147,8 @@ export const AdminSuppliersView: React.FC<{
               <label className="space-y-1"><span className="text-xs font-semibold">Trạng thái</span>
                 <select required value={form.status} onChange={(event) => setField('status', event.target.value as SupplierStatus)}
                   className="w-full border border-[#D9DDD6] px-3 py-2 text-sm">
-                  <option value="ACTIVE">{statusLabel('ACTIVE')}</option>
-                  <option value="INACTIVE">{statusLabel('INACTIVE')}</option>
+                  <option value="ACTIVE">{inventoryStatusLabel('ACTIVE')}</option>
+                  <option value="INACTIVE">{inventoryStatusLabel('INACTIVE')}</option>
                 </select>
               </label>
             </div>
@@ -173,7 +173,7 @@ export const AdminSuppliersView: React.FC<{
                   <td className="px-4 py-3 font-mono">{supplier.code}</td>
                   <td className="px-4 py-3"><strong>{supplier.name}</strong><p className="text-xs text-[#606863]">#{supplier.supplier_id}</p></td>
                   <td className="px-4 py-3 text-xs">{supplier.phone ?? '—'}<br />{supplier.email ?? '—'}</td>
-                  <td className="px-4 py-3 font-bold"><StatusBadge status={supplier.status} /></td>
+                  <td className="px-4 py-3 font-bold"><InventoryStatusBadge status={supplier.status} /></td>
                   <td className="px-4 py-3 text-right">
                     <button type="button" className="action-secondary" onClick={() => setDetail(supplier)}>Chi tiết</button>
                     {canWrite && <button type="button" onClick={() => startEdit(supplier)} className="ml-2 action-secondary">Sửa</button>}
@@ -185,7 +185,7 @@ export const AdminSuppliersView: React.FC<{
         )}
       </div>
       {meta && meta.total_pages > 1 && (
-        <Pagination meta={meta} loading={list.loading} onPage={setPage} />
+        <PaginationControls meta={meta} loading={list.loading} onPage={setPage} />
       )}
     </div>
   );

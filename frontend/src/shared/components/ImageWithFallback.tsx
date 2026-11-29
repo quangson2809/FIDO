@@ -26,6 +26,6 @@ function ImageContent({ src, alt, className = '', loading = 'lazy' }: Props) {
     </span>
   );
 }
-export function StorefrontImage(props: Props) {
+export function ImageWithFallback(props: Props) {
   return <ImageContent key={props.src ?? ''} {...props} />;
 }

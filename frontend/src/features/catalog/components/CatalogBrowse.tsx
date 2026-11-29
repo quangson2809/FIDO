@@ -4,7 +4,7 @@ import { CatalogFiltersPanel, CatalogProductGrid } from './CatalogBrowseSections
 import { useCatalogBrowse } from '../hooks/useCatalogBrowse';
 import { catalogFilterLabel, filterKeys, filterLabels } from '../model/catalogQuery';
 import type { useCatalogMetadata } from '../hooks/useCatalogMetadata';
-import { StorefrontDialog } from '../../../shared/ui/storefront/StorefrontDialog';
+import { StorefrontDialog } from '../../../shared/components/DialogPanels';
 import { StorefrontIcon } from '../../../components/StorefrontIcon';
 import { productDetailPath } from '../../../routes/paths';
 

@@ -1,6 +1,7 @@
+import { Card } from '../../../shared/ui/card';
 import { useCallback, useRef, useState, type FormEvent } from 'react';
 import { useRemoteQuery } from '../../../shared/hooks/useRemoteQuery';
-import { QueryFeedback } from '../../../shared/admin/QueryFeedback';
+import { QueryFeedback } from '../../../shared/components/QueryFeedback';
 import { formatVietnamDateTime } from '../../../shared/time/formatVietnamDateTime';
 import { getApiErrorMessage } from '../../../services/http/apiError';
 import { operationsService } from '../api/operationsService';
@@ -27,7 +28,7 @@ export function StocktakePanel({ rows, canWrite, onChanged }: { rows: InventoryR
     catch (cause: unknown) { setError(getApiErrorMessage(cause, 'Không thể xác nhận. Kiểm kê phải được thực hiện lại nếu có biến động tồn.')); }
     finally { pending.current = false; setBusy(false); }
   };
-  return <section className="space-y-4 border bg-white p-5" aria-label="Kiểm kê hàng thực tế">
+  return <Card asChild><section className="space-y-4" aria-label="Kiểm kê hàng thực tế">
     <h2 className="font-serif text-2xl">Kiểm kê hàng thực tế</h2><p className="text-sm">Nhập số đã đếm ở kho, không sao chép số hệ thống. Lưu bản nháp trước, rồi đối chiếu và xác nhận. Mọi biến động sau lúc đếm sẽ chặn xác nhận.</p>
     {error && <p role="alert" className="text-red-700">{error}</p>}
     <QueryFeedback loading={query.loading} error={query.error} onRetry={query.reload} />
@@ -51,5 +52,5 @@ export function StocktakePanel({ rows, canWrite, onChanged }: { rows: InventoryR
       {count.confirmed_by != null && <p>Xác nhận bởi #{count.confirmed_by} · {formatVietnamDateTime(count.confirmed_at)}</p>}
       {canWrite && count.status === 'DRAFT' && <div className="flex flex-wrap gap-3"><button type="button" className="action-primary" disabled={busy} onClick={() => void act(count.id, 'CONFIRM')}>Xác nhận kiểm kê #{count.id}</button><button type="button" className="action-secondary" disabled={busy} onClick={() => void act(count.id, 'CANCEL')}>Hủy kiểm kê #{count.id}</button></div>}
     </article>)}
-  </section>;
+  </section></Card>;
 }

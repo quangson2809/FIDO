@@ -2,9 +2,9 @@ import { useCallback, useState } from 'react';
 import { inventoryAdminService } from '../api/adminService';
 import type { InventoryRowDto } from '../types';
 import { useRemoteQuery } from '../../../shared/hooks/useRemoteQuery';
-import { Modal } from '../../../shared/admin/Modal';
-import { QueryFeedback } from '../../../shared/admin/QueryFeedback';
-import { Pagination } from '../../../shared/admin/Pagination';
+import { Modal } from '../../../shared/components/DialogPanels';
+import { QueryFeedback } from '../../../shared/components/QueryFeedback';
+import { PaginationControls } from '../../../shared/components/PaginationControls';
 
 export function ProductPicker({
   excludedIds,
@@ -78,7 +78,7 @@ export function ProductPicker({
           </button>
         ))}
       </div>
-      <Pagination meta={query.data?.meta} loading={query.loading} onPage={setPage} />
+      <PaginationControls meta={query.data?.meta} loading={query.loading} onPage={setPage} />
     </Modal>
   );
 }

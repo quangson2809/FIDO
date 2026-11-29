@@ -21,11 +21,11 @@ import {
 } from '../features/catalog/model/productFamilySelection';
 import { buildFamilyGallery } from '../features/catalog/model/productImageOrder';
 import { useAuthSession } from '../features/auth/session/useAuthSession';
-import { useToast } from '../shared/ui/toast/useToast';
+import { useToast } from '../shared/components/toast/useToast';
 import { getStorefrontErrorMessage } from '../services/http/storefrontError';
 import { normalizeApiError } from '../services/http/apiError';
-import { StorefrontDialog } from '../shared/ui/storefront/StorefrontDialog';
-import { StorefrontImage } from '../shared/ui/storefront/StorefrontImage';
+import { StorefrontDialog } from '../shared/components/DialogPanels';
+import { ImageWithFallback } from '../shared/components/ImageWithFallback';
 import { useRemoteQuery } from '../shared/hooks/useRemoteQuery';
 import { useCatalogMetadata } from '../features/catalog/hooks/useCatalogMetadata';
 import { categoryProductsPath, productDetailPath } from '../routes/paths';
@@ -325,7 +325,7 @@ export const ProductDetailScreen: React.FC = () => {
                 Đóng ảnh
               </button>
             </header>
-            <StorefrontImage
+            <ImageWithFallback
               src={gallery[activeImageIndex] ?? ''}
               alt={galleryName}
               loading="eager"

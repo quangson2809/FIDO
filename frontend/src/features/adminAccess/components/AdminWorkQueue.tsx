@@ -4,7 +4,7 @@ import { ADMIN_PATHS, adminOrderDetailPath } from '../../../routes/paths';
 import { adminOrderService } from '../../orders/api/adminService';
 import { inventoryAdminService } from '../../inventory/api/adminService';
 import { useRemoteQuery } from '../../../shared/hooks/useRemoteQuery';
-import { QueryFeedback } from '../../../shared/admin/QueryFeedback';
+import { QueryFeedback } from '../../../shared/components/QueryFeedback';
 
 function PendingOrders({ showAmounts }: { showAmounts: boolean }) {
   const query = useRemoteQuery(

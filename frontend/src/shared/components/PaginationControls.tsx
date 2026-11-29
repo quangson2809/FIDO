@@ -1,5 +1,7 @@
+import { Pagination } from '../ui/pagination';
+import { Button } from '../ui/button';
 import type { PaginationMeta } from '../../types/api';
-export function Pagination({
+export function PaginationControls({
   meta,
   loading,
   onPage,
@@ -10,28 +12,28 @@ export function Pagination({
 }) {
   if (!meta) return null;
   return (
-    <nav aria-label="Phân trang" className="admin-pagination">
+    <Pagination className="admin-pagination">
       <span>
         {meta.total} kết quả · Trang {meta.page} / {Math.max(1, meta.total_pages)}
       </span>
       <div>
-        <button
+        <Button
           type="button"
-          className="action-secondary"
+          variant="secondary"
           disabled={loading || meta.page <= 1}
           onClick={() => onPage(meta.page - 1)}
         >
           Trước
-        </button>
-        <button
+        </Button>
+        <Button
           type="button"
-          className="action-secondary"
+          variant="secondary"
           disabled={loading || meta.page >= meta.total_pages}
           onClick={() => onPage(meta.page + 1)}
         >
           Sau
-        </button>
+        </Button>
       </div>
-    </nav>
+    </Pagination>
   );
 }

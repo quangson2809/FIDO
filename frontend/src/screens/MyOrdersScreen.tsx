@@ -1,5 +1,5 @@
 import { StorefrontIcon } from '../components/StorefrontIcon';
-import { QueryFeedback } from '../shared/ui/storefront/QueryFeedback';
+import { QueryFeedback } from '../shared/components/QueryFeedback';
 import { customerOrderLabels, customerPaymentLabels } from '../features/orders/model/orderLabels';
 import { formatVietnamDateTime } from '../shared/time/formatVietnamDateTime';
 import React, { useEffect, useState } from 'react';
@@ -130,7 +130,7 @@ export const MyOrdersScreen: React.FC = () => {
             Đang tải đơn hàng...
           </div>
         ) : error ? (
-          <QueryFeedback error={error} onRetry={() => setRetry((value) => value + 1)} />
+          <QueryFeedback variant="storefront" error={error} onRetry={() => setRetry((value) => value + 1)} />
         ) : !orders || orders.items.length === 0 ? (
           <div className="border border-[#E8E9E3] bg-white px-6 py-16 text-center">
             <StorefrontIcon name="receipt_long" className="h-8 w-8 text-4xl text-[#687069]" />

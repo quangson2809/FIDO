@@ -3,7 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import type { OrderStatus } from '../../orders/types';
 import type { StatusCounts } from '../types';
 import { reportStatuses } from '../types';
-import { statusLabel } from '../../../shared/admin/statusLabels';
+import { adminOrderStatusLabel } from '../../orders/model/orderLabels';
 
 interface OrderStatusDonutProps {
   counts: StatusCounts;
@@ -83,7 +83,7 @@ export function OrderStatusDonut({ counts, getLink }: OrderStatusDonutProps) {
                 className={getLink ? 'cursor-pointer' : ''}
                 tabIndex={getLink ? 0 : undefined}
                 role={getLink ? 'button' : 'img'}
-                aria-label={`${statusLabel(status)}: ${count} đơn, ${percentage(count, total)}`}
+                aria-label={`${adminOrderStatusLabel(status)}: ${count} đơn, ${percentage(count, total)}`}
                 onMouseEnter={() => setFocused(status)}
                 onMouseLeave={() => setFocused(null)}
                 onFocus={() => setFocused(status)}
@@ -98,7 +98,7 @@ export function OrderStatusDonut({ counts, getLink }: OrderStatusDonutProps) {
                   }
                 }}
               >
-                <title>{`${statusLabel(status)}: ${count} đơn (${percentage(count, total)})`}</title>
+                <title>{`${adminOrderStatusLabel(status)}: ${count} đơn (${percentage(count, total)})`}</title>
               </circle>
             ))}
         </svg>
@@ -110,7 +110,7 @@ export function OrderStatusDonut({ counts, getLink }: OrderStatusDonutProps) {
             {percentage(selectedCount, total)}
           </span>
           <span className="max-w-28 text-[11px] text-[#59665E]">
-            {focused ? statusLabel(focused) : `${total.toLocaleString('vi-VN')} đơn trong kỳ`}
+            {focused ? adminOrderStatusLabel(focused) : `${total.toLocaleString('vi-VN')} đơn trong kỳ`}
           </span>
         </div>
       </div>
@@ -124,7 +124,7 @@ export function OrderStatusDonut({ counts, getLink }: OrderStatusDonutProps) {
                 aria-hidden="true"
               />
               <span className="min-w-0 flex-1 text-left text-xs text-[#424844]">
-                {statusLabel(status)}
+                {adminOrderStatusLabel(status)}
               </span>
               <span className="shrink-0 text-right text-xs font-semibold tabular-nums text-[#0B2419]">
                 {count.toLocaleString('vi-VN')} · {percentage(count, total)}

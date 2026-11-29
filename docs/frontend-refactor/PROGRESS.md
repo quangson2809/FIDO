@@ -1,128 +1,84 @@
 # FIDO — Frontend Refactor Progress
 
-**Repository:** `quangson2809/FIDO`  
-**Nhánh triển khai:** `refactor/frontend-architecture`  
-**Vị trí:** `docs/frontend-refactor/PROGRESS.md`  
-**Trạng thái:** NOT STARTED — mẫu checkpoint khởi tạo, chưa triển khai hay chạy test trong phiên bàn giao này.
+Repository: `quangson2809/FIDO` · Branch duy nhất: `refactor/frontend-architecture`.
+Hướng dẫn: [AGENTS](./AGENTS.md), [Context](./FIDO_FE_REFACTOR_CONTEXT.md), [Prompt](./FIDO_FE_REFACTOR_PROMPT.md).
 
-Tài liệu đi kèm: [Context](./FIDO_FE_REFACTOR_CONTEXT.md) · [Prompt](./FIDO_FE_REFACTOR_PROMPT.md) · [Frontend AGENTS](./AGENTS.md).
+## Checkpoint hiện tại
 
-## 1. Checkpoint hiện tại
+- Cập nhật: 2026-11-29, Asia/Ho_Chi_Minh.
+- Giai đoạn 1–4 DONE; tiếp theo giai đoạn 5, lần lượt từng feature.
+- Baseline/HEAD trước refactor: `5b3b76fea4eae68d50baf77643cca0576423b7e3`.
+- Worktree sạch khi bắt đầu; thay đổi hiện tại thuộc nhiệm vụ này. Chưa push refactor.
+- Skills đã đọc/áp dụng: frontend-engineering, frontend-react, frontend-ui, cloud-environment-runtime.
+- Source thực tế có OTP và initial stock trong tạo sản phẩm; bảo toàn source này, không hồi sinh nghiệp vụ lịch sử.
 
-| Thông tin | Giá trị |
-|---|---|
-| Giai đoạn hiện tại | 1 — Kiểm kê giao diện hiện tại |
-| Trạng thái | NOT STARTED |
-| Cập nhật gần nhất (ngày/giờ, múi giờ) | Chưa cập nhật bởi Codex |
-| Branch thực tế | Chưa xác minh trong môi trường Codex |
-| Baseline HEAD SHA | Chưa xác minh |
-| HEAD hiện tại | Chưa xác minh |
-| Worktree / thay đổi có sẵn | Chưa kiểm tra |
-| Remote / push | Chưa thực hiện trong nhiệm vụ này |
-| CI cho HEAD hiện tại | Chưa kiểm chứng |
-| Skill đã sử dụng | Chưa có |
-| Baseline UI / test evidence | Chưa tạo |
+## Bảy giai đoạn
 
-**Bàn giao Git:** Nhánh này được tạo từ `demo1` sau fast-forward đến `594a281a8d9471734c5808f3caa599f16998e0d9`. CI Backend và Frontend tại SHA nguồn này đều thành công; đây không phải kết quả kiểm thử refactor. Codex phải xác minh lại HEAD/worktree và thiết lập baseline mới.
+| Giai đoạn | Trạng thái | Bằng chứng |
+|---|---|---|
+| 1. Inventory/baseline | DONE | ARCHITECTURE.md; 168 TS/TSX, 35 screen; baseline test, 102 captures |
+| 2. Design system | DONE | shared/styles, semantic alias, TS/Vite @, components.json; build/lint/render + 24 visual |
+| 3. Primitives | DONE | Consumer thật admin/storefront; UI contract + actual shadcn Button/NativeSelect replacement PASS; 12 visual |
+| 4. Composites | DONE | FormField, QueryFeedback, SearchBar, PageHeader, PaginationControls, ImageWithFallback, DialogPanels, toast; không import feature/app; gate bên dưới |
+| 5. Business components | NOT STARTED | Bắt đầu Auth/Profile/Cart, Catalog, Checkout/Orders, Inventory, Access, Promotion, Content/Home, Report/Dashboard |
+| 6. Page/layout/routing | NOT STARTED | Chuyển ownership, admin lazy boundaries, dependency checker |
+| 7. Final verification/CI | NOT STARTED | Full FE gates + visual + final review/push/CI đúng SHA |
 
-**Bước tiếp theo:** đọc hướng dẫn repository, hai tài liệu yêu cầu và source thực tế; kiểm tra nhánh/HEAD/worktree, khám phá skill; kiểm kê UI và thiết lập baseline theo giai đoạn 1 trong PROMPT.
+## Coverage
 
-## 2. Quy tắc cập nhật
+| Khu vực | Hiện trạng triển khai | Việc còn lại |
+|---|---|---|
+| Shared/style | Token/cascade và primitive/composite hoàn thành; không còn shared status mapping/auth import | Audit consumer toàn bộ, boundary checker, cleanup |
+| Auth/Profile/Cart | PasswordOtpForm pilot, LogoutButton về auth, shared toast/dialog/images | Tách điều phối có ý nghĩa, migrate controls |
+| Catalog | Create FormField pilot, product Table primitive, domain labels | Form lifecycle/focus BASE-01, toàn bộ catalog consumer |
+| Checkout/Orders | Dialog/feedback/image/status mapping dùng shared | Checkout ownership/hook, UI consumer |
+| Inventory | Card pilot Stocktake, domain labels | Điều phối/forms, API/DTO ownership |
+| AdminAccess | Feedback/dialog/search/pagination, account labels | Consumer, API ownership |
+| Promotion | VoucherForm pilot | Hook/migration còn lại |
+| Reports/Dashboard | Domain labels nhập orders public model | Controls, query hook, WorkQueue ownership |
+| Content/Home | Styles feature, image/feedback | Consumer/hook khi có căn cứ |
+| App/layout/routes | Chỉ cập nhật import shared | Giai đoạn 6 |
 
-- `NOT STARTED`: chưa thực hiện; `IN PROGRESS`: đã bắt đầu nhưng chưa đạt gate; `BLOCKED`: bị chặn; `DONE`: đủ bằng chứng và đạt gate.
-- Sau mỗi lát cắt có ý nghĩa và trước khi chuyển giai đoạn, cập nhật bảng, log quyết định, kết quả kiểm thử và bước tiếp theo. Khi kết thúc phiên hoặc gặp blocker, lưu checkpoint với trạng thái thật. Giữ lại bằng chứng quan trọng để thread mới đối chiếu.
-- Không đánh dấu DONE chỉ vì đã viết code hoặc build thành công. Không đổi tiêu chí nghiệm thu nếu chưa có căn cứ/ủy quyền.
-- Chỉ ghi thông tin thực tế, không điền SHA, kết quả test, skill, ảnh, link CI giả định. Không lưu secret, token, dữ liệu cá nhân hay suy luận nội bộ.
-- Nếu tài liệu khác với source, ghi nhận sự khác biệt và hướng xử lý. Không tự bổ sung nghiệp vụ. Nếu cần thay đổi kiến trúc mục tiêu, ghi lý do và tác động; nếu ảnh hưởng hành vi/phạm vi, xin quyết định chủ dự án.
-- Duy trì file ngắn gọn, cập nhật snapshot hiện tại và giữ log quyết định/bằng chứng có giá trị; không sao chép lại toàn bộ CONTEXT/PROMPT.
+## Quyết định và giới hạn
 
-## 3. Tiến độ bảy giai đoạn
+- Giữ CSS cascade và token secondary nâu FIDO, thêm semantic alias không ghi đè. Không áp theme mặc định shadcn.
+- Dialog native dùng chung lifecycle; Modal và StorefrontDialog giữ khác biệt scroll/backdrop/focus thực tế. Không thay window.confirm.
+- Không tạo DataTable/form engine, FilterBar/ConfirmDialog không có nhu cầu mới; bảng dùng primitive trực tiếp. PageHeader chỉ phục vụ mẫu eyebrow/title/description thật sự lặp.
+- Nhãn/tone product/inventory/order/account về feature; Badge chỉ nhận presentation. LogoutButton về auth. Không giữ re-export cây cũ.
+- Source shadcn thật cùng SHA256/license trong tests/fixtures/shadcn; thử nghiệm sinh dưới .browser-evidence và chỉ đổi boundary UI (variant/cn/Slot), giữ nguyên business. NativeSelect shadcn có wrapper/icon khác DOM: chứng minh contract, không tuyên bố copy-paste mọi component tương thích.
+- Không backend/schema/API/business changes. Baseline worktree detached cùng SHA chỉ dùng kiểm thử, không nhánh triển khai thứ hai.
 
-Gate dưới đây là tóm tắt; dùng tiêu chí đầy đủ trong PROMPT và CONTEXT.
+## Test và visual đã chạy
 
-| Giai đoạn | Trạng thái | Gate cần đạt | Bằng chứng / SHA |
-|---|---|---|---|
-| 1. Kiểm kê giao diện hiện tại | NOT STARTED | Inventory UI, consumer, CSS, route, nghiệp vụ, baseline test/ảnh, lỗi có sẵn | — |
-| 2. Thiết lập Design System | NOT STARTED | Token/theme/variant có nguồn từ giao diện FIDO, không đổi thiết kế ngoài phạm vi | — |
-| 3. UI Primitives — Cấp 1 | NOT STARTED | Primitive có consumer thật, API tương thích shadcn ở mức phù hợp, không chứa nghiệp vụ, kiểm chứng hành vi | — |
-| 4. Composite Components — Cấp 2 | NOT STARTED | Nhu cầu tái sử dụng được xác minh, không import feature, không trùng trách nhiệm | — |
-| 5. Business Components — Cấp 3 | NOT STARTED | Tất cả feature được rà soát, sử dụng UI chung, logic đúng trách nhiệm, không tách vô căn cứ | — |
-| 6. Page, Layout và Routing | NOT STARTED | Quyền sở hữu feature, URL/redirect/guard/providers/layout hoạt động đúng; kiểm tra dependency | — |
-| 7. Rà soát và kiểm chứng | NOT STARTED | Visual/behavior/contract/responsive, code dư thừa, gate local, Git và CI theo phạm vi quyền | — |
+Mọi browser gate dùng HTTP fixture; không phải chứng nhận backend live. Artefact ngoài Git tại `/workspace/.fido-cloud/frontend-refactor/`.
 
-## 4. Kiểm kê và phạm vi bao phủ
+| Lát cắt | Lệnh/phạm vi | Kết quả |
+|---|---|---|
+| Baseline | npm run lint, build, test:api, test:architecture, test:render, test:selection, test:reports | PASS |
+| Baseline | npm run test:browser | FAIL tại BASE-01 sau admin-ux PASS |
+| Baseline độc lập | checkout-flow, operational-completion-browser, about-browser-smoke | PASS |
+| Baseline visual | 34 routes × 375/768/1440; cố định clock/browser/font Google thật | 102 captures, visual/baseline/manifest.json |
+| Giai đoạn 2 | build/lint/render; visual 24 captures | Geometry/style bằng baseline; 23 exact, checkout375 khác 21 pixel mép vòng tròn đã xem crop |
+| Giai đoạn 3 | lint/build; test:ui, test:ui-replacement; operational --password-only | PASS |
+| Giai đoạn 3 visual | 12 captures | Geometry/style bằng baseline; 11 exact, inventory1440 khác 21 pixel mép nút đã xem crop |
+| Giai đoạn 4 | build/lint/render/architecture; admin-ux, checkout-flow, audit-followup-browser, operational-completion-browser | PASS |
+| Giai đoạn 4 visual | 24 captures, compare-visual.mjs | Geometry/style bằng baseline; 22 exact; roles375 15 pixel + inventory1440 21 pixel mép nút, crop đã xem; không đổi chữ/bố cục |
 
-Cập nhật theo từng module. `Đã review` không đồng nghĩa với `đã refactor`; nếu giữ nguyên file/module, ghi lý do và bằng chứng.
+Harness chờ h1 thật trước chụp (tránh Suspense/loading); các capture baseline cần sửa điều kiện chờ được chạy trên detached baseline source, không dùng source candidate. Baseline không được thay bằng ảnh candidate. Font manifest SHA256 giúp tái lập; VISUAL_FONTS có thể dùng cache. Script compare xuất diff và metrics, không tự duyệt pixel khác bằng ngưỡng phần trăm.
 
-| Khu vực | Review | Migration / giữ nguyên | Kiểm chứng | Ghi chú |
-|---|---|---|---|---|
-| Shared UI, CSS, API, utilities | — | — | — | |
-| App, Layout, Routes, Providers | — | — | — | |
-| Auth / Profile / OTP | — | — | — | |
-| Catalog / Product / Metadata / Attributes | — | — | — | |
-| Cart | — | — | — | |
-| Checkout | — | — | — | |
-| Orders (customer/admin) | — | — | — | |
-| Inventory / Receipts / Suppliers | — | — | — | |
-| Admin access / Customers / Staff / Roles / Audit | — | — | — | |
-| Promotion / Vouchers | — | — | — | |
-| Report / Dashboard | — | — | — | |
-| Content / About / Policy | — | — | — | |
-| Home / Storefront navigation | — | — | — | |
+## Lỗi và blocker
 
-## 5. Quyết định kiến trúc và sai lệch
+| ID | Hiện tượng/bằng chứng | Xử lý |
+|---|---|---|
+| BASE-01 | Baseline admin-product-management-browser.mjs:609: focus SKU sau lỗi trùng SKU timeout; setActiveSection và focus cùng rAF trước React commit | Sửa tại catalog giai đoạn 5; giữ assertion |
+| ENV-01 | gh API Actions bị Forbidden, không xem được API từ môi trường; GitHub web công khai truy cập được | Tiếp tục toàn bộ local work; sau push kiểm tra run/SHA bằng kênh khả dụng; chưa tuyên bố CI xanh |
 
-Các nguyên tắc đã thống nhất nằm trong CONTEXT; bảng này chỉ ghi quyết định phát sinh khi triển khai, gồm lý do không tạo hoặc gộp file so với cây mục tiêu, dependency mới/xóa và sai lệch UI có chủ đích.
+## Git/CI và bước tiếp theo
 
-| ID / ngày | Giai đoạn | Quyết định / vấn đề | Căn cứ từ source hoặc yêu cầu | Tác động / cần phê duyệt | Trạng thái |
-|---|---|---|---|---|---|
-| — | — | Chưa có quyết định triển khai | — | — | — |
+Commit nền tảng sẽ nhóm stages 2–4 cùng consumer/test có gate; chưa push. Final CI chưa chạy cho refactor.
 
-## 6. Bằng chứng giao diện và kiểm thử
+1. Giai đoạn 5: Auth/Profile/Cart, dùng primitive có variant đúng vai trò; tách lifecycle/mutation khỏi render khi làm rõ trách nhiệm.
+2. Catalog: create/upload recovery, initial stock và focus BASE-01; giữ regression assertions.
+3. Các feature còn lại, cập nhật checkpoint sau từng lát cắt; chưa chuyển giai đoạn 6 trước gate 5.
 
-### Baseline và visual regression
-
-Ghi môi trường, browser/version, viewport, fixture/dữ liệu, font và cách kiểm soát nội dung động. Dùng cùng điều kiện trước/sau; không dùng ảnh cũ thay cho baseline HEAD. Link phải trỏ tới artefact thực tế có thể truy cập.
-
-| Màn hình / trạng thái | Viewport | Baseline | Sau refactor | Sai lệch / lý do | Kết quả |
-|---|---|---|---|---|---|
-| — | — | — | — | — | NOT RUN |
-
-### Test và gate
-
-| Ngày / HEAD | Lệnh thực tế | Phạm vi / lý do chọn | Kết quả (PASS/FAIL/NOT RUN/BLOCKED) | Bằng chứng / lỗi |
-|---|---|---|---|---|
-| — | — | Baseline và test triển khai chưa chạy | NOT RUN | — |
-
-### Lỗi đã tồn tại trước refactor
-
-| ID | Hiện tượng | Cách tái hiện / bằng chứng baseline | Phạm vi ảnh hưởng | Hướng xử lý |
-|---|---|---|---|---|
-| — | Chưa kiểm kê | — | — | — |
-
-## 7. Git và CI
-
-Commit theo mốc có ý nghĩa, không theo từng file. Không commit thay đổi dở chỉ để lưu tiến độ; checkpoint local cần được giữ hoặc bàn giao an toàn nếu đổi môi trường. Chỉ push khi được phép; local pass không đồng nghĩa remote CI pass.
-
-| SHA | Commit message | Phạm vi / lý do nhóm | Gate local | Push / remote | CI run / SHA / kết quả |
-|---|---|---|---|---|---|
-| — | Chưa có commit của nhiệm vụ | — | NOT RUN | Chưa push | Chưa kiểm chứng |
-
-## 8. Blocker và việc còn mở
-
-| ID | Mức độ / giai đoạn | Vấn đề | Đã thử / bằng chứng | Cần ai quyết định hoặc bước xử lý | Trạng thái |
-|---|---|---|---|---|---|
-| — | — | Chưa có blocker được xác minh | — | — | — |
-
-## 9. Handoff — cập nhật trước khi dừng hoặc chuyển thread
-
-- **Việc cuối cùng đã hoàn thành:** chưa bắt đầu triển khai.
-- **File/thay đổi chưa commit cần bảo toàn:** chưa kiểm tra worktree.
-- **Bằng chứng đã kiểm chứng:** chưa có kết quả thực thi.
-- **Việc cần chạy lại:** xác minh baseline và các gate theo PROMPT.
-- **Việc tiếp theo cụ thể:** giai đoạn 1, kiểm kê source/UI và thiết lập baseline.
-- **Điều kiện để chuyển giai đoạn:** đạt gate giai đoạn 1; ghi bằng chứng thực tế tại đây.
-
-### Lệnh giao việc khi tiếp tục ở thread mới (copy vào Codex)
-
-> Tiếp tục nhiệm vụ refactor Frontend FIDO trên nhánh `refactor/frontend-architecture`. Đọc hướng dẫn AGENTS.md theo phạm vi và đầy đủ bốn file trong `docs/frontend-refactor/` (bao gồm `AGENTS.md`). Đối chiếu PROGRESS.md với branch, HEAD, diff, source và bằng chứng kiểm thử thực tế; bảo toàn thay đổi đang có. Tiếp tục từ giai đoạn chưa đạt gate, không lặp lại phần đã kiểm chứng, không tự thay đổi phạm vi/kiến trúc đã thống nhất. Dùng skill phù hợp đang có, cập nhật PROGRESS sau mỗi lát cắt và trước khi chuyển giai đoạn. Thực hiện đến hết bảy giai đoạn hoặc blocker thực sự; báo cáo trung thực về test, visual regression, Git và CI.
+Khi tiếp tục: đọc đầy đủ bốn tài liệu, đối chiếu Git/source/evidence, không chạy lại baseline đã có hoặc bỏ qua thay đổi chưa commit. Giữ mọi invariants trong Context.

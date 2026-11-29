@@ -1,7 +1,7 @@
 import { useCallback, useState } from 'react';
 import { useRemoteQuery } from '../../shared/hooks/useRemoteQuery';
-import { Pagination } from '../../shared/admin/Pagination';
-import { QueryFeedback } from '../../shared/admin/QueryFeedback';
+import { PaginationControls } from '../../shared/components/PaginationControls';
+import { QueryFeedback } from '../../shared/components/QueryFeedback';
 import { voucherService } from '../../features/promotion/api/service';
 import { VoucherForm } from '../../features/promotion/components/VoucherForm';
 import { voucherStatusLabel } from '../../features/promotion/model/voucherFormModel';
@@ -104,7 +104,7 @@ export function AdminVouchersView({
           </table>
         </div>
       )}
-      <Pagination meta={list.data?.meta} loading={list.loading} onPage={setPage} />
+      <PaginationControls meta={list.data?.meta} loading={list.loading} onPage={setPage} />
       {editing && (
         <VoucherForm
           voucher={editing.voucher}

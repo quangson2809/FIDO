@@ -2,7 +2,7 @@ import { useCallback, useRef, useState, type FormEvent } from 'react';
 import type { GoodsReceiptDetailDto } from '../types';
 import { operationsService } from '../api/operationsService';
 import { useRemoteQuery } from '../../../shared/hooks/useRemoteQuery';
-import { QueryFeedback } from '../../../shared/admin/QueryFeedback';
+import { QueryFeedback } from '../../../shared/components/QueryFeedback';
 import { getApiErrorMessage } from '../../../services/http/apiError';
 import { formatVietnamDateTime } from '../../../shared/time/formatVietnamDateTime';
 export function ReceiptCorrectionPanel({ receipt, canWrite, onChanged }: { receipt: GoodsReceiptDetailDto; canWrite: boolean; onChanged: () => void }) {

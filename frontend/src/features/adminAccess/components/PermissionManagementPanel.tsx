@@ -1,6 +1,6 @@
-import { ListSearch } from '../../../shared/admin/ListSearch';
+import { SearchBar } from '../../../shared/components/SearchBar';
 import { useDirtyForm } from '../../../shared/admin/dirtyFormContext';
-import { Modal } from '../../../shared/admin/Modal';
+import { Modal } from '../../../shared/components/DialogPanels';
 import React, { useState } from 'react';
 import { adminAccessService } from '../api/service';
 import type { AccessControlDto } from '../types';
@@ -103,7 +103,7 @@ export const PermissionManagementPanel: React.FC<{
       <p className="mt-3 text-sm">Quyền gắn với các thao tác được hệ thống hỗ trợ. Tạo vai trò và chọn quyền ở bảng vai trò; không tạo mã quyền tùy ý.</p>
 
 
-      <ListSearch label="Tìm quyền" value={search} onChange={setSearch} count={filtered.length} />
+      <SearchBar label="Tìm quyền" value={search} onChange={setSearch} count={filtered.length} />
       {filtered.length === 0 && (
         <p role="status" className="admin-state">
           Không có quyền khớp tìm kiếm.

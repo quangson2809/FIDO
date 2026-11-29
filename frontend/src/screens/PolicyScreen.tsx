@@ -1,4 +1,4 @@
-import { QueryFeedback } from '../shared/ui/storefront/QueryFeedback';
+import { QueryFeedback } from '../shared/components/QueryFeedback';
 import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { contentService } from '../features/content/api/service';
@@ -68,7 +68,7 @@ export const PolicyScreen: React.FC = () => {
           </p>
         </div>
 
-        <QueryFeedback
+        <QueryFeedback variant="storefront"
           loading={loading}
           error={error}
           onRetry={() => setRetry((value) => value + 1)}

@@ -15,13 +15,20 @@
     "test:selection": "vite build --ssr tests/product-family-selection.ts --outDir .selection-dist && node .selection-dist/product-family-selection.js",
     "test:reports": "vite build --ssr tests/report-calculation-smoke.ts --outDir .report-dist && node .report-dist/report-calculation-smoke.js",
     "test:order-cancel-browser": "node tests/customer-order-cancel-browser.mjs",
-    "test:operational": "node tests/operational-completion-browser.mjs"
+    "test:operational": "node tests/operational-completion-browser.mjs",
+    "test:ui": "node tests/ui-contract-browser.mjs",
+    "test:ui-replacement": "node tests/ui-contract-browser.mjs --replacement",
+    "test:visual": "node tests/visual-regression.mjs"
   },
   "dependencies": {
+    "@radix-ui/react-slot": "^1.5.0",
     "axios": "^1.17.0",
+    "class-variance-authority": "^0.7.1",
+    "clsx": "^2.1.1",
     "react": "^19.2.6",
     "react-dom": "^19.2.6",
-    "react-router-dom": "^7.17.0"
+    "react-router-dom": "^7.17.0",
+    "tailwind-merge": "^3.7.1"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
@@ -35,7 +42,11 @@
     "eslint-plugin-react-hooks": "^7.1.1",
     "eslint-plugin-react-refresh": "^0.5.2",
     "globals": "^17.6.0",
+    "lucide-react": "^1.84.0",
+    "pixelmatch": "^8.0.0",
     "playwright": "1.62.1",
+    "pngjs": "^7.0.0",
+    "prettier": "^3.10.1",
     "tailwindcss": "^4.3.0",
     "typescript": "~6.0.2",
     "typescript-eslint": "^8.59.2",

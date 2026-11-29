@@ -1,8 +1,8 @@
 import { AccessChangePreview } from '../../features/adminAccess/components/AccessChangePreview';
 import { useRemoteQuery } from '../../shared/hooks/useRemoteQuery';
-import { QueryFeedback } from '../../shared/admin/QueryFeedback';
-import { Pagination } from '../../shared/admin/Pagination';
-import { Modal } from '../../shared/admin/Modal';
+import { QueryFeedback } from '../../shared/components/QueryFeedback';
+import { PaginationControls } from '../../shared/components/PaginationControls';
+import { Modal } from '../../shared/components/DialogPanels';
 import { useDirtyForm } from '../../shared/admin/dirtyFormContext';
 import React, { useCallback, useEffect, useState } from 'react';
 import { adminAccessService } from '../../features/adminAccess/api/service';
@@ -357,7 +357,7 @@ export const AdminStaffView: React.FC<{ showToast: (msg: string) => void }> = ({
         </table>
       </div>
 
-      <Pagination meta={list.data?.meta} loading={loading} onPage={setPage} />
+      <PaginationControls meta={list.data?.meta} loading={loading} onPage={setPage} />
       {detail && (
         <Modal title="Tài khoản nhân viên" onClose={closeDetail} busy={busy}>
           <fieldset disabled={busy}>

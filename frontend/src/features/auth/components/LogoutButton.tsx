@@ -1,5 +1,5 @@
 import { useNavigate } from 'react-router-dom';
-import { useAuthSession } from '../../../features/auth/session/useAuthSession';
+import { useAuthSession } from '../session/useAuthSession';
 
 export function LogoutButton({
   admin = false,

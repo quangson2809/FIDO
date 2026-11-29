@@ -4,7 +4,7 @@ import { LatestMutationQueue } from '../model/LatestMutationQueue';
 import type { CartDto, CartViewItem } from '../types';
 import { hasApiAccessToken, subscribeToApiAccessToken } from '../../../services/http/apiClient';
 import { resolveImageUrl } from '../../../services/media/imageUrl';
-import { useToast } from '../../../shared/ui/toast/useToast';
+import { useToast } from '../../../shared/components/toast/useToast';
 import { getStorefrontErrorMessage } from '../../../services/http/storefrontError';
 import { CartContext, type CartContextValue } from './cartContext';
 

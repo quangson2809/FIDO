@@ -1,6 +1,6 @@
 import React from 'react';
 import { ImageFilePreview } from './ImageFilePreview';
-import { StatusBadge } from '../../../shared/admin/StatusBadge';
+import { ProductStatusBadge } from './ProductStatusBadge';
 import type { AdminProductDetailDto, ProductImageDto, ProductStatus } from '../types';
 import { resolveImageUrl } from '../../../services/media/imageUrl';
 
@@ -33,7 +33,7 @@ export const AdminProductInfoSection: React.FC<{
       <div className="flex gap-2"><button type="button" disabled={busy} onClick={onSave} className="action-primary">Lưu</button><button type="button" disabled={busy} onClick={onCancel} className="action-secondary">Hủy</button></div>
     </fieldset> : <dl className="mt-4 grid gap-3 text-sm sm:grid-cols-2">
       <div><dt className="text-xs text-[#606863]">SKU</dt><dd className="font-mono">{product.sku}</dd></div>
-      <div><dt className="text-xs text-[#606863]">Trạng thái</dt><dd className="mt-1"><StatusBadge status={product.status} /></dd></div>
+      <div><dt className="text-xs text-[#606863]">Trạng thái</dt><dd className="mt-1"><ProductStatusBadge status={product.status} /></dd></div>
       <div><dt className="text-xs text-[#606863]">Danh mục</dt><dd>{product.category?.name ?? '—'}</dd></div>
       <div><dt className="text-xs text-[#606863]">Thương hiệu</dt><dd>{product.brand?.name ?? '—'}</dd></div>
       <div><dt className="text-xs text-[#606863]">Giá bán</dt><dd className="font-bold">{product.selling_price.toLocaleString('vi-VN')}₫</dd></div>

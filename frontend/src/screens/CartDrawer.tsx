@@ -1,7 +1,7 @@
 import { StorefrontIcon } from '../components/StorefrontIcon';
-import { StorefrontImage } from '../shared/ui/storefront/StorefrontImage';
+import { ImageWithFallback } from '../shared/components/ImageWithFallback';
 import React, { useRef, useState } from 'react';
-import { StorefrontDialog } from '../shared/ui/storefront/StorefrontDialog';
+import { StorefrontDialog } from '../shared/components/DialogPanels';
 import { useNavigate } from 'react-router-dom';
 import { useCart } from '../features/cart/hooks/useCart';
 
@@ -144,7 +144,7 @@ export const CartDrawer: React.FC = () => {
                 <article key={item.id} className="group flex gap-3 py-4 first:pt-1 sm:gap-4">
                   <div className="relative h-28 w-20 shrink-0 sm:h-32 sm:w-24 overflow-hidden bg-[#F3F4EF] ring-1 ring-[#E8E9E3]">
                     {item.imageUrl ? (
-                      <StorefrontImage
+                      <ImageWithFallback
                         alt={item.name}
                         className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
                         src={item.imageUrl}

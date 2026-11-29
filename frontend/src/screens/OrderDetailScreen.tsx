@@ -1,4 +1,4 @@
-import { StorefrontImage } from '../shared/ui/storefront/StorefrontImage';
+import { ImageWithFallback } from '../shared/components/ImageWithFallback';
 import { formatVietnamDateTime } from '../shared/time/formatVietnamDateTime';
 import React, { useEffect, useRef, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
@@ -7,7 +7,7 @@ import type { OrderCustomerDetailDto } from '../features/orders/types';
 import { getStorefrontErrorMessage } from '../services/http/storefrontError';
 import { resolveImageUrl } from '../services/media/imageUrl';
 import { normalizeApiError } from '../services/http/apiError';
-import { StorefrontDialog } from '../shared/ui/storefront/StorefrontDialog';
+import { StorefrontDialog } from '../shared/components/DialogPanels';
 import { customerOrderLabels } from '../features/orders/model/orderLabels';
 
 export const OrderDetailScreen: React.FC = () => {
@@ -193,7 +193,7 @@ function OrderDetail({ orderId }: { orderId: string }) {
                 <article key={item.order_item_id} className="flex gap-4 py-5">
                   <div className="h-32 w-24 shrink-0 overflow-hidden bg-[#F3F4EF] ring-1 ring-[#E8E9E3]">
                     {imageUrl ? (
-                      <StorefrontImage
+                      <ImageWithFallback
                         src={imageUrl}
                         alt={item.product_name}
                         className="h-full w-full object-cover"

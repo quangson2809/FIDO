@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { useCart } from '../features/cart/hooks/useCart';
-import { useToast } from '../shared/ui/toast/useToast';
+import { useToast } from '../shared/components/toast/useToast';
 import { authService } from '../features/auth/api/service';
 import { useAuthSession } from '../features/auth/session/useAuthSession';
 import { isAdminProfile } from '../features/auth/session/sessionAccess';

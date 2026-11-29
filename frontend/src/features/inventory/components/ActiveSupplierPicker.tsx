@@ -1,5 +1,5 @@
-import { Pagination } from '../../../shared/admin/Pagination';
-import { QueryFeedback } from '../../../shared/admin/QueryFeedback';
+import { PaginationControls } from '../../../shared/components/PaginationControls';
+import { QueryFeedback } from '../../../shared/components/QueryFeedback';
 import type { useActiveSuppliers } from '../api/useActiveSuppliers';
 
 export function ActiveSupplierPicker({
@@ -73,7 +73,7 @@ export function ActiveSupplierPicker({
         filtered={Boolean(query.search.trim())}
         onRetry={query.reload}
       />
-      <Pagination
+      <PaginationControls
         meta={query.data?.meta}
         loading={query.loading || disabled}
         onPage={query.setPage}

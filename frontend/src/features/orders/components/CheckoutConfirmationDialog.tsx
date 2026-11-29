@@ -1,5 +1,5 @@
 import type { CheckoutQuoteDto, CheckoutRequest } from '../types';
-import { StorefrontDialog } from '../../../shared/ui/storefront/StorefrontDialog';
+import { StorefrontDialog } from '../../../shared/components/DialogPanels';
 
 const money = (value: number): string => `${value.toLocaleString('vi-VN')}₫`;
 
