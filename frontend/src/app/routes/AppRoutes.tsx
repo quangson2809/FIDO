@@ -5,7 +5,7 @@ import { Footer } from '../../components/Footer';
 import { Header } from '../../components/Header';
 import { useAuthSession } from '../../features/auth/session/useAuthSession';
 import { QueryFeedback } from '../../shared/ui/storefront/QueryFeedback';
-import { ADMIN_DETAIL_PATHS, ADMIN_PATHS, APP_PATHS, toAdminChildPath } from '../../routes/paths';
+import { ADMIN_PRODUCT_CREATE_PATH, ADMIN_DETAIL_PATHS, ADMIN_PATHS, APP_PATHS, toAdminChildPath } from '../../routes/paths';
 
 const AccountRecoveryScreen = lazy(() => import('../../screens/AccountRecoveryScreen').then(module => ({ default: module.AccountRecoveryScreen })));
 
@@ -65,6 +65,9 @@ const AdminDashboardRoute = lazy(() =>
 );
 const AdminProductsRoute = lazy(() =>
   import('./AdminRouteElements').then((module) => ({ default: module.AdminProductsRoute })),
+);
+const AdminProductCreateRoute = lazy(() =>
+  import('./AdminRouteElements').then((module) => ({ default: module.AdminProductCreateRoute })),
 );
 const AdminProductDetailRoute = lazy(() =>
   import('./AdminRouteElements').then((module) => ({ default: module.AdminProductDetailRoute })),
@@ -284,6 +287,7 @@ export const AppRoutes: React.FC = () => (
         <Route index element={<Navigate to={APP_PATHS.admin} replace />} />
         <Route path={toAdminChildPath(ADMIN_PATHS.dashboard)} element={<AdminDashboardRoute />} />
         <Route path={toAdminChildPath(ADMIN_PATHS.products)} element={<AdminProductsRoute />} />
+        <Route path={toAdminChildPath(ADMIN_PRODUCT_CREATE_PATH)} element={<AdminProductCreateRoute />} />
         <Route
           path={toAdminChildPath(ADMIN_DETAIL_PATHS.product)}
           element={<AdminProductDetailRoute />}

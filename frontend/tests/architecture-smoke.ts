@@ -654,6 +654,14 @@ assert.ok(buildProductCreate({ ...createBase, categoryId: '1' }, {}, {
 }, createMeta).errors.categoryId);
 assert.deepEqual(productCreateServerError('PRODUCT_SKU_ALREADY_EXISTS')?.[0], 'sku');
 assert.equal(productCreateServerError('CONFLICT'), null, 'a generic conflict is never assumed to be a duplicate SKU');
+assert.equal(minimalCreate.payload.initial_stock, undefined);
+assert.equal(buildProductCreate({ ...createBase, stockQuantity: '0' }, {}, null, null).payload?.initial_stock, undefined);
+assert.ok(buildProductCreate({ ...createBase, stockQuantity: '1.5' }, {}, null, null).errors.stockQuantity);
+assert.ok(buildProductCreate({ ...createBase, stockQuantity: '2147483648' }, {}, null, null).errors.stockQuantity);
+const openingForm = { ...createBase, stockQuantity: '20', supplierId: '11', receiptUnitCost: '0' };
+assert.ok(buildProductCreate({ ...openingForm, receiptUnitCost: '' }, {}, null, null).errors.receiptUnitCost);
+assert.deepEqual(buildProductCreate(openingForm, {}, null, null).payload?.initial_stock,
+  { quantity: 20, supplier_id: 11, unit_cost: 0 });
 const uploadLimits = { max_files: 2, max_file_bytes: 10, max_request_bytes: 30, content_types: ['image/png'] };
 const smallImage = new File([new Uint8Array(8)], 'small.png', { type: 'image/png' });
 assert.equal(validateProductImageFiles([smallImage], uploadLimits), null);

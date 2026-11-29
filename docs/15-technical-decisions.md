@@ -266,3 +266,9 @@ Owner-approved behavior and target schema are recorded; application/DTO/frontend
 
 - AccountSecurityService chuẩn hóa email trước khi truy vấn. Tìm tối đa hai tài khoản đang hoạt động bằng email không phân biệt hoa thường để từ chối email trùng trước khi gửi OTP. EmailService chỉ phụ trách gửi thư.
 - Giao diện quản trị dùng chung kiểu nút và hộp thoại. Phản hồi lỗi từ máy chủ chỉ được hiển thị trực tiếp khi phù hợp với người dùng, các trường hợp khác dùng thông báo theo thao tác.
+
+## 2026-11-29 — Tồn đầu kỳ trong trang tạo sản phẩm
+
+- Trang tạo dùng một SKU mỗi lần, với năm phần theo thứ tự thông tin cơ bản, loại và quan hệ, ảnh và gallery, giá và tồn kho, thuộc tính. Luồng tạo từ sản phẩm cha chỉ điền sẵn quan hệ.
+- API tạo sản phẩm nhận thêm `initial_stock` tùy chọn gồm `quantity`, `supplier_id`, `unit_cost`. Bỏ trống hoặc gửi số lượng 0 chỉ tạo sản phẩm. Số lượng dương cần nhà cung cấp đang hoạt động, đơn giá nhập VND nguyên và quyền ghi kho hiện có.
+- Sản phẩm `DRAFT` có số lượng dương lập phiếu nhập nháp. Sản phẩm `ACTIVE` lập và xác nhận phiếu trong cùng giao dịch với tạo SKU. Xác nhận phiếu dùng quy tắc kho, khóa và lịch sử hiện có, không kích hoạt SKU nháp. Giá vốn của sản phẩm và đơn giá trong phiếu vẫn là hai giá trị riêng.

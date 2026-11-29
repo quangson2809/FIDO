@@ -202,6 +202,11 @@ export interface ProductCreateInput {
   cost_price?: number | null;
   status?: ProductStatus;
   attribute_value_ids?: number[];
+  initial_stock?: {
+    quantity: number;
+    supplier_id: number;
+    unit_cost: number;
+  };
 }
 
 export interface ProductPatchInput {

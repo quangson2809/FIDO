@@ -516,4 +516,63 @@ class GoodsReceiptHttpTests extends InventoryHttpSupport {
             Mockito.reset(auditTarget);
         }
     }
+
+    @Test
+    void initialStockAuditFailureRollsBackProductReceiptAndStock() throws Exception {
+        long role = capabilityRole(ensurePermission("INVENTORY_WRITE"));
+        db.update(
+                "INSERT INTO role_permissions(role_id,permission_id) VALUES (?,?)",
+                role,
+                ensurePermission("CATALOG_WRITE"));
+        Employee writer = employee(role);
+        createProduct();
+        long supplierId = createSupplier(writer.token(), "ACTIVE");
+        String sku = "ROLLBACK-STOCK-" + java.util.UUID.randomUUID();
+
+        AuditWriteService auditTarget = AopTestUtils.getUltimateTargetObject(auditWriter);
+        try {
+            Mockito.doThrow(new IllegalStateException("Không thể ghi nhật ký xác nhận phiếu"))
+                    .when(auditTarget)
+                    .record(argThat(event -> event.action() == AuditAction.GOODS_RECEIPT_CONFIRM));
+            var failed =
+                    call(
+                            "POST",
+                            "/api/v1/admin/products",
+                            writer.token(),
+                            Map.of(
+                                    "sku",
+                                    sku,
+                                    "selling_price",
+                                    0,
+                                    "status",
+                                    "ACTIVE",
+                                    "initial_stock",
+                                    Map.of(
+                                            "quantity",
+                                            3,
+                                            "supplier_id",
+                                            supplierId,
+                                            "unit_cost",
+                                            0)));
+            assertEquals(500, failed.status(), failed.body());
+            assertEquals(
+                    0,
+                    db.queryForObject(
+                            "SELECT COUNT(*) FROM products WHERE sku=?", Integer.class, sku));
+            assertEquals(
+                    0,
+                    db.queryForObject(
+                            "SELECT COUNT(*) FROM goods_receipts WHERE supplier_id=?",
+                            Integer.class,
+                            supplierId));
+            assertEquals(
+                    0,
+                    db.queryForObject(
+                            "SELECT COUNT(*) FROM inventory_transactions WHERE created_by=?",
+                            Integer.class,
+                            writer.id()));
+        } finally {
+            Mockito.reset(auditTarget);
+        }
+    }
 }

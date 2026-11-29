@@ -311,6 +311,14 @@ public class ApiExceptionHandler {
                     "Trạng thái trang đã thay đổi. Vui lòng tải lại trước khi tiếp tục.";
             case "CONTENT_TITLE_INVALID" ->
                     "Tiêu đề trang chưa hợp lệ. Vui lòng kiểm tra lại tiêu đề.";
+            case "GOODS_RECEIPT_SUPPLIER_REQUIRED" -> "Chọn nhà cung cấp cho phiếu nhập.";
+            case "GOODS_RECEIPT_SUPPLIER_NOT_FOUND" ->
+                    "Không tìm thấy nhà cung cấp. Vui lòng chọn lại.";
+            case "GOODS_RECEIPT_SUPPLIER_INACTIVE" ->
+                    "Nhà cung cấp đã ngừng hoạt động. Vui lòng chọn nhà cung cấp khác.";
+            case "GOODS_RECEIPT_UNIT_COST_REQUIRED" -> "Nhập đơn giá nhập cho phiếu.";
+            case "PRODUCT_INITIAL_STOCK_STATUS_INVALID" ->
+                    "Chọn lưu nháp hoặc kích hoạt sản phẩm để nhập tồn đầu kỳ.";
             case "GOODS_RECEIPT_DUPLICATE_PRODUCT" ->
                     "Một sản phẩm đang xuất hiện nhiều lần trong phiếu nhập. Vui lòng gộp lại trước khi lưu.";
             case "GOODS_RECEIPT_EMPTY" ->

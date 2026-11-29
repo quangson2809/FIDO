@@ -20,6 +20,7 @@ permissions:
   contents: read
 
 env:
+  PRODUCT_CREATE_FOCUSED: ${{ contains(github.event.head_commit.message, '[product-create-focus]') || contains(github.event.pull_request.title, '[product-create-focus]') }}
   OTP_FOCUSED: ${{ contains(github.event.head_commit.message, '[otp-focus]') || contains(github.event.pull_request.title, '[otp-focus]') }}
   VIETNAMESE_ERRORS_FOCUSED: ${{ contains(github.event.head_commit.message, '[vietnamese-errors-focus]') || contains(github.event.pull_request.title, '[vietnamese-errors-focus]') }}
   ORDER_MODEL_FOCUSED: ${{ github.ref == 'refs/heads/refactor/domain-entity-behaviors' || github.head_ref == 'refactor/domain-entity-behaviors' }}
@@ -116,6 +117,10 @@ jobs:
         run: |
           if [ "$OTP_FOCUSED" = "true" ]; then
             node tests/operational-completion-browser.mjs --password-only
+          elif [ "$PRODUCT_CREATE_FOCUSED" = "true" ]; then
+            node tests/admin-product-management-browser.mjs
+            node tests/admin-ux.mjs
+            node tests/operational-completion-browser.mjs
           elif [ "$VIETNAMESE_ERRORS_FOCUSED" = "true" ]; then
             node tests/operational-completion-browser.mjs
             node tests/admin-product-management-browser.mjs

@@ -4,6 +4,7 @@ import com.fido.modules.audit.service.AuditAction;
 import com.fido.modules.audit.service.AuditEntityType;
 import com.fido.modules.audit.service.AuditWriteEvent;
 import com.fido.modules.audit.service.AuditWriteService;
+import com.fido.modules.inventory.service.GoodsReceiptService;
 import com.fido.modules.product.dto.request.ProductCreateRequest;
 import com.fido.modules.product.dto.request.ProductPatchRequest;
 import com.fido.modules.product.dto.response.AdminProductDetailDto;
@@ -44,6 +45,7 @@ public class ProductAdminService {
     private final AdminCatalogQueryService query;
     private final AuditWriteService audit;
     private final EntityManager em;
+    private final GoodsReceiptService receipts;
     private final com.fido.modules.inventory.service.InventoryAvailabilityService stock;
     private final com.fido.modules.order.service.OrderSummaryReadService orderObligations;
 
@@ -57,6 +59,7 @@ public class ProductAdminService {
             AdminCatalogQueryService query,
             AuditWriteService audit,
             EntityManager em,
+            GoodsReceiptService receipts,
             com.fido.modules.inventory.service.InventoryAvailabilityService stock,
             com.fido.modules.order.service.OrderSummaryReadService orderObligations) {
         this.products = products;
@@ -68,6 +71,7 @@ public class ProductAdminService {
         this.query = query;
         this.audit = audit;
         this.em = em;
+        this.receipts = receipts;
         this.stock = stock;
         this.orderObligations = orderObligations;
     }
@@ -121,6 +125,20 @@ public class ProductAdminService {
                         AuditAction.PRODUCT_CREATE,
                         AuditEntityType.PRODUCT,
                         product.getProductId().toString()));
+        var initialStock = request.initial_stock();
+        if (initialStock != null && initialStock.quantity() > 0) {
+            if (!"DRAFT".equals(status) && !"ACTIVE".equals(status)) {
+                throw new ResponseStatusException(
+                        HttpStatus.BAD_REQUEST, "PRODUCT_INITIAL_STOCK_STATUS_INVALID");
+            }
+            receipts.receiveInitialStock(
+                    actor,
+                    product.getProductId(),
+                    initialStock.supplier_id(),
+                    initialStock.quantity().intValue(),
+                    initialStock.unit_cost(),
+                    "ACTIVE".equals(status));
+        }
         return query.detailInternal(product.getProductId());
     }
 

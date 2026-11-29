@@ -1,26 +1,21 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useState } from 'react';
 import { Pagination } from '../../shared/admin/Pagination';
 import { QueryFeedback } from '../../shared/admin/QueryFeedback';
 import { useRemoteQuery } from '../../shared/hooks/useRemoteQuery';
 import { catalogService } from '../../features/catalog/api/service';
-import { adminCatalogMetaService } from '../../features/catalog/api/adminCatalogMetaService';
 import { adminProductService } from '../../features/catalog/api/adminService';
 import { AdminProductTable } from '../../features/catalog/components/AdminProductTable';
-import { AdminProductCreateForm } from '../../features/catalog/components/AdminProductCreateForm';
-import type {
-  AdminCatalogMetaDto,
-  CatalogMetaDto,
-  ProductStatus,
-} from '../../features/catalog/types';
+import { Link } from 'react-router-dom';
+import { ADMIN_PRODUCT_CREATE_PATH } from '../../routes/paths';
+import type { ProductStatus } from '../../features/catalog/types';
 import { getApiErrorMessage } from '../../services/http/apiError';
 
 interface AdminProductsViewProps {
   onSelectProduct?: (id: string) => void;
   onEditProduct?: (id: string) => void;
   onNavigateTab?: (tab: string, breadcrumb: string) => void;
-  showToast: (message: string) => void;
   canWrite: boolean;
-  initialParentId?: number | null;
+  lastCreatedId: number | null;
 }
 
 const optionalId = (value: string): number | null | undefined => {
@@ -33,15 +28,11 @@ export const AdminProductsView: React.FC<AdminProductsViewProps> = ({
   onSelectProduct,
   onEditProduct,
   onNavigateTab,
-  showToast,
   canWrite,
-  initialParentId,
+  lastCreatedId,
 }) => {
-  const [catalogMeta, setCatalogMeta] = useState<CatalogMetaDto | null>(null);
-  const [adminMeta, setAdminMeta] = useState<AdminCatalogMetaDto | null>(null);
-  const [metaLoading, setMetaLoading] = useState(true);
-  const [metaRevision, setMetaRevision] = useState(0);
-  const [metaError, setMetaError] = useState<string | null>(null);
+  const metadata = useRemoteQuery(catalogService.getMeta);
+  const catalogMeta = metadata.data;
   const [queryInput, setQueryInput] = useState('');
   const [query, setQuery] = useState('');
   const [status, setStatus] = useState<ProductStatus | ''>('');
@@ -69,35 +60,6 @@ export const AdminProductsView: React.FC<AdminProductsViewProps> = ({
   const products = list.data?.data ?? [];
   const pagination = list.data?.meta ?? null;
   const [error, setError] = useState<string | null>(null);
-  const [showCreate, setShowCreate] = useState(Boolean(initialParentId));
-  const [lastCreatedId, setLastCreatedId] = useState<number | null>(null);
-
-  useEffect(() => {
-    let active = true;
-    void Promise.resolve()
-      .then(() => {
-        if (active) setMetaLoading(true);
-        return Promise.all([catalogService.getMeta(), adminCatalogMetaService.getMeta()]);
-      })
-      .then(([catalog, admin]) => {
-        if (!active) return;
-        setCatalogMeta(catalog);
-        setAdminMeta(admin);
-        setMetaError(null);
-      })
-      .catch((requestError: unknown) => {
-        if (active) {
-          setMetaError(getApiErrorMessage(requestError, 'Không thể tải danh mục, thương hiệu và thuộc tính.'));
-        }
-      })
-      .finally(() => {
-        if (active) setMetaLoading(false);
-      });
-    return () => {
-      active = false;
-    };
-  }, [metaRevision]);
-
   const requestSearch = (event: React.FormEvent) => {
     event.preventDefault();
     const parent = optionalId(parentFilterInput);
@@ -126,10 +88,8 @@ export const AdminProductsView: React.FC<AdminProductsViewProps> = ({
             Quản lý sản phẩm độc lập và sản phẩm con, mỗi sản phẩm có SKU, giá và ảnh riêng.
           </p>
         </div>
-        {canWrite && !showCreate && (
-          <button type="button" onClick={() => setShowCreate(true)} className="action-primary">
-            Thêm sản phẩm
-          </button>
+        {canWrite && (
+          <Link to={ADMIN_PRODUCT_CREATE_PATH} className="action-primary">Thêm sản phẩm</Link>
         )}
       </header>
 
@@ -138,46 +98,10 @@ export const AdminProductsView: React.FC<AdminProductsViewProps> = ({
           {error}
         </div>
       )}
-      {metaError && (
-        <div role="alert" className="border border-red-200 bg-red-50 p-3 text-sm text-red-800">
-          {metaError}
-          <button
-            type="button"
-            className="mt-2 action-secondary"
-            disabled={metaLoading}
-            onClick={() => setMetaRevision((value) => value + 1)}
-          >
-            Tải lại danh mục và thuộc tính
-          </button>
-        </div>
-      )}
-
-      {showCreate && canWrite && (
-        <AdminProductCreateForm
-          catalogMeta={catalogMeta}
-          adminMeta={adminMeta}
-          metaLoading={metaLoading}
-          metaError={metaError}
-          initialParentId={initialParentId}
-          onReloadMeta={() => setMetaRevision((value) => value + 1)}
-          onClose={() => setShowCreate(false)}
-          onSaved={(id) => {
-            setLastCreatedId(id);
-            list.reload();
-          }}
-          onOpen={(id) => openProduct(id)}
-          onFindSku={(sku) => {
-            setQueryInput(sku);
-            setQuery(sku);
-            setCategoryId('');
-            setBrandId('');
-            setParentFilter('');
-            setParentFilterInput('');
-            setStatus('');
-            setPage(1);
-            list.reload();
-          }}
-          showToast={showToast}
+      {metadata.error && (
+        <QueryFeedback
+          error={getApiErrorMessage(metadata.error, 'Không thể tải danh mục và thương hiệu.')}
+          onRetry={metadata.reload}
         />
       )}
 

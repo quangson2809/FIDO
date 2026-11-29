@@ -41,6 +41,11 @@ export const ADMIN_PATHS = {
   settings: '/admin/settings',
 } as const;
 
+export const ADMIN_PRODUCT_CREATE_PATH = ADMIN_PATHS.products + '/new';
+
+export const adminProductCreatePath = (parentId?: number): string =>
+  parentId ? ADMIN_PRODUCT_CREATE_PATH + '?parent_product_id=' + parentId : ADMIN_PRODUCT_CREATE_PATH;
+
 export const ADMIN_DETAIL_PATHS = {
   product: '/admin/products/:productId',
   order: '/admin/orders/:orderId',
@@ -90,6 +95,10 @@ const positiveInteger = (value: string | undefined): number | undefined => {
 };
 
 export const resolveAdminRoute = (pathname: string): AdminRouteResolution => {
+  if (pathname.replace(/\/$/, '') === ADMIN_PRODUCT_CREATE_PATH) {
+    return { menuKey: 'products', breadcrumb: 'Tạo sản phẩm' };
+  }
+
   const productMatch = pathname.match(/^\/admin\/products\/([^/]+)\/?$/);
   if (productMatch && productMatch[1] !== 'detail') {
     return {

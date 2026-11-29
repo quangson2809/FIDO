@@ -328,3 +328,62 @@
   background: #0b2419;
   color: white;
 }
+
+.product-create-form {
+  --product-create-header: 8.125rem;
+}
+
+.product-create-nav {
+  position: sticky;
+  top: var(--product-create-header);
+  z-index: 20;
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  padding: 6px;
+  border-block: 1px solid var(--admin-border);
+  background: #fffdf5;
+}
+
+.product-create-nav a {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 12px;
+  border-radius: 8px;
+  color: var(--admin-green);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.product-create-nav a:hover {
+  background: #eef3eb;
+}
+
+.product-create-nav a[aria-current] {
+  background: var(--admin-green);
+  color: white;
+}
+
+.product-create-form [data-create-section] h2 {
+  scroll-margin-top: calc(var(--product-create-header) + 4.5rem);
+}
+
+.product-create-actions {
+  position: sticky;
+  bottom: 0;
+  z-index: 10;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 0;
+  border-top: 1px solid var(--admin-border);
+  background: #fff;
+}
+
+@media (min-width: 1024px) {
+  .product-create-form {
+    --product-create-header: 4.375rem;
+  }
+}

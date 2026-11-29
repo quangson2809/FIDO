@@ -7,6 +7,8 @@ import { useRemoteQuery } from '../../shared/hooks/useRemoteQuery';
 import { QueryFeedback } from '../../shared/admin/QueryFeedback';
 import { useDirtyForm } from '../../shared/admin/dirtyFormContext';
 import React, { useCallback, useState } from 'react';
+import { ActiveSupplierPicker } from '../../features/inventory/components/ActiveSupplierPicker';
+import { useActiveSuppliers } from '../../features/inventory/api/useActiveSuppliers';
 import { inventoryAdminService } from '../../features/inventory/api/adminService';
 import { getApiErrorMessage } from '../../services/http/apiError';
 import type { GoodsReceiptDetailDto, GoodsReceiptItemInput, GoodsReceiptStatus } from '../../features/inventory/types';
@@ -33,8 +35,6 @@ export const AdminInwardView: React.FC<{
   const [selected, setSelected] = useState<GoodsReceiptDetailDto | null>(null);
   const [supplierId, setSupplierId] = useState('');
   const [items, setItems] = useState<GoodsReceiptItemInput[]>([emptyItem()]);
-  const [supplierSearch, setSupplierSearch] = useState('');
-  const [supplierPage, setSupplierPage] = useState(1);
   const [saving, setSaving] = useState(false);
   const [pickingRow, setPickingRow] = useState<number | null>(null);
 
@@ -50,17 +50,8 @@ export const AdminInwardView: React.FC<{
     }),
     [page, status],
   );
-  const loadSuppliers = useCallback(
-    () => inventoryAdminService.listSuppliers({
-      status: 'ACTIVE',
-      q: supplierSearch || undefined,
-      page: supplierPage,
-      page_size: 20,
-    }),
-    [supplierSearch, supplierPage],
-  );
   const list = useRemoteQuery(loadReceipts);
-  const supplierQuery = useRemoteQuery(loadSuppliers);
+  const supplierQuery = useActiveSuppliers();
   const receipts = list.data?.data ?? [];
   const meta = list.data?.meta;
   const suppliers = supplierQuery.data?.data ?? [];
@@ -167,7 +158,7 @@ export const AdminInwardView: React.FC<{
       </header>
 
       <QueryFeedback loading={list.loading} error={list.error} onRetry={list.reload} />
-      <QueryFeedback loading={supplierQuery.loading} error={supplierQuery.error} onRetry={supplierQuery.reload} />
+      {!canWrite && !selected && <QueryFeedback loading={supplierQuery.loading} error={supplierQuery.error} onRetry={supplierQuery.reload} />}
       {error && <div role="alert" className="border border-red-200 bg-red-50 p-4 text-sm text-red-700">
         {error} <button type="button" className="mt-2 action-secondary" onClick={() => { list.reload(); supplierQuery.reload(); }}>Thử tải lại</button>
       </div>}
@@ -207,19 +198,12 @@ export const AdminInwardView: React.FC<{
           {canWrite || selected ? (
             <form onSubmit={saveReceipt} className="mt-5 space-y-4">
               <fieldset disabled={saving} className="contents">
-                <label className="block space-y-1"><span className="text-xs font-semibold">Nhà cung cấp ACTIVE *</span>
-                  <input aria-label="Tìm nhà cung cấp" disabled={!canWrite || (selected !== null && !isDraft)} value={supplierSearch}
-                    onChange={(event) => { setSupplierSearch(event.target.value); setSupplierPage(1); }}
-                    placeholder="Tìm tên hoặc mã nhà cung cấp" className="w-full border border-[#D9DDD6] px-3 py-2 text-sm" />
-                  <select aria-label="Chọn nhà cung cấp" required disabled={!canWrite || (selected !== null && !isDraft)}
-                    value={supplierId} onChange={(event) => setSupplierId(event.target.value)}
-                    className="w-full border border-[#D9DDD6] px-3 py-2 text-sm disabled:bg-[#F5F6F2]">
-                    <option value="">Chọn nhà cung cấp</option>
-                    {supplierId && !suppliers.some((supplier) => supplier.supplier_id === Number(supplierId)) && <option value={supplierId}>Nhà cung cấp #{supplierId} (đang chọn)</option>}
-                    {suppliers.map((supplier) => <option key={supplier.supplier_id} value={supplier.supplier_id}>#{supplier.supplier_id} · {supplier.code} · {supplier.name}</option>)}
-                  </select>
-                </label>
-                <Pagination meta={supplierQuery.data?.meta} loading={supplierQuery.loading} onPage={setSupplierPage} />
+                <ActiveSupplierPicker
+                  query={supplierQuery}
+                  value={supplierId}
+                  onChange={setSupplierId}
+                  disabled={!canWrite || (selected !== null && !isDraft)}
+                />
                 {selected && <div className="rounded bg-[#F5F6F2] p-3 text-sm">
                   <p>Kho vận hành: #{selected.warehouse_id}</p><p>Tạo lúc: {formatVietnamDateTime(selected.created_at)}</p>
                   <p>Người tạo: #{selected.created_by_account_id}</p>

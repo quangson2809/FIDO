@@ -18,6 +18,7 @@ import com.fido.modules.inventory.service.stock.InventoryCommandService;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
@@ -62,6 +63,10 @@ public class GoodsReceiptService {
 
     @PreAuthorize(WRITE)
     public GoodsReceiptDetailDto create(Long actor, GoodsReceiptCreateRequest request) {
+        return query.detailInternal(createDraft(actor, request));
+    }
+
+    private GoodsReceipt createDraft(Long actor, GoodsReceiptCreateRequest request) {
         requireActiveSupplier(request.supplier_id());
         Long warehouseId = operationalWarehouse.requireOperationalWarehouseId();
         var requestedItems = createItems(request.items());
@@ -84,7 +89,36 @@ public class GoodsReceiptService {
                                 warehouseId,
                                 items.findAllByReceiptIdOrderByReceiptItemIdAsc(
                                         receipt.getReceiptId()))));
-        return query.detailInternal(receipt);
+        return receipt;
+    }
+
+    /** SKU mới và phiếu nhập dùng cùng giao dịch tạo sản phẩm. */
+    @PreAuthorize(WRITE)
+    @Transactional(propagation = Propagation.MANDATORY)
+    public void receiveInitialStock(
+            Long actor,
+            Long productId,
+            Long supplierId,
+            int quantity,
+            Long unitCost,
+            boolean confirmNow) {
+        if (supplierId == null) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST, "GOODS_RECEIPT_SUPPLIER_REQUIRED");
+        }
+        if (unitCost == null) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST, "GOODS_RECEIPT_UNIT_COST_REQUIRED");
+        }
+        GoodsReceipt receipt =
+                createDraft(
+                        actor,
+                        new GoodsReceiptCreateRequest(
+                                supplierId,
+                                List.of(
+                                        new GoodsReceiptCreateRequest.ItemInput(
+                                                productId, quantity, unitCost))));
+        if (confirmNow) confirm(actor, receipt.getReceiptId());
     }
 
     @PreAuthorize(WRITE)
@@ -131,17 +165,17 @@ public class GoodsReceiptService {
     public GoodsReceiptDetailDto action(
             Long actor, Long receiptId, GoodsReceiptActionRequest request) {
         return switch (request.action()) {
-            case "CONFIRM" -> confirm(actor, receiptId);
+            case "CONFIRM" -> query.detailInternal(confirm(actor, receiptId));
             case "CANCEL" -> cancel(actor, receiptId);
             default -> throw new ResponseStatusException(HttpStatus.BAD_REQUEST);
         };
     }
 
-    private GoodsReceiptDetailDto confirm(Long actor, Long receiptId) {
+    private GoodsReceipt confirm(Long actor, Long receiptId) {
         // Khóa phiếu nguồn trước dòng hàng và số dư kho để mọi lệnh dùng cùng thứ tự khóa.
         GoodsReceipt current = receiptForUpdate(receiptId);
         if (InventoryPolicy.RECEIPT_CONFIRMED.equals(current.getReceiptStatus())) {
-            return query.detailInternal(current);
+            return current;
         }
         current.requireEditable();
 
@@ -183,7 +217,7 @@ public class GoodsReceiptService {
                                 current.getReceiptStatus(),
                                 current.getWarehouseId(),
                                 receiptItems)));
-        return query.detailInternal(current);
+        return current;
     }
 
     private GoodsReceiptDetailDto cancel(Long actor, Long receiptId) {
@@ -317,9 +351,14 @@ public class GoodsReceiptService {
         var supplier =
                 suppliers
                         .findById(supplierId)
-                        .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
+                        .orElseThrow(
+                                () ->
+                                        new ResponseStatusException(
+                                                HttpStatus.NOT_FOUND,
+                                                "GOODS_RECEIPT_SUPPLIER_NOT_FOUND"));
         if (!InventoryPolicy.SUPPLIER_ACTIVE.equals(supplier.getStatus())) {
-            throw new ResponseStatusException(HttpStatus.CONFLICT);
+            throw new ResponseStatusException(
+                    HttpStatus.CONFLICT, "GOODS_RECEIPT_SUPPLIER_INACTIVE");
         }
     }
 

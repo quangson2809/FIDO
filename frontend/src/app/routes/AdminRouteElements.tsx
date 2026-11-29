@@ -1,7 +1,13 @@
+import { useEffect, type ComponentProps } from 'react';
 import { AdminVouchersView } from '../../screens/admin/AdminVouchersView';
-import { Navigate, useNavigate, useParams, useSearchParams } from 'react-router-dom';
+import { Navigate, useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { useToast } from '../../shared/ui/toast/useToast';
-import { getAdminPath } from '../../routes/paths';
+import { ADMIN_PATHS, adminProductCreatePath, adminProductDetailPath, getAdminPath } from '../../routes/paths';
+import { AdminProductCreateForm } from '../../features/catalog/components/AdminProductCreateForm';
+import { adminCatalogMetaService } from '../../features/catalog/api/adminCatalogMetaService';
+import { catalogService } from '../../features/catalog/api/service';
+import { useRemoteQuery } from '../../shared/hooks/useRemoteQuery';
+import { getApiErrorMessage } from '../../services/http/apiError';
 import {
   canAccessAdminModule,
   canWriteAdminModule,
@@ -72,27 +78,79 @@ export const AdminDashboardRoute = () => {
 };
 
 export const AdminProductsRoute = () => {
-  const { navigate, navigateTab, showToast } = useAdminRouteDeps();
+  const { navigate, navigateTab } = useAdminRouteDeps();
   const canWrite = useAdminWriteAccess('products');
   const [searchParams] = useSearchParams();
+  const { state } = useLocation();
   const parentId = positiveInteger(searchParams.get('parent_product_id') ?? undefined);
   const openProduct = (productId: string) =>
     navigate(`/admin/products/${encodeURIComponent(productId)}`);
   const editProduct = (productId: string) =>
     navigate(`/admin/products/${encodeURIComponent(productId)}?edit=1`);
 
+  if (parentId !== null && canWrite) return <Navigate to={adminProductCreatePath(parentId)} replace />;
+
   return (
     <AdminProductsView
-      key={parentId ?? 'standalone'}
-      initialParentId={parentId}
+      lastCreatedId={typeof state?.createdProductId === 'number' ? state.createdProductId : null}
       onSelectProduct={openProduct}
       onEditProduct={editProduct}
       onNavigateTab={navigateTab}
-      showToast={showToast}
       canWrite={canWrite}
     />
   );
 };
+
+const loadProductCreateMetadata = () =>
+  Promise.all([catalogService.getMeta(), adminCatalogMetaService.getMeta()]);
+
+export const AdminProductCreateRoute = () => {
+  const { profile, permissionCodes } = useAuthSession();
+  const [searchParams] = useSearchParams();
+  const parentId = positiveInteger(searchParams.get('parent_product_id') ?? undefined);
+  const { navigate, showToast } = useAdminRouteDeps();
+
+  if (!canWriteAdminModule('products', profile, permissionCodes)) {
+    return <Navigate to={ADMIN_PATHS.products} replace />;
+  }
+
+  return (
+    <AdminProductCreatePage
+      key={parentId ?? 'independent'}
+      initialParentId={parentId}
+      canReceiveStock={canAccessAdminModule('inventory', profile, permissionCodes) &&
+        canWriteAdminModule('inventory', profile, permissionCodes)}
+      onClose={(id) => navigate(ADMIN_PATHS.products, {
+        replace: true,
+        state: id ? { createdProductId: id } : undefined,
+      })}
+      onOpen={(id) => navigate(adminProductDetailPath(id))}
+      showToast={showToast}
+    />
+  );
+};
+
+function AdminProductCreatePage(
+  props: Pick<ComponentProps<typeof AdminProductCreateForm>,
+    'initialParentId' | 'canReceiveStock' | 'onClose' | 'onOpen' | 'showToast'>,
+) {
+  const metadata = useRemoteQuery(loadProductCreateMetadata, true);
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, []);
+  return (
+    <AdminProductCreateForm
+      {...props}
+      catalogMeta={metadata.data?.[0] ?? null}
+      adminMeta={metadata.data?.[1] ?? null}
+      metaLoading={metadata.loading}
+      metaError={metadata.error
+        ? getApiErrorMessage(metadata.error, 'Không thể tải danh mục, thương hiệu và thuộc tính.')
+        : null}
+      onReloadMeta={metadata.reload}
+    />
+  );
+}
 
 export const AdminProductDetailRoute = () => {
   const { productId } = useParams<{ productId: string }>();
@@ -108,7 +166,7 @@ export const AdminProductDetailRoute = () => {
       key={parsedProductId}
       productId={parsedProductId}
       startEditing={searchParams.get('edit') === '1'}
-      onCreateChild={(id) => navigate('/admin/products?parent_product_id=' + id)}
+      onCreateChild={(id) => navigate(adminProductCreatePath(id))}
       onNavigateTab={navigateTab}
       showToast={showToast}
       canWrite={canWrite}

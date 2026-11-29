@@ -40,6 +40,7 @@ permissions:
   contents: read
 
 env:
+  PRODUCT_CREATE_FOCUSED: ${{ contains(github.event.head_commit.message, '[product-create-focus]') || contains(github.event.pull_request.title, '[product-create-focus]') }}
   OTP_FOCUSED: ${{ contains(github.event.head_commit.message, '[otp-focus]') || contains(github.event.pull_request.title, '[otp-focus]') }}
   SPRING_SECURITY_FOCUSED: ${{ contains(github.event.head_commit.message, '[spring-security-focus]') || contains(github.event.pull_request.title, '[spring-security-focus]') }}
   VIETNAMESE_ERRORS_FOCUSED: ${{ contains(github.event.head_commit.message, '[vietnamese-errors-focus]') || contains(github.event.pull_request.title, '[vietnamese-errors-focus]') }}
@@ -217,6 +218,15 @@ jobs:
               --tests com.fido.modules.product.ProductImageAuthorizationHttpTests \
               --tests com.fido.modules.audit.AuditWriteServiceTransactionTests \
               --tests com.fido.modules.audit.AuditQueryApiTest
+            ./gradlew --no-daemon checkJavaFormat
+          elif [ "$PRODUCT_CREATE_FOCUSED" = "true" ]; then
+            ./gradlew --no-daemon test --rerun-tasks \
+              --tests com.fido.common.ArchitectureBoundaryTests \
+              --tests com.fido.modules.product.ProductCreateWorkflowHttpTests \
+              --tests com.fido.modules.product.ProductCoreHttpTests \
+              --tests com.fido.modules.product.InventoryProductIdIntegrationTests \
+              --tests com.fido.modules.inventory.GoodsReceiptHttpTests \
+              --tests com.fido.modules.inventory.InventoryAuthorizationHttpTests
             ./gradlew --no-daemon checkJavaFormat
           elif [ "$VIETNAMESE_ERRORS_FOCUSED" = "true" ]; then
             ./gradlew --no-daemon test --rerun-tasks \
