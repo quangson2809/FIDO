@@ -42,20 +42,22 @@ public class AccountSecurityController {
 
     @PostMapping("/auth/password-reset/confirm")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void reset(
+    public ApiResponse<String> reset(
             @AuthenticationPrincipal Jwt jwt, @Valid @RequestBody PasswordResetRequest request) {
         security.resetPassword(
                 request.reset_token(), request.password(), request.confirm_password(), jwt != null);
+        return ApiResponse.of("Đổi mật khẩu thành công");
     }
 
     @PostMapping("/me/password")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void change(
+    public ApiResponse<String> change(
             @AuthenticationPrincipal Jwt jwt, @Valid @RequestBody PasswordChangeRequest request) {
         security.changePassword(
                 Long.parseLong(jwt.getSubject()),
                 request.otp(),
                 request.password(),
                 request.confirm_password());
+        return ApiResponse.of("Đổi mật khẩu thành công");
     }
 }

@@ -14,6 +14,7 @@ public class Otp {
     private final Instant expiresAt;
 
     public boolean isExpired(Instant now) {
-        return !expiresAt.isAfter(now);
+
+        return expiresAt.isBefore(now);
     }
 }

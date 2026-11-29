@@ -73,8 +73,11 @@ public class TokenService {
 
     public PasswordResetTokenResponse issuePasswordResetToken(long accountId) {
         String token = UUID.randomUUID().toString();
+
         Instant expiresAt = Instant.now().plusSeconds(resetTokenTtl);
+
         resetTokens.put(token, new PasswordResetToken(accountId, expiresAt));
+
         return new PasswordResetTokenResponse(token, resetTokenTtl);
     }
 

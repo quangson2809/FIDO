@@ -8,6 +8,8 @@ import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
 
+import java.util.Locale;
+
 @Service
 public class EmailService {
     private final JavaMailSender sender;
@@ -16,6 +18,13 @@ public class EmailService {
     public EmailService(JavaMailSender sender, @Value("${spring.mail.username:}") String from) {
         this.sender = sender;
         this.from = from;
+    }
+
+    public String normalizeEmail(String email) {
+        if (email == null || email.isBlank()) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "EMAIL_REQUIRED");
+        }
+        return email.trim().toLowerCase(Locale.ROOT);
     }
 
     public void sendOtp(String email, String code) {

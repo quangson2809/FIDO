@@ -43,31 +43,41 @@ public class AccountSecurityService {
         this.audit = audit;
     }
 
+    @Transactional
     public void sendOtp(String email) {
-        String normalized = normalizeEmail(email);
-        Account account = requireEmailAccount(normalized);
+        email = mail.normalizeEmail(email);
+
+        Account account = requireEmailAccount(email);
+
         String code = String.format(Locale.ROOT, "%06d", random.nextInt(1_000_000));
+
         // Chỉ thay mã đang lưu khi gửi email thành công.
-        mail.sendOtp(normalized, code);
+        mail.sendOtp(email, code);
         storage.storeOtp(
-                new Otp(account.getAccountId(), normalized, code, Instant.now().plusSeconds(120)));
+                new Otp(account.getAccountId(), email, code, Instant.now().plusSeconds(120)));
     }
 
     public PasswordResetTokenResponse verifyOtp(String email, String code) {
-        String normalized = normalizeEmail(email);
+        String normalized = mail.normalizeEmail(email);
+
         Account account = requireEmailAccount(normalized);
+
         Otp otp = requireOtp(account, normalized, code);
+
         if (!storage.removeOtp(normalized, otp)) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "OTP_INVALID");
         }
+
         return tokens.issuePasswordResetToken(account.getAccountId());
     }
 
     @Transactional
     public void resetPassword(
-            String resetToken, String password, String confirmPassword, boolean authenticated) {
+        String resetToken, String password, String confirmPassword, boolean authenticated) {
+
         long accountId = tokens.requirePasswordResetAccountId(resetToken);
         Account account = requireActiveAccount(accountId);
+
         String hash = requirePasswordHash(password, confirmPassword);
         replacePassword(account, hash, authenticated);
         tokens.removePasswordResetToken(resetToken);
@@ -76,10 +86,15 @@ public class AccountSecurityService {
     @Transactional
     public void changePassword(long actor, String code, String password, String confirmPassword) {
         Account account = requireActiveAccount(actor);
-        String email = normalizeEmail(account.getEmail());
+
+        String email = mail.normalizeEmail(account.getEmail());
+
         Otp otp = requireOtp(account, email, code);
+
         String hash = requirePasswordHash(password, confirmPassword);
+
         replacePassword(account, hash, true);
+
         storage.removeOtp(email, otp);
     }
 
@@ -92,13 +107,17 @@ public class AccountSecurityService {
 
     private void replacePassword(Account account, String hash, boolean authenticated) {
         account.setPasswordHash(hash);
+
         account.revokeAccessTokens();
+
         accounts.save(account);
+
         var event =
                 AuditWriteEvent.of(
                         AuditAction.ACCOUNT_PASSWORD_RESET,
                         AuditEntityType.ACCOUNT,
                         Long.toString(account.getAccountId()));
+
         if (authenticated) {
             audit.record(event);
         } else {
@@ -122,29 +141,27 @@ public class AccountSecurityService {
     }
 
     private Account requireEmailAccount(String email) {
-        var matches = accounts.findByEmailAndStatusAndDeletedAtIsNull(email, "ACTIVE");
-        if (matches.isEmpty()) {
-            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "RECOVERY_ACCOUNT_NOT_FOUND");
+        Account account = accounts.findByEmail(email)
+            .orElseThrow(
+                ()->
+                    new ResponseStatusException(HttpStatus.BAD_REQUEST, "ACCOUNT_NOT_FOUND"));
+
+        if (!account.isEnabled()) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "ACCOUNT_DISABLED");
         }
-        if (matches.size() != 1) {
-            throw new ResponseStatusException(HttpStatus.CONFLICT, "RECOVERY_EMAIL_AMBIGUOUS");
-        }
-        return matches.get(0);
+        return account;
     }
 
     private Account requireActiveAccount(long id) {
-        return accounts.findById(id)
-                .filter(Account::isActive)
+        Account account = accounts.findById(id)
                 .orElseThrow(
                         () ->
                                 new ResponseStatusException(
                                         HttpStatus.BAD_REQUEST, "RECOVERY_ACCOUNT_NOT_FOUND"));
+        if (!account.isEnabled()) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "ACCOUNT_DISABLED");
+        }
+        return account;
     }
 
-    private String normalizeEmail(String email) {
-        if (email == null || email.isBlank()) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "EMAIL_REQUIRED");
-        }
-        return email.trim().toLowerCase(Locale.ROOT);
-    }
 }

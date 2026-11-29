@@ -38,7 +38,7 @@ public class ProfileCommandService {
     public AccountDto update(Long actor, ProfilePatch request) {
         Account account =
                 accounts.findByIdForUpdate(actor)
-                        .filter(Account::isActive)
+                        .filter(Account::isEnabled)
                         .orElseThrow(() -> new ResponseStatusException(HttpStatus.UNAUTHORIZED));
         if (request.full_name() != null) account.setFullName(request.full_name().trim());
         if (request.email() != null) account.setEmail(request.email());
@@ -105,7 +105,7 @@ public class ProfileCommandService {
 
     private Account requireActiveOwner(Long actor) {
         return accounts.findById(actor)
-                .filter(Account::isActive)
+                .filter(Account::isEnabled)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
     }
 

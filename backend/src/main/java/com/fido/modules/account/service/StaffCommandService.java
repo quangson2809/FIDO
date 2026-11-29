@@ -129,7 +129,7 @@ public class StaffCommandService {
         int oldRoleCount =
                 access.findAccess(accountId).map(detail -> detail.roles().size()).orElse(0);
         String oldStatus = account.getStatus();
-        boolean oldActive = account.isActive();
+        boolean oldActive = account.isEnabled();
         List<Role> selectedRoles =
                 request.role_ids() == null ? null : resolveCreateRoles(request.role_ids());
         boolean finalSuperadmin =
@@ -140,7 +140,7 @@ public class StaffCommandService {
         String finalStatus = request.status() == null ? account.getStatus() : request.status();
 
         // Khóa role SUPERADMIN để hai yêu cầu đồng thời không cùng gỡ hai quản trị viên cuối cùng.
-        if (account.isActive()
+        if (account.isEnabled()
                 && access.isSuperadmin(accountId)
                 && (!"ACTIVE".equals(finalStatus) || !finalSuperadmin)
                 && assignments.countActiveAccountsByRoleId(superadminRole.getRoleId()) <= 1) {
@@ -173,7 +173,7 @@ public class StaffCommandService {
                                 "status",
                                 account.getStatus(),
                                 "active",
-                                account.isActive(),
+                                account.isEnabled(),
                                 "role_ids",
                                 assignments.findAllByAccountIdIn(List.of(accountId)).stream()
                                         .map(AccountRole::getRoleId)

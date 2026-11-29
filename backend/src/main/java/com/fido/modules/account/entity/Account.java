@@ -106,7 +106,7 @@ public class Account implements UserDetails, CredentialsContainer {
 
     @Override
     public boolean isEnabled() {
-        return isActive();
+        return  "ACTIVE".equals(status) && deletedAt == null;
     }
 
     @Override
@@ -117,10 +117,6 @@ public class Account implements UserDetails, CredentialsContainer {
     @Override
     public void eraseCredentials() {
         passwordHash = null;
-    }
-
-    public boolean isActive() {
-        return "ACTIVE".equals(status) && deletedAt == null;
     }
 
     @PrePersist
