@@ -115,22 +115,22 @@ export const AdminProductsView: React.FC<AdminProductsViewProps> = ({
         className="flex flex-wrap gap-2 rounded-xl border border-[#E2E5DE] bg-white p-3"
       >
         <Input
-          variant="plain"
+          variant="compact"
           aria-label="Tìm sản phẩm"
           placeholder="Tìm theo tên hoặc SKU"
           value={queryInput}
           onChange={(event) => setQueryInput(event.target.value)}
-          className="min-w-48 flex-1 border border-[#D9DDD6] px-3 py-2 text-sm"
+          className="min-w-48 flex-1"
         />
         <NativeSelect
-          variant="plain"
+          variant="compact"
           aria-label="Lọc trạng thái"
           value={status}
           onChange={(event) => {
             setStatus(event.target.value as ProductStatus | '');
             setPage(1);
           }}
-          className="border border-[#D9DDD6] bg-white px-3 py-2 text-sm"
+          className="bg-white"
         >
           <option value="">Tất cả trạng thái</option>
           <option value="DRAFT">Bản nháp</option>
@@ -139,14 +139,14 @@ export const AdminProductsView: React.FC<AdminProductsViewProps> = ({
           <option value="ARCHIVED">Đã lưu trữ</option>
         </NativeSelect>
         <NativeSelect
-          variant="plain"
+          variant="compact"
           aria-label="Lọc danh mục"
           value={categoryId}
           onChange={(event) => {
             setCategoryId(event.target.value);
             setPage(1);
           }}
-          className="border border-[#D9DDD6] bg-white px-3 py-2 text-sm"
+          className="bg-white"
         >
           <option value="">Tất cả danh mục</option>
           {catalogMeta?.categories.map((item) => (
@@ -156,14 +156,14 @@ export const AdminProductsView: React.FC<AdminProductsViewProps> = ({
           ))}
         </NativeSelect>
         <NativeSelect
-          variant="plain"
+          variant="compact"
           aria-label="Lọc thương hiệu"
           value={brandId}
           onChange={(event) => {
             setBrandId(event.target.value);
             setPage(1);
           }}
-          className="border border-[#D9DDD6] bg-white px-3 py-2 text-sm"
+          className="bg-white"
         >
           <option value="">Tất cả thương hiệu</option>
           {catalogMeta?.brands.map((item) => (
@@ -173,7 +173,7 @@ export const AdminProductsView: React.FC<AdminProductsViewProps> = ({
           ))}
         </NativeSelect>
         <Input
-          variant="plain"
+          variant="compact"
           aria-label="Lọc theo mã sản phẩm cha"
           type="number"
           min="1"
@@ -181,17 +181,17 @@ export const AdminProductsView: React.FC<AdminProductsViewProps> = ({
           placeholder="Mã sản phẩm cha"
           value={parentFilterInput}
           onChange={(event) => setParentFilterInput(event.target.value)}
-          className="w-36 border border-[#D9DDD6] px-3 py-2 text-sm"
+          className="w-36"
         />
         <NativeSelect
-          variant="plain"
+          variant="compact"
           aria-label="Kích thước trang"
           value={String(pageSize)}
           onChange={(event) => {
             setPageSize(Number(event.target.value));
             setPage(1);
           }}
-          className="border border-[#D9DDD6] bg-white px-3 py-2 text-sm"
+          className="bg-white"
         >
           <option value="10">10 / trang</option>
           <option value="20">20 / trang</option>

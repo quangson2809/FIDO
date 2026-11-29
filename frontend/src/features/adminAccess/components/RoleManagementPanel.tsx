@@ -1,32 +1,15 @@
-import { AccessChangePreview } from './AccessChangePreview';
-import { SearchBar } from '../../../shared/components/SearchBar';
-import { useDirtyForm } from '../../../shared/admin/dirtyFormContext';
+import { useRoleManagement } from '@/features/adminAccess/hooks/useRoleManagement';
+import React from 'react';
 import { Modal } from '../../../shared/components/DialogPanels';
-import React, { useState } from 'react';
-import { adminAccessService } from '../api/service';
-import type { AccessControlDto, RoleDetailDto } from '../types';
-import { getApiErrorMessage } from '../../../services/http/apiError';
-
-interface RoleDraft {
-  code: string;
-  name: string;
-  description: string;
-  permissionIds: number[];
-}
-
-const emptyRole: RoleDraft = {
-  code: '',
-  name: '',
-  description: '',
-  permissionIds: [],
-};
-
-const togglePermission = (draft: RoleDraft, permissionId: number): RoleDraft => ({
-  ...draft,
-  permissionIds: draft.permissionIds.includes(permissionId)
-    ? draft.permissionIds.filter((id) => id !== permissionId)
-    : [...draft.permissionIds, permissionId],
-});
+import { SearchBar } from '../../../shared/components/SearchBar';
+import { Button } from '../../../shared/ui/button';
+import { Checkbox } from '../../../shared/ui/checkbox';
+import { Input } from '../../../shared/ui/input';
+import { Label } from '../../../shared/ui/label';
+import { Textarea } from '../../../shared/ui/textarea';
+import { togglePermission } from '../model/roleForm';
+import type { AccessControlDto } from '../types';
+import { AccessChangePreview } from './AccessChangePreview';
 
 export const RoleManagementPanel: React.FC<{
   access: AccessControlDto;
@@ -35,129 +18,22 @@ export const RoleManagementPanel: React.FC<{
   refreshAccess: () => Promise<void>;
   showToast: (message: string) => void;
 }> = ({ access, busy, onBusyChange, refreshAccess, showToast }) => {
-  const [search, setSearch] = useState('');
-  const [error, setError] = useState<string | null>(null);
-  const [roleDraft, setRoleDraft] = useState<RoleDraft>(emptyRole);
-  const [editingRole, setEditingRole] = useState<RoleDetailDto | null>(null);
-  const [editingRoleDraft, setEditingRoleDraft] = useState<RoleDraft>(emptyRole);
-
-  const editDirty = Boolean(
-    editingRole &&
-      (editingRoleDraft.name !== editingRole.name ||
-        editingRoleDraft.description !== (editingRole.description ?? '') ||
-        JSON.stringify([...editingRoleDraft.permissionIds].sort()) !==
-          JSON.stringify(
-            editingRole.permissions.map((permission) => permission.permission_id).sort(),
-          )),
-  );
-  const canDiscard = useDirtyForm(
-    editDirty || JSON.stringify(roleDraft) !== JSON.stringify(emptyRole),
-  );
-  const closeEdit = () => {
-    if (!busy && canDiscard()) setEditingRole(null);
-  };
-
-  const createRole = async (event: React.FormEvent) => {
-    event.preventDefault();
-    if (busy || !roleDraft.code.trim() || !roleDraft.name.trim()) return;
-
-    onBusyChange(true);
-    setError(null);
-    try {
-      await adminAccessService.createRole({
-        code: roleDraft.code.trim(),
-        name: roleDraft.name.trim(),
-        description: roleDraft.description.trim() || null,
-        permission_ids: roleDraft.permissionIds,
-      });
-      setRoleDraft(emptyRole);
-      await refreshAccess();
-      showToast('Đã tạo vai trò.');
-    } catch (requestError: unknown) {
-      setError(getApiErrorMessage(requestError, 'Không thể tạo vai trò.'));
-    } finally {
-      onBusyChange(false);
-    }
-  };
-
-  const startEdit = (role: RoleDetailDto) => {
-    setEditingRole(role);
-    setEditingRoleDraft({
-      code: role.code,
-      name: role.name,
-      description: role.description ?? '',
-      permissionIds: role.permissions.map((permission) => permission.permission_id),
-    });
-  };
-
-  const saveRole = async () => {
-    if (!editingRole || busy || !editingRoleDraft.name.trim()) return;
-
-    if (
-      !window.confirm(
-        `Lưu vai trò ${editingRole.code}?\nQuyền hiện tại: ${editingRole.permissions.map((permission) => permission.code).join(', ') || 'Không có'}\nQuyền sau khi lưu: ${
-          access.permissions
-            .filter((permission) =>
-              editingRoleDraft.permissionIds.includes(permission.permission_id),
-            )
-            .map((permission) => permission.code)
-            .join(', ') || 'Không có'
-        }\nThay đổi ảnh hưởng đến tài khoản đang dùng vai trò này.`,
-      )
-    )
-      return;
-    onBusyChange(true);
-    setError(null);
-    try {
-      await adminAccessService.updateRole(editingRole.role_id, {
-        name: editingRoleDraft.name.trim(),
-        description: editingRoleDraft.description.trim() || null,
-        permission_ids: editingRoleDraft.permissionIds,
-      });
-      setEditingRole(null);
-      await refreshAccess();
-      showToast('Đã cập nhật vai trò.');
-    } catch (requestError: unknown) {
-      setError(getApiErrorMessage(requestError, 'Không thể cập nhật vai trò.'));
-    } finally {
-      onBusyChange(false);
-    }
-  };
-
-  const deleteRole = async (role: RoleDetailDto) => {
-    if (
-      busy ||
-      !window.confirm(
-        `Xóa vai trò ${role.code}? Thao tác loại bỏ mục này khỏi danh mục phân quyền; hệ thống sẽ kiểm tra các ràng buộc đang sử dụng.`,
-      )
-    )
-      return;
-
-    onBusyChange(true);
-    setError(null);
-    try {
-      await adminAccessService.deleteRole(role.role_id);
-      await refreshAccess();
-      showToast('Đã xóa vai trò.');
-    } catch (requestError: unknown) {
-      setError(getApiErrorMessage(requestError, 'Không thể xóa vai trò.'));
-    } finally {
-      onBusyChange(false);
-    }
-  };
-
-  const filtered = access.roles.filter((role) =>
-    [
-      role.code,
-      role.name,
-      role.description ?? '',
-      ...role.permissions.map((permission) => `${permission.code} ${permission.name}`),
-    ]
-      .join(' ')
-      .toLocaleLowerCase('vi-VN')
-      .includes(search.trim().toLocaleLowerCase('vi-VN')),
-  );
-
+  const {
+    search,
+    setSearch,
+    error,
+    roleDraft,
+    setRoleDraft,
+    editingRole,
+    editingRoleDraft,
+    setEditingRoleDraft,
+    closeEdit,
+    createRole,
+    startEdit,
+    saveRole,
+    deleteRole,
+    filtered,
+  } = useRoleManagement({ access, busy, onBusyChange, refreshAccess, showToast });
   return (
     <div className="space-y-4">
       {error && (
@@ -172,7 +48,8 @@ export const RoleManagementPanel: React.FC<{
           </div>
 
           <div className="grid gap-3 md:grid-cols-3">
-            <input
+            <Input
+              variant="compact"
               aria-label="Mã vai trò"
               value={roleDraft.code}
               onChange={(event) =>
@@ -180,9 +57,9 @@ export const RoleManagementPanel: React.FC<{
               }
               placeholder="Mã vai trò"
               maxLength={80}
-              className="border border-[#D9DDD6] px-3 py-2 text-sm"
             />
-            <input
+            <Input
+              variant="compact"
               aria-label="Tên vai trò"
               value={roleDraft.name}
               onChange={(event) =>
@@ -190,9 +67,9 @@ export const RoleManagementPanel: React.FC<{
               }
               placeholder="Tên vai trò"
               maxLength={150}
-              className="border border-[#D9DDD6] px-3 py-2 text-sm"
             />
-            <input
+            <Input
+              variant="compact"
               aria-label="Mô tả"
               value={roleDraft.description}
               onChange={(event) =>
@@ -200,35 +77,29 @@ export const RoleManagementPanel: React.FC<{
               }
               placeholder="Mô tả"
               maxLength={500}
-              className="border border-[#D9DDD6] px-3 py-2 text-sm"
             />
           </div>
 
           <div className="flex flex-wrap gap-2">
             {access.permissions.map((permission) => (
-              <label
+              <Label
                 key={permission.permission_id}
                 className="flex items-center gap-2 border border-[#D9DDD6] px-2 py-1 text-xs"
               >
-                <input
-                  type="checkbox"
+                <Checkbox
                   checked={roleDraft.permissionIds.includes(permission.permission_id)}
                   onChange={() =>
                     setRoleDraft((current) => togglePermission(current, permission.permission_id))
                   }
                 />
                 {permission.code}
-              </label>
+              </Label>
             ))}
           </div>
 
-          <button
-            type="submit"
-            disabled={busy}
-            className="action-primary"
-          >
+          <Button variant="default" type="submit" disabled={busy}>
             Tạo vai trò
-          </button>
+          </Button>
         </fieldset>
       </form>
 
@@ -268,22 +139,22 @@ export const RoleManagementPanel: React.FC<{
             </div>
 
             <div className="mt-4 flex gap-3">
-              <button
+              <Button
+                variant="secondary"
                 type="button"
                 disabled={busy}
                 onClick={() => startEdit(role)}
-                className="action-secondary"
               >
                 Chỉnh sửa
-              </button>
-              <button
+              </Button>
+              <Button
+                variant="destructive"
                 type="button"
                 disabled={busy}
                 onClick={() => void deleteRole(role)}
-                className="action-danger"
               >
                 Xóa
-              </button>
+              </Button>
             </div>
           </article>
         ))}
@@ -298,7 +169,9 @@ export const RoleManagementPanel: React.FC<{
             </p>
           )}
           <fieldset disabled={busy} className="mt-4 space-y-3">
-            <input
+            <Input
+              className="w-full"
+              variant="compact"
               aria-label="Tên"
               value={editingRoleDraft.name}
               onChange={(event) =>
@@ -306,9 +179,10 @@ export const RoleManagementPanel: React.FC<{
               }
               placeholder="Tên"
               maxLength={150}
-              className="w-full border border-[#D9DDD6] px-3 py-2 text-sm"
             />
-            <textarea
+            <Textarea
+              className="w-full"
+              variant="compact"
               aria-label="Mô tả"
               rows={3}
               value={editingRoleDraft.description}
@@ -317,16 +191,14 @@ export const RoleManagementPanel: React.FC<{
               }
               placeholder="Mô tả"
               maxLength={500}
-              className="w-full border border-[#D9DDD6] px-3 py-2 text-sm"
             />
             <div className="flex flex-wrap gap-2">
               {access.permissions.map((permission) => (
-                <label
+                <Label
                   key={permission.permission_id}
                   className="flex items-center gap-2 border border-[#D9DDD6] px-2 py-1 text-xs"
                 >
-                  <input
-                    type="checkbox"
+                  <Checkbox
                     checked={editingRoleDraft.permissionIds.includes(permission.permission_id)}
                     onChange={() =>
                       setEditingRoleDraft((current) =>
@@ -335,7 +207,7 @@ export const RoleManagementPanel: React.FC<{
                     }
                   />
                   {permission.code}
-                </label>
+                </Label>
               ))}
             </div>
             <AccessChangePreview
@@ -347,14 +219,9 @@ export const RoleManagementPanel: React.FC<{
                 name: permission.code,
               }))}
             />
-            <button
-              type="button"
-              disabled={busy}
-              onClick={() => void saveRole()}
-              className="action-primary"
-            >
+            <Button variant="default" type="button" disabled={busy} onClick={() => void saveRole()}>
               Lưu
-            </button>
+            </Button>
           </fieldset>
         </Modal>
       )}

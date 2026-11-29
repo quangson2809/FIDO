@@ -17,6 +17,7 @@ import { Modal } from '../../shared/components/DialogPanels';
 import { getApiErrorMessage } from '../../services/http/apiError';
 
 type Tab = 'categories' | 'brands';
+
 type RenameTarget = { kind: 'categories' | 'brands'; id: number; name: string };
 
 interface Props {
@@ -261,6 +262,7 @@ export const AdminCatalogMetaView: React.FC<Props> = ({
           <Label className="space-y-1">
             <span className="text-xs font-semibold">Tên *</span>
             <Input
+              className="w-full"
               variant="compact"
               value={name}
               maxLength={150}
@@ -274,6 +276,7 @@ export const AdminCatalogMetaView: React.FC<Props> = ({
             <Label className="space-y-1">
               <span className="text-xs font-semibold">Danh mục cha</span>
               <NativeSelect
+                className="w-full"
                 variant="compact"
                 value={parentId}
                 onChange={(event) => setParentId(event.target.value)}
@@ -308,6 +311,7 @@ export const AdminCatalogMetaView: React.FC<Props> = ({
             <Label className="min-w-0 flex-1 space-y-1 text-sm">
               <span className="text-xs font-semibold">Tìm danh mục</span>
               <Input
+                className="w-full"
                 variant="compact"
                 aria-label="Tìm danh mục"
                 value={metadataSearch}
@@ -319,11 +323,10 @@ export const AdminCatalogMetaView: React.FC<Props> = ({
             <Label className="space-y-1 text-sm">
               <span className="text-xs font-semibold">Cấp danh mục</span>
               <NativeSelect
-                variant="plain"
+                variant="compact"
                 aria-label="Cấp danh mục"
                 value={categoryLevel}
                 onChange={(event) => setCategoryLevel(event.target.value as typeof categoryLevel)}
-                className="border border-[#D9DDD6] px-3 py-2 text-sm"
               >
                 <option value="all">Tất cả cấp</option>
                 <option value="root">Danh mục gốc</option>
@@ -420,6 +423,7 @@ export const AdminCatalogMetaView: React.FC<Props> = ({
             <Label className="min-w-0 flex-1 space-y-1 text-sm">
               <span className="text-xs font-semibold">Tìm thương hiệu</span>
               <Input
+                className="w-full"
                 variant="compact"
                 aria-label="Tìm thương hiệu"
                 value={metadataSearch}

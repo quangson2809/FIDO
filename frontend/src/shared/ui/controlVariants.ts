@@ -25,7 +25,7 @@ export const fieldVariants = cva('', {
   variants: {
     variant: {
       default: 'field-input',
-      compact: 'w-full border border-[#D9DDD6] px-3 py-2 text-sm',
+      compact: 'border border-[#D9DDD6] px-3 py-2 text-sm',
       plain: '',
       auth: 'w-full border border-[#0B2419]/20 bg-[#FAF9F5] px-3.5 py-2.5 text-sm',
       storefront:

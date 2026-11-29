@@ -1,21 +1,27 @@
+import { useInventory } from '@/features/inventory/hooks/useInventory';
+import React from 'react';
+import { Link } from 'react-router-dom';
 import { StocktakePanel } from '../../features/inventory/components/StocktakePanel';
-import { PaginationControls } from '../../shared/components/PaginationControls';
-import { Link, useLocation } from 'react-router-dom';
-import { formatVietnamDateTime } from '../../shared/time/formatVietnamDateTime';
 import { inventoryStatusLabel } from '../../features/inventory/model/inventoryLabels';
-import { useDirtyForm } from '../../shared/admin/dirtyFormContext';
-import { useCallback } from 'react';
-import { useRemoteQuery } from '../../shared/hooks/useRemoteQuery';
+import type {
+  InventoryAdjustmentReasonCode,
+  InventoryTransactionType,
+} from '../../features/inventory/types';
+import { PaginationControls } from '../../shared/components/PaginationControls';
 import { QueryFeedback } from '../../shared/components/QueryFeedback';
-import React, { useState } from 'react';
-import { inventoryAdminService } from '../../features/inventory/api/adminService';
-import { getApiErrorMessage } from '../../services/http/apiError';
-import type { InventoryAdjustmentReasonCode, InventoryRowDto, InventoryTransactionType } from '../../features/inventory/types';
-
-const createSourceOperationId = (): string => {
-  if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') return crypto.randomUUID();
-  return 'adjust:' + Date.now() + ':' + Math.random().toString(36).slice(2, 14);
-};
+import { formatVietnamDateTime } from '../../shared/time/formatVietnamDateTime';
+import { Button } from '../../shared/ui/button';
+import { Input } from '../../shared/ui/input';
+import { Label } from '../../shared/ui/label';
+import { NativeSelect } from '../../shared/ui/native-select';
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from '../../shared/ui/table';
 
 const transactionTypes: InventoryTransactionType[] = [
   'OPENING',
@@ -30,111 +36,32 @@ export const AdminInventoryView: React.FC<{
   showToast: (msg: string) => void;
   canWrite: boolean;
 }> = ({ showToast, canWrite }) => {
-  const historyMode = useLocation().pathname.endsWith('/history');
-  const [skuInput, setSkuInput] = useState('');
-  const [sku, setSku] = useState('');
-  const [page, setPage] = useState(1);
-  const list = useRemoteQuery(
-    useCallback(
-      () => inventoryAdminService.listInventory({ ...(sku ? { sku } : {}), page, page_size: 20 }),
-      [page, sku],
-    ),
-  );
-  const rows = list.data?.data ?? [];
-  const meta = list.data?.meta ?? null;
-  const loading = list.loading;
-  const [error, setError] = useState<string | null>(null);
-  const [selected, setSelected] = useState<InventoryRowDto | null>(null);
-  const [delta, setDelta] = useState('');
-  const [reasonCode, setReasonCode] = useState<InventoryAdjustmentReasonCode>('COUNT_CORRECTION');
-  const [sourceOperationId, setSourceOperationId] = useState(createSourceOperationId);
-  const [saving, setSaving] = useState(false);
-  const [transactionType, setTransactionType] = useState<InventoryTransactionType | ''>('');
-  const [transactionPage, setTransactionPage] = useState(1);
-
-  const canDiscard = useDirtyForm(Boolean(selected && (delta || reasonCode !== 'COUNT_CORRECTION')));
-
-  const history = useRemoteQuery(
-    useCallback(
-      () =>
-        inventoryAdminService.listTransactions({
-          transaction_type: transactionType || undefined,
-          page: transactionPage,
-          page_size: 20,
-        }),
-      [transactionPage, transactionType],
-    ),
-  );
-  const transactions = history.data?.data ?? [];
-  const transactionMeta = history.data?.meta;
-
-  const applySearch = (event: React.FormEvent) => {
-    event.preventDefault();
-    list.reload();
-    setPage(1);
-    setSku(skuInput.trim());
-  };
-
-  const changePage = (nextPage: number) => {
-    list.reload();
-    setPage(nextPage);
-  };
-
-  const adjust = async (event: React.FormEvent) => {
-    event.preventDefault();
-    if (!canWrite || !selected || saving) return;
-    const parsedDelta = Number(delta);
-    if ((['DAMAGE', 'LOSS'].includes(reasonCode) && parsedDelta > 0) || (reasonCode === 'FOUND' && parsedDelta < 0)) {
-      setError('Hư hỏng và thất thoát phải giảm kho; tìm thấy hàng phải tăng kho.');
-      return;
-    }
-    if (
-      !Number.isSafeInteger(parsedDelta) ||
-      parsedDelta === 0 ||
-      selected.available_quantity + parsedDelta < 0 ||
-      !Number.isSafeInteger(selected.version) ||
-      selected.version < 0 ||
-      !sourceOperationId
-    ) {
-      setError('Nhập số nguyên khác 0, số lượng sau điều chỉnh không âm và kiểm tra lại phiên bản tồn kho.');
-      return;
-    }
-    if (
-      !window.confirm(
-        `Điều chỉnh ${selected.product_name ?? selected.sku} · Sản phẩm #${selected.product_id} tại kho #${selected.warehouse_id} (phiên bản ${selected.version}) từ ${selected.available_quantity} thành ${selected.available_quantity + parsedDelta}?\nMã lý do: ${reasonCode}. Tồn kho sẽ được kiểm tra lại khi lưu.`,
-      )
-    )
-      return;
-    setSaving(true);
-    setError(null);
-    try {
-      await inventoryAdminService.adjustInventory({
-        product_id: selected.product_id,
-        quantity_delta: parsedDelta,
-        reason_code: reasonCode,
-        source_operation_id: sourceOperationId,
-        expected_version: selected.version,
-      });
-      list.reload();
-      setSelected(null);
-      setDelta('');
-      setReasonCode('COUNT_CORRECTION');
-      setSourceOperationId(createSourceOperationId());
-      setTransactionPage(1);
-      history.reload();
-      showToast('Đã điều chỉnh tồn kho.');
-    } catch (requestError: unknown) {
-      setError(
-        getApiErrorMessage(
-          requestError,
-          'Không thể điều chỉnh tồn kho. Kiểm tra quyền, mã sản phẩm, mã lý do, phiên bản kho và số lượng khả dụng.',
-        ),
-      );
-    } finally {
-      setSaving(false);
-    }
-  };
-
+  const {
+    historyMode,
+    skuInput,
+    setSkuInput,
+    list,
+    rows,
+    meta,
+    loading,
+    error,
+    selected,
+    delta,
+    setDelta,
+    reasonCode,
+    setReasonCode,
+    saving,
+    transactionType,
+    setTransactionType,
+    setTransactionPage,
+    openAdjustment,
+    history,
+    transactions,
+    transactionMeta,
+    applySearch,
+    changePage,
+    adjust,
+  } = useInventory({ showToast, canWrite });
   return (
     <div className="space-y-7">
       <header>
@@ -167,16 +94,15 @@ export const AdminInventoryView: React.FC<{
           onSubmit={applySearch}
           className="flex flex-wrap gap-3 rounded-lg border border-[#E2E5DE] bg-white p-4"
         >
-          <input
+          <Input
+            variant="compact"
             aria-label="Lọc theo SKU"
             value={skuInput}
             onChange={(event) => setSkuInput(event.target.value)}
             placeholder="Lọc theo SKU"
-            className="min-w-64 flex-1 border border-[#D9DDD6] px-3 py-2 text-sm"
+            className="min-w-64 flex-1"
           />
-          <button className="action-primary">
-            Tìm
-          </button>
+          <Button variant="default">Tìm</Button>
         </form>
 
         <section className="overflow-x-auto rounded-lg border border-[#E2E5DE] bg-white">
@@ -185,49 +111,45 @@ export const AdminInventoryView: React.FC<{
           ) : list.error ? null : rows.length === 0 ? (
             <div className="p-10 text-center text-sm">Không có dòng tồn kho phù hợp.</div>
           ) : (
-            <table className="min-w-full text-left text-sm">
-              <thead className="bg-[#F5F6F2] text-xs uppercase text-[#606863]">
-                <tr>
-                  <th className="px-4 py-3">Sản phẩm / SKU</th>
-                  <th className="px-4 py-3">Tên sản phẩm</th>
-                  <th className="px-4 py-3">Kho</th>
-                  <th className="px-4 py-3 text-right">Khả dụng</th>
-                  <th className="px-4 py-3" />
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-[#E2E5DE]">
+            <Table className="min-w-full text-left text-sm">
+              <TableHeader className="bg-[#F5F6F2] text-xs uppercase text-[#606863]">
+                <TableRow>
+                  <TableHead className="px-4 py-3">Sản phẩm / SKU</TableHead>
+                  <TableHead className="px-4 py-3">Tên sản phẩm</TableHead>
+                  <TableHead className="px-4 py-3">Kho</TableHead>
+                  <TableHead className="px-4 py-3 text-right">Khả dụng</TableHead>
+                  <TableHead className="px-4 py-3" />
+                </TableRow>
+              </TableHeader>
+              <TableBody className="divide-y divide-[#E2E5DE]">
                 {rows.map((row) => (
-                  <tr key={`${row.warehouse_id}-${row.product_id}`}>
-                    <td className="px-4 py-3">
+                  <TableRow key={`${row.warehouse_id}-${row.product_id}`}>
+                    <TableCell className="px-4 py-3">
                       <strong className="font-mono">Sản phẩm #{row.product_id}</strong>
                       <p className="text-xs text-[#606863]">{row.sku}</p>
-                    </td>
-                    <td className="px-4 py-3"><strong>{row.product_name ?? '—'}</strong></td>
-                    <td className="px-4 py-3">Kho #{row.warehouse_id}</td>
-                    <td className="px-4 py-3 text-right text-lg font-bold">
+                    </TableCell>
+                    <TableCell className="px-4 py-3">
+                      <strong>{row.product_name ?? '—'}</strong>
+                    </TableCell>
+                    <TableCell className="px-4 py-3">Kho #{row.warehouse_id}</TableCell>
+                    <TableCell className="px-4 py-3 text-right text-lg font-bold">
                       {row.available_quantity}
-                    </td>
-                    <td className="px-4 py-3 text-right">
+                    </TableCell>
+                    <TableCell className="px-4 py-3 text-right">
                       {canWrite && (
-                        <button
+                        <Button
+                          variant="secondary"
                           type="button"
-                          onClick={() => {
-                            if (saving || !canDiscard()) return;
-                            setSelected(row);
-                            setDelta('');
-                            setReasonCode('COUNT_CORRECTION');
-                            setSourceOperationId(createSourceOperationId());
-                          }}
-                          className="action-secondary"
+                          onClick={() => openAdjustment(row)}
                         >
                           Điều chỉnh
-                        </button>
+                        </Button>
                       )}
-                    </td>
-                  </tr>
+                    </TableCell>
+                  </TableRow>
                 ))}
-              </tbody>
-            </table>
+              </TableBody>
+            </Table>
           )}
         </section>
 
@@ -238,10 +160,13 @@ export const AdminInventoryView: React.FC<{
         {canWrite && selected && (
           <form onSubmit={adjust} className="rounded-lg border border-[#E2E5DE] bg-white p-5">
             <fieldset disabled={saving} className="contents">
-              <h2 className="font-serif text-xl font-bold">Điều chỉnh {selected.product_name ?? selected.sku}</h2>
+              <h2 className="font-serif text-xl font-bold">
+                Điều chỉnh {selected.product_name ?? selected.sku}
+              </h2>
               <p className="mt-1 text-xs text-[#606863]">
                 Hiện khả dụng: {selected.available_quantity}. Phiên bản tồn kho: {selected.version}.
-                Nhập số dương để tăng kho, số âm để giảm kho. Nếu tồn kho đã thay đổi, hãy tải lại trước khi lưu.
+                Nhập số dương để tăng kho, số âm để giảm kho. Nếu tồn kho đã thay đổi, hãy tải lại
+                trước khi lưu.
               </p>
               <p className="mt-3 font-semibold">
                 Dự kiến: {selected.available_quantity} →{' '}
@@ -250,7 +175,8 @@ export const AdminInventoryView: React.FC<{
                   : '—'}
               </p>
               <div className="mt-4 grid gap-3 md:grid-cols-[180px_1fr_auto]">
-                <input
+                <Input
+                  variant="compact"
                   type="number"
                   step="1"
                   required
@@ -258,30 +184,29 @@ export const AdminInventoryView: React.FC<{
                   onChange={(event) => setDelta(event.target.value)}
                   aria-label="Số lượng điều chỉnh"
                   placeholder="Tăng (+) / giảm (−)"
-                  className="border border-[#D9DDD6] px-3 py-2 text-sm"
                 />
-                <label className="block text-sm">
+                <Label className="block text-sm">
                   <span className="mb-1 block text-xs font-semibold">Mã lý do *</span>
-                  <select
+                  <NativeSelect
+                    variant="compact"
                     aria-label="Mã lý do điều chỉnh"
                     required
                     value={reasonCode}
-                    onChange={(event) => setReasonCode(event.target.value as InventoryAdjustmentReasonCode)}
-                    className="w-full border border-[#D9DDD6] bg-white px-3 py-2 text-sm"
+                    onChange={(event) =>
+                      setReasonCode(event.target.value as InventoryAdjustmentReasonCode)
+                    }
+                    className="w-full bg-white"
                   >
                     <option value="COUNT_CORRECTION">Kiểm kê chênh lệch</option>
                     <option value="DAMAGE">Hư hỏng</option>
                     <option value="LOSS">Thất thoát</option>
                     <option value="FOUND">Tìm thấy</option>
                     <option value="DATA_CORRECTION">Điều chỉnh dữ liệu</option>
-                  </select>
-                </label>
-                <button
-                  disabled={saving}
-                  className="action-primary"
-                >
+                  </NativeSelect>
+                </Label>
+                <Button variant="default" disabled={saving}>
                   {saving ? 'Đang lưu...' : 'Xác nhận'}
-                </button>
+                </Button>
               </div>
             </fieldset>
           </form>
@@ -295,14 +220,15 @@ export const AdminInventoryView: React.FC<{
               Các lần nhập, xuất và điều chỉnh kho đã được ghi nhận.
             </p>
           </div>
-          <select
+          <NativeSelect
+            variant="compact"
             aria-label="Loại giao dịch"
             value={transactionType}
             onChange={(event) => {
               setTransactionPage(1);
               setTransactionType(event.target.value as InventoryTransactionType | '');
             }}
-            className="border border-[#D9DDD6] bg-white px-3 py-2 text-sm"
+            className="bg-white"
           >
             <option value="">Tất cả loại</option>
             {transactionTypes.map((item) => (
@@ -310,7 +236,7 @@ export const AdminInventoryView: React.FC<{
                 {inventoryStatusLabel(item)}
               </option>
             ))}
-          </select>
+          </NativeSelect>
         </div>
         <QueryFeedback
           loading={history.loading}
@@ -319,49 +245,57 @@ export const AdminInventoryView: React.FC<{
           onRetry={history.reload}
         />
         <div className="overflow-x-auto rounded-lg border border-[#E2E5DE] bg-white">
-          <table className="min-w-full text-left text-sm">
-            <thead className="bg-[#F5F6F2] text-xs uppercase text-[#606863]">
-              <tr>
-                <th className="px-4 py-3">Thời gian / Mã</th>
-                <th className="px-4 py-3">Sản phẩm / Kho</th>
-                <th className="px-4 py-3">Loại</th>
-                <th className="px-4 py-3 text-right">Thay đổi</th>
-                <th className="px-4 py-3">Nguồn</th>
-                <th className="px-4 py-3">Lý do</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-[#E2E5DE]">
+          <Table className="min-w-full text-left text-sm">
+            <TableHeader className="bg-[#F5F6F2] text-xs uppercase text-[#606863]">
+              <TableRow>
+                <TableHead className="px-4 py-3">Thời gian / Mã</TableHead>
+                <TableHead className="px-4 py-3">Sản phẩm / Kho</TableHead>
+                <TableHead className="px-4 py-3">Loại</TableHead>
+                <TableHead className="px-4 py-3 text-right">Thay đổi</TableHead>
+                <TableHead className="px-4 py-3">Nguồn</TableHead>
+                <TableHead className="px-4 py-3">Lý do</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody className="divide-y divide-[#E2E5DE]">
               {transactions.map((tx) => (
-                <tr key={tx.txn_id}>
-                  <td className="px-4 py-3 font-mono">
+                <TableRow key={tx.txn_id}>
+                  <TableCell className="px-4 py-3 font-mono">
                     #{tx.txn_id}
                     <p className="text-xs">{formatVietnamDateTime(tx.created_at)}</p>
-                  </td>
-                  <td className="px-4 py-3">Sản phẩm #{tx.product_id}<p className="text-xs text-[#606863]">Kho #{tx.warehouse_id}</p></td>
-                  <td className="px-4 py-3">{inventoryStatusLabel(tx.transaction_type)}</td>
-                  <td className="px-4 py-3 text-right font-bold">
+                  </TableCell>
+                  <TableCell className="px-4 py-3">
+                    Sản phẩm #{tx.product_id}
+                    <p className="text-xs text-[#606863]">Kho #{tx.warehouse_id}</p>
+                  </TableCell>
+                  <TableCell className="px-4 py-3">
+                    {inventoryStatusLabel(tx.transaction_type)}
+                  </TableCell>
+                  <TableCell className="px-4 py-3 text-right font-bold">
                     {tx.quantity_delta > 0 ? '+' : ''}
                     {tx.quantity_delta}
-                  </td>
-                  <td className="px-4 py-3 text-xs">
+                  </TableCell>
+                  <TableCell className="px-4 py-3 text-xs">
                     {tx.order_item_id
                       ? `Order item #${tx.order_item_id}`
                       : tx.goods_receipt_item_id
                         ? `Receipt item #${tx.goods_receipt_item_id}`
                         : 'Manual'}
-                  </td>
-                  <td className="max-w-sm px-4 py-3 text-xs">{tx.reason ?? '—'}</td>
-                </tr>
+                  </TableCell>
+                  <TableCell className="max-w-sm px-4 py-3 text-xs">{tx.reason ?? '—'}</TableCell>
+                </TableRow>
               ))}
-            </tbody>
-          </table>
+            </TableBody>
+          </Table>
         </div>
         {transactionMeta && transactionMeta.total_pages > 1 && (
-          <PaginationControls meta={transactionMeta} loading={history.loading} onPage={setTransactionPage} />
+          <PaginationControls
+            meta={transactionMeta}
+            loading={history.loading}
+            onPage={setTransactionPage}
+          />
         )}
-
-    </section>
-        {!historyMode && <StocktakePanel rows={rows} canWrite={canWrite} onChanged={list.reload} />}
+      </section>
+      {!historyMode && <StocktakePanel rows={rows} canWrite={canWrite} onChanged={list.reload} />}
     </div>
   );
 };

@@ -184,6 +184,7 @@ export const AdminOrderDetailView: React.FC<Props> = ({ orderId, onBack }) => {
             <Label className="mt-4 block space-y-1">
               <span className="text-xs font-semibold">Lý do / ghi chú thao tác</span>
               <Textarea
+                className="w-full"
                 variant="compact"
                 disabled={busy}
                 rows={2}

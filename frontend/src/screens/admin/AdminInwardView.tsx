@@ -1,189 +1,190 @@
-import { ReceiptCorrectionPanel } from '../../features/inventory/components/ReceiptCorrectionPanel';
-import { InventoryStatusBadge } from '../../features/inventory/components/InventoryStatusBadge';
-import { useSearchParams } from 'react-router-dom';
-import { PaginationControls } from '../../shared/components/PaginationControls';
-import { inventoryStatusLabel } from '../../features/inventory/model/inventoryLabels';
-import { useRemoteQuery } from '../../shared/hooks/useRemoteQuery';
-import { QueryFeedback } from '../../shared/components/QueryFeedback';
-import { useDirtyForm } from '../../shared/admin/dirtyFormContext';
-import React, { useCallback, useState } from 'react';
+import { useGoodsReceipts } from '@/features/inventory/hooks/useGoodsReceipts';
+import React from 'react';
 import { ActiveSupplierPicker } from '../../features/inventory/components/ActiveSupplierPicker';
-import { useActiveSuppliers } from '../../features/inventory/api/useActiveSuppliers';
-import { inventoryAdminService } from '../../features/inventory/api/adminService';
-import { getApiErrorMessage } from '../../services/http/apiError';
-import type { GoodsReceiptDetailDto, GoodsReceiptItemInput, GoodsReceiptStatus } from '../../features/inventory/types';
+import { InventoryStatusBadge } from '../../features/inventory/components/InventoryStatusBadge';
+import { ReceiptCorrectionPanel } from '../../features/inventory/components/ReceiptCorrectionPanel';
+import {
+  ProductPicker,
+  ReceiptProductLabel,
+} from '../../features/inventory/components/VariantPicker';
+import { emptyReceiptItem as emptyItem } from '../../features/inventory/model/goodsReceiptForm';
+import { inventoryStatusLabel } from '../../features/inventory/model/inventoryLabels';
+import { PaginationControls } from '../../shared/components/PaginationControls';
+import { QueryFeedback } from '../../shared/components/QueryFeedback';
 import { formatVietnamDateTime } from '../../shared/time/formatVietnamDateTime';
-import { ProductPicker, ReceiptProductLabel } from '../../features/inventory/components/VariantPicker';
-
-const emptyItem = (): GoodsReceiptItemInput => ({ product_id: 0, quantity_received: 1, unit_cost: 0 });
+import { Button } from '../../shared/ui/button';
+import { Input } from '../../shared/ui/input';
+import { Label } from '../../shared/ui/label';
+import { NativeSelect } from '../../shared/ui/native-select';
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from '../../shared/ui/table';
 
 export const AdminInwardView: React.FC<{
   showToast: (msg: string) => void;
   onNavigateTab: (tab: string, breadcrumb: string) => void;
   canWrite: boolean;
 }> = ({ showToast, onNavigateTab, canWrite }) => {
-  const [params, setParams] = useSearchParams();
-  const statuses = ['DRAFT', 'CONFIRMED', 'CANCELLED'] as const;
-  const statusParam = params.get('status');
-  const status: GoodsReceiptStatus | '' =
-    statusParam === 'DRAFT' || statusParam === 'CONFIRMED' || statusParam === 'CANCELLED'
-      ? statusParam
-      : '';
-  const setStatus = (value: string) => setParams(value ? { status: value } : {});
-  const [page, setPage] = useState(1);
-  const [error, setError] = useState<string | null>(null);
-  const [selected, setSelected] = useState<GoodsReceiptDetailDto | null>(null);
-  const [supplierId, setSupplierId] = useState('');
-  const [items, setItems] = useState<GoodsReceiptItemInput[]>([emptyItem()]);
-  const [saving, setSaving] = useState(false);
-  const [pickingRow, setPickingRow] = useState<number | null>(null);
-
-  const draftKey = JSON.stringify({ supplierId, items });
-  const [savedDraft, setSavedDraft] = useState(draftKey);
-  const dirty = draftKey !== savedDraft;
-  const canDiscard = useDirtyForm(dirty);
-  const loadReceipts = useCallback(
-    () => inventoryAdminService.listReceipts({
-      receipt_status: status || undefined,
-      page,
-      page_size: 20,
-    }),
-    [page, status],
-  );
-  const list = useRemoteQuery(loadReceipts);
-  const supplierQuery = useActiveSuppliers();
-  const receipts = list.data?.data ?? [];
-  const meta = list.data?.meta;
-  const suppliers = supplierQuery.data?.data ?? [];
-  const isDraft = selected?.receipt_status === 'DRAFT';
-
-  const resetDraftForm = () => {
-    setSelected(null);
-    setSupplierId('');
-    setItems([emptyItem()]);
-    setSavedDraft(JSON.stringify({ supplierId: '', items: [emptyItem()] }));
-    setError(null);
-  };
-  const editDetail = (detail: GoodsReceiptDetailDto) => {
-    const nextItems = detail.items.map((item) => ({
-      product_id: item.product_id, quantity_received: item.quantity_received, unit_cost: item.unit_cost,
-    }));
-    const nextSupplierId = String(detail.supplier_id);
-    setSelected(detail);
-    setSupplierId(nextSupplierId);
-    setItems(nextItems);
-    setSavedDraft(JSON.stringify({ supplierId: nextSupplierId, items: nextItems }));
-  };
-  const openDetail = async (receiptId: number) => {
-    if (saving || !canDiscard()) return;
-    setSaving(true);
-    setError(null);
-    try { editDetail(await inventoryAdminService.getReceipt(receiptId)); }
-    catch (requestError: unknown) { setError(getApiErrorMessage(requestError, 'Không thể tải chi tiết phiếu nhập.')); }
-    finally { setSaving(false); }
-  };
-  const setItem = (index: number, patch: Partial<GoodsReceiptItemInput>) =>
-    setItems((current) => current.map((item, itemIndex) => itemIndex === index ? { ...item, ...patch } : item));
-
-  const normalizedItems = (): GoodsReceiptItemInput[] | null => {
-    if (items.length === 0) return null;
-    const normalized = items.map((item) => ({
-      product_id: Number(item.product_id), quantity_received: Number(item.quantity_received), unit_cost: Number(item.unit_cost),
-    }));
-    if (normalized.some((item) =>
-      !Number.isSafeInteger(item.product_id) || item.product_id <= 0 ||
-      !Number.isSafeInteger(item.quantity_received) || item.quantity_received <= 0 ||
-      !Number.isSafeInteger(item.unit_cost) || item.unit_cost < 0
-    )) return null;
-    if (new Set(normalized.map((item) => item.product_id)).size !== normalized.length) return null;
-    return normalized;
-  };
-
-  const saveReceipt = async (event: React.FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
-    if (!canWrite || saving) return;
-    const parsedSupplier = Number(supplierId);
-    const normalized = normalizedItems();
-    if (!Number.isSafeInteger(parsedSupplier) || parsedSupplier <= 0 || !normalized) {
-      setError('Chọn nhà cung cấp ACTIVE và SKU cho mỗi dòng, nhập số lượng nhận và giá vốn hợp lệ; không được trùng SKU.');
-      return;
-    }
-    setSaving(true);
-    setError(null);
-    try {
-      const detail = selected
-        ? await inventoryAdminService.updateReceipt(selected.receipt_id, { supplier_id: parsedSupplier, items: normalized })
-        : await inventoryAdminService.createReceipt({ supplier_id: parsedSupplier, items: normalized });
-      editDetail(detail);
-      list.reload();
-      showToast(selected ? 'Đã cập nhật bản nháp phiếu nhập.' : 'Đã tạo bản nháp phiếu nhập.');
-    } catch (requestError: unknown) {
-      setError(getApiErrorMessage(requestError, 'Không thể lưu phiếu nhập. Kiểm tra trạng thái DRAFT, nhà cung cấp và SKU đã chọn.'));
-    } finally {
-      setSaving(false);
-    }
-  };
-
-  const runAction = async (action: 'CONFIRM' | 'CANCEL') => {
-    if (!canWrite || !selected || saving) return;
-    if (dirty) { setError('Phiếu có thay đổi chưa lưu. Hãy lưu bản nháp trước khi xác nhận hoặc hủy.'); return; }
-    const message = action === 'CONFIRM'
-      ? 'Xác nhận phiếu ' + selected.receipt_code + '? ' + selected.items.length + ' dòng với tổng ' +
-        selected.items.reduce((total, item) => total + item.quantity_received, 0) + ' sản phẩm sẽ được cộng vào kho.'
-      : 'Hủy phiếu ' + selected.receipt_code + '? Phiếu sẽ không cộng tồn kho.';
-    if (!window.confirm(message)) return;
-    setSaving(true);
-    setError(null);
-    try {
-      const detail = await inventoryAdminService.receiptAction(selected.receipt_id, action);
-      editDetail(detail);
-      list.reload();
-      showToast(action === 'CONFIRM' ? 'Đã xác nhận nhập kho.' : 'Đã hủy phiếu nhập.');
-    } catch (requestError: unknown) {
-      setError(getApiErrorMessage(requestError, 'Không thể thao tác. Chỉ phiếu DRAFT mới có thể xác nhận hoặc hủy.'));
-    } finally { setSaving(false); }
-  };
-
+  const {
+    statuses,
+    status,
+    setStatus,
+    setPage,
+    error,
+    selected,
+    supplierId,
+    setSupplierId,
+    items,
+    setItems,
+    saving,
+    pickingRow,
+    setPickingRow,
+    dirty,
+    canDiscard,
+    list,
+    supplierQuery,
+    receipts,
+    meta,
+    suppliers,
+    isDraft,
+    resetDraftForm,
+    openDetail,
+    setItem,
+    saveReceipt,
+    runAction,
+  } = useGoodsReceipts({ showToast, canWrite });
   return (
     <div className="space-y-6">
       <header className="flex flex-wrap items-end justify-between gap-4">
-        <div><p className="text-xs font-bold uppercase tracking-[0.2em] text-[#1B5038]">Phiếu nhập hàng</p>
+        <div>
+          <p className="text-xs font-bold uppercase tracking-[0.2em] text-[#1B5038]">
+            Phiếu nhập hàng
+          </p>
           <h1 className="mt-1 font-serif text-3xl font-bold">Phiếu nhập kho</h1>
-          <p className="mt-2 text-sm text-[#606863]">Chọn sản phẩm theo SKU, nhập số lượng nhận, giá vốn VND và nhà cung cấp để tạo phiếu nháp.</p>
+          <p className="mt-2 text-sm text-[#606863]">
+            Chọn sản phẩm theo SKU, nhập số lượng nhận, giá vốn VND và nhà cung cấp để tạo phiếu
+            nháp.
+          </p>
         </div>
         <div className="flex gap-2">
-          {canWrite && <button type="button" disabled={saving} onClick={() => { if (canDiscard()) resetDraftForm(); }} className="action-primary">Phiếu mới</button>}
-          <button type="button" onClick={() => onNavigateTab('suppliers', 'Nhà cung cấp')} className="action-secondary">Nhà cung cấp</button>
+          {canWrite && (
+            <Button
+              variant="default"
+              type="button"
+              disabled={saving}
+              onClick={() => {
+                if (canDiscard()) resetDraftForm();
+              }}
+            >
+              Phiếu mới
+            </Button>
+          )}
+          <Button
+            variant="secondary"
+            type="button"
+            onClick={() => onNavigateTab('suppliers', 'Nhà cung cấp')}
+          >
+            Nhà cung cấp
+          </Button>
         </div>
       </header>
 
       <QueryFeedback loading={list.loading} error={list.error} onRetry={list.reload} />
-      {!canWrite && !selected && <QueryFeedback loading={supplierQuery.loading} error={supplierQuery.error} onRetry={supplierQuery.reload} />}
-      {error && <div role="alert" className="border border-red-200 bg-red-50 p-4 text-sm text-red-700">
-        {error} <button type="button" className="mt-2 action-secondary" onClick={() => { list.reload(); supplierQuery.reload(); }}>Thử tải lại</button>
-      </div>}
+      {!canWrite && !selected && (
+        <QueryFeedback
+          loading={supplierQuery.loading}
+          error={supplierQuery.error}
+          onRetry={supplierQuery.reload}
+        />
+      )}
+      {error && (
+        <div role="alert" className="border border-red-200 bg-red-50 p-4 text-sm text-red-700">
+          {error}{' '}
+          <Button
+            variant="secondary"
+            type="button"
+            className="mt-2"
+            onClick={() => {
+              list.reload();
+              supplierQuery.reload();
+            }}
+          >
+            Thử tải lại
+          </Button>
+        </div>
+      )}
 
       <div className="grid grid-cols-1 gap-6 xl:grid-cols-[minmax(0,1fr)_430px]">
         <section className="min-w-0 space-y-4">
-          <select aria-label="Trạng thái phiếu nhập" value={status} onChange={(event) => { setPage(1); setStatus(event.target.value); }} className="border border-[#D9DDD6] bg-white px-3 py-2 text-sm">
+          <NativeSelect
+            variant="compact"
+            aria-label="Trạng thái phiếu nhập"
+            value={status}
+            onChange={(event) => {
+              setPage(1);
+              setStatus(event.target.value);
+            }}
+            className="bg-white"
+          >
             <option value="">Tất cả trạng thái</option>
-            {statuses.map((item) => <option key={item} value={item}>{inventoryStatusLabel(item)}</option>)}
-          </select>
+            {statuses.map((item) => (
+              <option key={item} value={item}>
+                {inventoryStatusLabel(item)}
+              </option>
+            ))}
+          </NativeSelect>
           <div className="overflow-x-auto rounded-lg border border-[#E2E5DE] bg-white">
-            {list.loading ? <div className="p-10 text-center text-sm">Đang tải...</div> : list.error ? null : receipts.length === 0 ? (
+            {list.loading ? (
+              <div className="p-10 text-center text-sm">Đang tải...</div>
+            ) : list.error ? null : receipts.length === 0 ? (
               <div className="p-10 text-center text-sm">Chưa có phiếu nhập.</div>
             ) : (
-              <table className="min-w-full text-left text-sm"><thead className="bg-[#F5F6F2] text-xs uppercase text-[#606863]">
-                <tr><th className="px-4 py-3">Phiếu</th><th className="px-4 py-3">Nhà cung cấp</th><th className="px-4 py-3">Tạo lúc</th><th className="px-4 py-3">Trạng thái</th><th className="px-4 py-3" /></tr>
-              </thead><tbody className="divide-y divide-[#E2E5DE]">
-                {receipts.map((receipt) => <tr key={receipt.receipt_id}>
-                  <td className="px-4 py-3"><strong className="font-mono">{receipt.receipt_code}</strong><p className="text-xs text-[#606863]">#{receipt.receipt_id}</p></td>
-                  <td className="px-4 py-3">{suppliers.find((supplier) => supplier.supplier_id === receipt.supplier_id)?.name ?? 'Nhà cung cấp #' + receipt.supplier_id}</td>
-                  <td className="px-4 py-3">{formatVietnamDateTime(receipt.created_at)}</td>
-                  <td className="px-4 py-3 font-bold"><InventoryStatusBadge status={receipt.receipt_status} /></td>
-                  <td className="px-4 py-3 text-right"><button type="button" disabled={saving} onClick={() => void openDetail(receipt.receipt_id)} className="action-secondary">Chi tiết</button></td>
-                </tr>)}
-              </tbody></table>
+              <Table className="min-w-full text-left text-sm">
+                <TableHeader className="bg-[#F5F6F2] text-xs uppercase text-[#606863]">
+                  <TableRow>
+                    <TableHead className="px-4 py-3">Phiếu</TableHead>
+                    <TableHead className="px-4 py-3">Nhà cung cấp</TableHead>
+                    <TableHead className="px-4 py-3">Tạo lúc</TableHead>
+                    <TableHead className="px-4 py-3">Trạng thái</TableHead>
+                    <TableHead className="px-4 py-3" />
+                  </TableRow>
+                </TableHeader>
+                <TableBody className="divide-y divide-[#E2E5DE]">
+                  {receipts.map((receipt) => (
+                    <TableRow key={receipt.receipt_id}>
+                      <TableCell className="px-4 py-3">
+                        <strong className="font-mono">{receipt.receipt_code}</strong>
+                        <p className="text-xs text-[#606863]">#{receipt.receipt_id}</p>
+                      </TableCell>
+                      <TableCell className="px-4 py-3">
+                        {suppliers.find((supplier) => supplier.supplier_id === receipt.supplier_id)
+                          ?.name ?? 'Nhà cung cấp #' + receipt.supplier_id}
+                      </TableCell>
+                      <TableCell className="px-4 py-3">
+                        {formatVietnamDateTime(receipt.created_at)}
+                      </TableCell>
+                      <TableCell className="px-4 py-3 font-bold">
+                        <InventoryStatusBadge status={receipt.receipt_status} />
+                      </TableCell>
+                      <TableCell className="px-4 py-3 text-right">
+                        <Button
+                          variant="secondary"
+                          type="button"
+                          disabled={saving}
+                          onClick={() => void openDetail(receipt.receipt_id)}
+                        >
+                          Chi tiết
+                        </Button>
+                      </TableCell>
+                    </TableRow>
+                  ))}
+                </TableBody>
+              </Table>
             )}
           </div>
           <PaginationControls meta={meta} loading={list.loading} onPage={setPage} />
@@ -191,9 +192,28 @@ export const AdminInwardView: React.FC<{
 
         <aside className="min-w-0 rounded-lg border border-[#E2E5DE] bg-white p-5">
           <div className="flex items-center justify-between gap-3">
-            <div><h2 className="font-serif text-xl font-bold">{selected?.receipt_code ?? (canWrite ? 'Tạo phiếu nháp' : 'Chi tiết phiếu nhập')}</h2>
-              {selected && <p className="mt-1 text-xs font-bold">{inventoryStatusLabel(selected.receipt_status)}</p>}</div>
-            {selected && canWrite && <button type="button" disabled={saving} onClick={() => { if (canDiscard()) resetDraftForm(); }} className="action-secondary">Phiếu mới</button>}
+            <div>
+              <h2 className="font-serif text-xl font-bold">
+                {selected?.receipt_code ?? (canWrite ? 'Tạo phiếu nháp' : 'Chi tiết phiếu nhập')}
+              </h2>
+              {selected && (
+                <p className="mt-1 text-xs font-bold">
+                  {inventoryStatusLabel(selected.receipt_status)}
+                </p>
+              )}
+            </div>
+            {selected && canWrite && (
+              <Button
+                variant="secondary"
+                type="button"
+                disabled={saving}
+                onClick={() => {
+                  if (canDiscard()) resetDraftForm();
+                }}
+              >
+                Phiếu mới
+              </Button>
+            )}
           </div>
           {canWrite || selected ? (
             <form onSubmit={saveReceipt} className="mt-5 space-y-4">
@@ -204,63 +224,177 @@ export const AdminInwardView: React.FC<{
                   onChange={setSupplierId}
                   disabled={!canWrite || (selected !== null && !isDraft)}
                 />
-                {selected && <div className="rounded bg-[#F5F6F2] p-3 text-sm">
-                  <p>Kho vận hành: #{selected.warehouse_id}</p><p>Tạo lúc: {formatVietnamDateTime(selected.created_at)}</p>
-                  <p>Người tạo: #{selected.created_by_account_id}</p>
-                  <p>Người xác nhận: {selected.confirmed_by_account_id ? '#' + selected.confirmed_by_account_id : '—'}</p>
-                </div>}
-                <div className="space-y-2">
-                  <div className="flex items-center justify-between"><span className="text-xs font-semibold">SKU, số lượng nhận và giá vốn VND *</span>
-                    {canWrite && (selected === null || isDraft) && <button type="button" disabled={saving} onClick={() => setItems((current) => [...current, emptyItem()])} className="action-secondary">+ Dòng</button>}
+                {selected && (
+                  <div className="rounded bg-[#F5F6F2] p-3 text-sm">
+                    <p>Kho vận hành: #{selected.warehouse_id}</p>
+                    <p>Tạo lúc: {formatVietnamDateTime(selected.created_at)}</p>
+                    <p>Người tạo: #{selected.created_by_account_id}</p>
+                    <p>
+                      Người xác nhận:{' '}
+                      {selected.confirmed_by_account_id
+                        ? '#' + selected.confirmed_by_account_id
+                        : '—'}
+                    </p>
                   </div>
-                  {items.map((item, index) => <div key={index} className="space-y-2 rounded border border-[#E2E5DE] p-3">
-                    <div className="flex flex-wrap items-center justify-between gap-2">
-                      {item.product_id > 0 ? <ReceiptProductLabel productId={item.product_id} /> : <p className="text-sm text-[#606863]">Chưa chọn SKU</p>}
-                      {canWrite && (selected === null || isDraft) && <button type="button"
-                        aria-label={'Chọn SKU dòng ' + (index + 1)} onClick={() => setPickingRow(index)}
-                        className="action-secondary">{item.product_id ? 'Đổi SKU' : 'Chọn SKU'}</button>}
+                )}
+                <div className="space-y-2">
+                  <div className="flex items-center justify-between">
+                    <span className="text-xs font-semibold">
+                      SKU, số lượng nhận và giá vốn VND *
+                    </span>
+                    {canWrite && (selected === null || isDraft) && (
+                      <Button
+                        variant="secondary"
+                        type="button"
+                        disabled={saving}
+                        onClick={() => setItems((current) => [...current, emptyItem()])}
+                      >
+                        + Dòng
+                      </Button>
+                    )}
+                  </div>
+                  {items.map((item, index) => (
+                    <div key={index} className="space-y-2 rounded border border-[#E2E5DE] p-3">
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        {item.product_id > 0 ? (
+                          <ReceiptProductLabel productId={item.product_id} />
+                        ) : (
+                          <p className="text-sm text-[#606863]">Chưa chọn SKU</p>
+                        )}
+                        {canWrite && (selected === null || isDraft) && (
+                          <Button
+                            variant="secondary"
+                            type="button"
+                            aria-label={'Chọn SKU dòng ' + (index + 1)}
+                            onClick={() => setPickingRow(index)}
+                          >
+                            {item.product_id ? 'Đổi SKU' : 'Chọn SKU'}
+                          </Button>
+                        )}
+                      </div>
+                      <div className="grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto] items-end gap-2">
+                        <Label className="min-w-0 text-xs">
+                          Số lượng nhận
+                          <Input
+                            variant="plain"
+                            type="number"
+                            min="1"
+                            step="1"
+                            required
+                            disabled={!canWrite || (selected !== null && !isDraft)}
+                            aria-label={'Số lượng nhận dòng ' + (index + 1)}
+                            value={item.quantity_received}
+                            onChange={(event) =>
+                              setItem(index, { quantity_received: Number(event.target.value) })
+                            }
+                            className="mt-1 w-full border border-[#D9DDD6] px-2 py-2 text-sm disabled:bg-[#F5F6F2]"
+                          />
+                        </Label>
+                        <Label className="min-w-0 text-xs">
+                          Giá vốn VND
+                          <Input
+                            variant="plain"
+                            type="number"
+                            min="0"
+                            step="1"
+                            required
+                            disabled={!canWrite || (selected !== null && !isDraft)}
+                            aria-label={'Giá vốn VND dòng ' + (index + 1)}
+                            value={item.unit_cost}
+                            onChange={(event) =>
+                              setItem(index, { unit_cost: Number(event.target.value) })
+                            }
+                            placeholder="Giá vốn"
+                            className="mt-1 w-full border border-[#D9DDD6] px-2 py-2 text-sm disabled:bg-[#F5F6F2]"
+                          />
+                        </Label>
+                        {canWrite && (selected === null || isDraft) && (
+                          <Button
+                            variant="destructive"
+                            type="button"
+                            disabled={items.length === 1 || saving}
+                            onClick={() =>
+                              setItems((current) =>
+                                current.filter((_, itemIndex) => itemIndex !== index),
+                              )
+                            }
+                            aria-label={'Xóa dòng ' + (index + 1)}
+                          >
+                            ×
+                          </Button>
+                        )}
+                      </div>
                     </div>
-                    <div className="grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto] items-end gap-2">
-                    <label className="min-w-0 text-xs">Số lượng nhận
-                    <input type="number" min="1" step="1" required disabled={!canWrite || (selected !== null && !isDraft)}
-                      aria-label={'Số lượng nhận dòng ' + (index + 1)} value={item.quantity_received}
-                      onChange={(event) => setItem(index, { quantity_received: Number(event.target.value) })}
-                      className="mt-1 w-full border border-[#D9DDD6] px-2 py-2 text-sm disabled:bg-[#F5F6F2]" /></label>
-                    <label className="min-w-0 text-xs">Giá vốn VND
-                    <input type="number" min="0" step="1" required disabled={!canWrite || (selected !== null && !isDraft)}
-                      aria-label={'Giá vốn VND dòng ' + (index + 1)} value={item.unit_cost}
-                      onChange={(event) => setItem(index, { unit_cost: Number(event.target.value) })}
-                      placeholder="Giá vốn" className="mt-1 w-full border border-[#D9DDD6] px-2 py-2 text-sm disabled:bg-[#F5F6F2]" /></label>
-                    {canWrite && (selected === null || isDraft) && <button type="button" disabled={items.length === 1 || saving}
-                      onClick={() => setItems((current) => current.filter((_, itemIndex) => itemIndex !== index))}
-                      aria-label={'Xóa dòng ' + (index + 1)} className="action-danger">×</button>}
-                    </div>
-                  </div>)}
+                  ))}
                 </div>
-                {selected && <div className="rounded-lg bg-[#FAF4DF] p-3 text-sm"><h3 className="font-semibold">Đối chiếu phiếu nhập</h3>
-                  <p>{items.length} dòng · Tổng {items.reduce((sum, item) => sum + item.quantity_received, 0)} sản phẩm</p>
-                  <p>{dirty ? 'Có thay đổi chưa lưu. Lưu bản nháp trước khi xác nhận.' : 'Đang xem dữ liệu đã lưu.'}</p>
-                </div>}
-                {canWrite && (selected === null || isDraft) && <button disabled={saving} className="w-full action-primary">
-                  {saving ? 'Đang lưu...' : selected ? 'Lưu bản nháp' : 'Tạo bản nháp'}</button>}
+                {selected && (
+                  <div className="rounded-lg bg-[#FAF4DF] p-3 text-sm">
+                    <h3 className="font-semibold">Đối chiếu phiếu nhập</h3>
+                    <p>
+                      {items.length} dòng · Tổng{' '}
+                      {items.reduce((sum, item) => sum + item.quantity_received, 0)} sản phẩm
+                    </p>
+                    <p>
+                      {dirty
+                        ? 'Có thay đổi chưa lưu. Lưu bản nháp trước khi xác nhận.'
+                        : 'Đang xem dữ liệu đã lưu.'}
+                    </p>
+                  </div>
+                )}
+                {canWrite && (selected === null || isDraft) && (
+                  <Button variant="default" disabled={saving} className="w-full">
+                    {saving ? 'Đang lưu...' : selected ? 'Lưu bản nháp' : 'Tạo bản nháp'}
+                  </Button>
+                )}
               </fieldset>
             </form>
-          ) : <p className="mt-5 text-sm text-[#606863]">Chọn phiếu trong danh sách để xem chi tiết. Bạn đang ở chế độ chỉ đọc.</p>}
-          {canWrite && selected && isDraft && <div className="mt-4 grid grid-cols-2 gap-2">
-            <button type="button" disabled={saving} onClick={() => void runAction('CONFIRM')} className="action-primary">Xác nhận nhập kho</button>
-            <button type="button" disabled={saving} onClick={() => void runAction('CANCEL')} className="action-danger">Hủy phiếu</button>
-          </div>}
-          {selected?.receipt_status === 'CONFIRMED' && <ReceiptCorrectionPanel key={selected.receipt_id} receipt={selected} canWrite={canWrite} onChanged={list.reload} />}
+          ) : (
+            <p className="mt-5 text-sm text-[#606863]">
+              Chọn phiếu trong danh sách để xem chi tiết. Bạn đang ở chế độ chỉ đọc.
+            </p>
+          )}
+          {canWrite && selected && isDraft && (
+            <div className="mt-4 grid grid-cols-2 gap-2">
+              <Button
+                variant="default"
+                type="button"
+                disabled={saving}
+                onClick={() => void runAction('CONFIRM')}
+              >
+                Xác nhận nhập kho
+              </Button>
+              <Button
+                variant="destructive"
+                type="button"
+                disabled={saving}
+                onClick={() => void runAction('CANCEL')}
+              >
+                Hủy phiếu
+              </Button>
+            </div>
+          )}
+          {selected?.receipt_status === 'CONFIRMED' && (
+            <ReceiptCorrectionPanel
+              key={selected.receipt_id}
+              receipt={selected}
+              canWrite={canWrite}
+              onChanged={list.reload}
+            />
+          )}
         </aside>
       </div>
-      {pickingRow !== null && <ProductPicker
-        excludedIds={items.filter((_, index) => index !== pickingRow).map((item) => item.product_id)}
-        onClose={() => setPickingRow(null)}
-        onSelect={(product) => {
-          setItem(pickingRow, { product_id: product.product_id });
-          setPickingRow(null);
-        }}
-      />}
+      {pickingRow !== null && (
+        <ProductPicker
+          excludedIds={items
+            .filter((_, index) => index !== pickingRow)
+            .map((item) => item.product_id)}
+          onClose={() => setPickingRow(null)}
+          onSelect={(product) => {
+            setItem(pickingRow, { product_id: product.product_id });
+            setPickingRow(null);
+          }}
+        />
+      )}
     </div>
   );
 };

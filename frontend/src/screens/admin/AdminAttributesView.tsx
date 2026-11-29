@@ -253,6 +253,7 @@ export const AdminAttributesView: React.FC<Props> = ({ showToast, canWrite }) =>
           <Label className="space-y-1">
             <span className="text-xs font-semibold">Mã thuộc tính *</span>
             <Input
+              className="w-full"
               variant="compact"
               aria-label="Mã thuộc tính"
               value={createDraft.code}
@@ -267,6 +268,7 @@ export const AdminAttributesView: React.FC<Props> = ({ showToast, canWrite }) =>
           <Label className="space-y-1">
             <span className="text-xs font-semibold">Tên thuộc tính mới *</span>
             <Input
+              className="w-full"
               variant="compact"
               aria-label="Tên thuộc tính mới"
               value={createDraft.name}
@@ -304,6 +306,7 @@ export const AdminAttributesView: React.FC<Props> = ({ showToast, canWrite }) =>
           <Label className="min-w-0 flex-1 space-y-1 text-sm">
             <span className="text-xs font-semibold">Tìm thuộc tính</span>
             <Input
+              className="w-full"
               variant="compact"
               aria-label="Tìm thuộc tính"
               value={search}
@@ -401,6 +404,7 @@ export const AdminAttributesView: React.FC<Props> = ({ showToast, canWrite }) =>
                   <Label className="space-y-1">
                     <span className="text-xs font-semibold">Tên thuộc tính</span>
                     <Input
+                      className="w-full"
                       variant="compact"
                       aria-label={`Tên thuộc tính ${attribute.code}`}
                       value={attributeEditDraft.name}
@@ -418,6 +422,7 @@ export const AdminAttributesView: React.FC<Props> = ({ showToast, canWrite }) =>
                   <Label className="space-y-1">
                     <span className="text-xs font-semibold">Thứ tự</span>
                     <Input
+                      className="w-full"
                       variant="compact"
                       aria-label={`Thứ tự thuộc tính ${attribute.code}`}
                       type="number"
@@ -572,6 +577,7 @@ export const AdminAttributesView: React.FC<Props> = ({ showToast, canWrite }) =>
                       <Label className="space-y-1">
                         <span className="text-xs font-semibold">Mã option</span>
                         <Input
+                          className="w-full"
                           variant="compact"
                           aria-label={`Mã option ${attribute.code}`}
                           placeholder="Mã option"
@@ -593,6 +599,7 @@ export const AdminAttributesView: React.FC<Props> = ({ showToast, canWrite }) =>
                       <Label className="space-y-1">
                         <span className="text-xs font-semibold">Nhãn option</span>
                         <Input
+                          className="w-full"
                           variant="compact"
                           aria-label={`Nhãn option mới ${attribute.code}`}
                           placeholder="Nhãn hiển thị"

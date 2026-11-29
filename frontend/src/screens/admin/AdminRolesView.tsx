@@ -1,5 +1,6 @@
+import { Button } from '../../shared/ui/button';
 import React, { useCallback, useEffect, useState } from 'react';
-import { adminAccessService } from '../../features/adminAccess/api/service';
+import { accessControlApi } from '../../features/adminAccess/api/accessControlApi';
 import { PermissionManagementPanel } from '../../features/adminAccess/components/PermissionManagementPanel';
 import { RoleManagementPanel } from '../../features/adminAccess/components/RoleManagementPanel';
 import type { AccessControlDto } from '../../features/adminAccess/types';
@@ -12,7 +13,7 @@ export const AdminRolesView: React.FC<{ showToast: (msg: string) => void }> = ({
 
   const loadAccess = useCallback(async () => {
     try {
-      setAccess(await adminAccessService.getAccessControl());
+      setAccess(await accessControlApi.getAccessControl());
       setError(null);
     } catch (requestError: unknown) {
       setError(getApiErrorMessage(requestError, 'Không thể tải ma trận phân quyền.'));
@@ -22,7 +23,7 @@ export const AdminRolesView: React.FC<{ showToast: (msg: string) => void }> = ({
   useEffect(() => {
     let active = true;
 
-    void adminAccessService
+    void accessControlApi
       .getAccessControl()
       .then((result) => {
         if (!active) return;
@@ -44,9 +45,9 @@ export const AdminRolesView: React.FC<{ showToast: (msg: string) => void }> = ({
     return (
       <div className="border border-red-200 bg-red-50 p-4 text-sm text-red-700">
         {error}
-        <button type="button" className="action-secondary" onClick={() => void loadAccess()}>
+        <Button variant="secondary" type="button" onClick={() => void loadAccess()}>
           Thử lại
-        </button>
+        </Button>
       </div>
     );
   }
@@ -58,7 +59,9 @@ export const AdminRolesView: React.FC<{ showToast: (msg: string) => void }> = ({
   return (
     <section className="space-y-6">
       <header>
-        <p className="text-xs font-bold uppercase tracking-[0.2em] text-[#1B5038]">Quản lý phân quyền</p>
+        <p className="text-xs font-bold uppercase tracking-[0.2em] text-[#1B5038]">
+          Quản lý phân quyền
+        </p>
         <h1 className="mt-1 font-serif text-3xl">Vai trò & quyền</h1>
         <p className="mt-2 max-w-3xl text-sm text-[#606863]">
           Quản lý vai trò và các quyền được gán. Kiểm tra kỹ thay đổi vì chúng ảnh hưởng đến tài
@@ -69,9 +72,9 @@ export const AdminRolesView: React.FC<{ showToast: (msg: string) => void }> = ({
       {error && (
         <div className="border border-red-200 bg-red-50 p-3 text-sm text-red-700">
           {error}
-          <button type="button" className="action-secondary" onClick={() => void loadAccess()}>
+          <Button variant="secondary" type="button" onClick={() => void loadAccess()}>
             Thử lại
-          </button>
+          </Button>
         </div>
       )}
 

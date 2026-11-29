@@ -1,10 +1,20 @@
+import { Input } from '../../shared/ui/input';
+import { Button } from '../../shared/ui/button';
+import {
+  Table,
+  TableHeader,
+  TableRow,
+  TableHead,
+  TableBody,
+  TableCell,
+} from '../../shared/ui/table';
 import { PageHeader } from '../../shared/components/PageHeader';
 import { formatVietnamDateTime } from '../../shared/time/formatVietnamDateTime';
 import { useRemoteQuery } from '../../shared/hooks/useRemoteQuery';
 import { QueryFeedback } from '../../shared/components/QueryFeedback';
 import { PaginationControls } from '../../shared/components/PaginationControls';
 import React, { useCallback, useState } from 'react';
-import { adminAccessService } from '../../features/adminAccess/api/service';
+import { auditApi } from '../../features/adminAccess/api/auditApi';
 
 export const AdminAuditView: React.FC<{ showToast: (msg: string) => void }> = () => {
   const [actionDraft, setActionDraft] = useState('');
@@ -15,7 +25,7 @@ export const AdminAuditView: React.FC<{ showToast: (msg: string) => void }> = ()
   const query = useRemoteQuery(
     useCallback(
       () =>
-        adminAccessService.getAuditLogs({
+        auditApi.getAuditLogs({
           action: action || undefined,
           entity_type: targetType || undefined,
           page,
@@ -44,64 +54,68 @@ export const AdminAuditView: React.FC<{ showToast: (msg: string) => void }> = ()
         }}
         className="grid gap-3 sm:grid-cols-[1fr_1fr_auto]"
       >
-        <input
+        <Input
+          variant="compact"
           aria-label="Mã hành động"
           value={actionDraft}
           onChange={(event) => setActionDraft(event.target.value)}
           placeholder="Mã hành động, ví dụ ORDER_CONFIRM"
-          className="border border-[#D9DDD6] bg-white px-3 py-2 text-sm"
+          className="bg-white"
         />
-        <input
+        <Input
+          variant="compact"
           aria-label="Loại đối tượng"
           value={targetTypeDraft}
           onChange={(event) => setTargetTypeDraft(event.target.value)}
           placeholder="Loại đối tượng, ví dụ ORDER"
-          className="border border-[#D9DDD6] bg-white px-3 py-2 text-sm"
+          className="bg-white"
         />
-        <button type="submit" className="action-primary">
+        <Button variant="default" type="submit">
           Lọc
-        </button>
+        </Button>
       </form>
       <QueryFeedback error={query.error} onRetry={query.reload} />
       <div className="overflow-x-auto border border-[#E8E9E3] bg-white">
-        <table className="w-full text-left text-sm">
-          <thead className="bg-[#F5F6F2] text-xs uppercase text-[#687069]">
-            <tr>
-              <th className="px-4 py-3">Thời gian</th>
-              <th className="px-4 py-3">Người thực hiện</th>
-              <th className="px-4 py-3">Hành động</th>
-              <th className="px-4 py-3">Đối tượng</th>
-              <th className="px-4 py-3">Mô tả</th>
-            </tr>
-          </thead>
-          <tbody className="divide-y divide-[#E8E9E3]">
+        <Table className="w-full text-left text-sm">
+          <TableHeader className="bg-[#F5F6F2] text-xs uppercase text-[#687069]">
+            <TableRow>
+              <TableHead className="px-4 py-3">Thời gian</TableHead>
+              <TableHead className="px-4 py-3">Người thực hiện</TableHead>
+              <TableHead className="px-4 py-3">Hành động</TableHead>
+              <TableHead className="px-4 py-3">Đối tượng</TableHead>
+              <TableHead className="px-4 py-3">Mô tả</TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody className="divide-y divide-[#E8E9E3]">
             {loading ? (
-              <tr>
-                <td colSpan={5} className="px-4 py-8 text-center">
+              <TableRow>
+                <TableCell colSpan={5} className="px-4 py-8 text-center">
                   Đang tải...
-                </td>
-              </tr>
+                </TableCell>
+              </TableRow>
             ) : query.error ? null : logs.length === 0 ? (
-              <tr>
-                <td colSpan={5} className="px-4 py-8 text-center text-[#687069]">
+              <TableRow>
+                <TableCell colSpan={5} className="px-4 py-8 text-center text-[#687069]">
                   Không có nhật ký phù hợp.
-                </td>
-              </tr>
+                </TableCell>
+              </TableRow>
             ) : (
               logs.map((log) => (
-                <tr key={log.id}>
-                  <td className="whitespace-nowrap px-4 py-3">
+                <TableRow key={log.id}>
+                  <TableCell className="whitespace-nowrap px-4 py-3">
                     {formatVietnamDateTime(log.created_at)}
-                  </td>
-                  <td className="px-4 py-3 font-mono">
+                  </TableCell>
+                  <TableCell className="px-4 py-3 font-mono">
                     {log.actor_account_id == null ? 'Hệ thống' : `#${log.actor_account_id}`}
-                  </td>
-                  <td className="px-4 py-3 font-mono text-xs font-bold">{log.action}</td>
-                  <td className="px-4 py-3">
+                  </TableCell>
+                  <TableCell className="px-4 py-3 font-mono text-xs font-bold">
+                    {log.action}
+                  </TableCell>
+                  <TableCell className="px-4 py-3">
                     <span className="font-semibold">{log.entity_type}</span>
                     <span className="ml-1 font-mono text-xs text-[#687069]"> {log.entity_id}</span>
-                  </td>
-                  <td className="max-w-xl break-words px-4 py-3 text-[#606863]">
+                  </TableCell>
+                  <TableCell className="max-w-xl break-words px-4 py-3 text-[#606863]">
                     {log.before_data == null && log.after_data == null ? (
                       <span>Không có dữ liệu thay đổi.</span>
                     ) : (
@@ -127,12 +141,12 @@ export const AdminAuditView: React.FC<{ showToast: (msg: string) => void }> = ()
                         </dl>
                       </details>
                     )}
-                  </td>
-                </tr>
+                  </TableCell>
+                </TableRow>
               ))
             )}
-          </tbody>
-        </table>
+          </TableBody>
+        </Table>
       </div>
       <PaginationControls meta={query.data?.meta} loading={loading} onPage={setPage} />
       <p className="text-xs text-[#687069]">Nhật ký chỉ dùng để tra cứu.</p>

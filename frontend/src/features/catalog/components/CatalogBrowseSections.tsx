@@ -133,7 +133,7 @@ export const CatalogFiltersPanel: React.FC<{
         <p className="mb-2 text-sm font-semibold">Khoảng giá cơ bản (đ)</p>
         <div className="grid grid-cols-2 gap-2">
           <Input
-            variant="plain"
+            variant="compact"
             inputMode="numeric"
             value={minPriceInput}
             onChange={(event) => onMinPriceInputChange(event.target.value)}
@@ -141,10 +141,10 @@ export const CatalogFiltersPanel: React.FC<{
             aria-describedby={priceErrorId}
             aria-invalid={priceInvalid}
             placeholder="Từ"
-            className="min-w-0 border border-[#D9DDD6] bg-white px-3 py-2 text-sm outline-none focus:border-[#0B2419]"
+            className="min-w-0 bg-white outline-none focus:border-[#0B2419]"
           />
           <Input
-            variant="plain"
+            variant="compact"
             inputMode="numeric"
             value={maxPriceInput}
             onChange={(event) => onMaxPriceInputChange(event.target.value)}
@@ -152,7 +152,7 @@ export const CatalogFiltersPanel: React.FC<{
             aria-describedby={priceErrorId}
             aria-invalid={priceInvalid}
             placeholder="Đến"
-            className="min-w-0 border border-[#D9DDD6] bg-white px-3 py-2 text-sm outline-none focus:border-[#0B2419]"
+            className="min-w-0 bg-white outline-none focus:border-[#0B2419]"
           />
         </div>
         {!hideActions && (

@@ -176,6 +176,7 @@ export const AdminProductDetailView: React.FC<Props> = ({
               <Label className="block space-y-1">
                 <span className="text-xs font-semibold">SKU</span>
                 <Input
+                  className="w-full"
                   variant="compact"
                   required
                   maxLength={100}
@@ -186,6 +187,7 @@ export const AdminProductDetailView: React.FC<Props> = ({
               <Label className="block space-y-1">
                 <span className="text-xs font-semibold">Tên sản phẩm</span>
                 <Input
+                  className="w-full"
                   variant="compact"
                   maxLength={255}
                   value={name}
@@ -195,6 +197,7 @@ export const AdminProductDetailView: React.FC<Props> = ({
               <Label className="block space-y-1">
                 <span className="text-xs font-semibold">Đường dẫn</span>
                 <Input
+                  className="w-full"
                   variant="compact"
                   maxLength={200}
                   value={slug}
@@ -204,6 +207,7 @@ export const AdminProductDetailView: React.FC<Props> = ({
               <Label className="block space-y-1">
                 <span className="text-xs font-semibold">Mã sản phẩm cha</span>
                 <Input
+                  className="w-full"
                   variant="compact"
                   type="number"
                   min="1"
@@ -222,7 +226,7 @@ export const AdminProductDetailView: React.FC<Props> = ({
                   aria-label="Danh mục sản phẩm"
                   value={categoryId}
                   onChange={(event) => setCategoryId(event.target.value)}
-                  className="bg-white"
+                  className="w-full bg-white"
                 >
                   <option value="">Không chọn danh mục</option>
                   {catalogMeta?.categories
@@ -244,7 +248,7 @@ export const AdminProductDetailView: React.FC<Props> = ({
                   aria-label="Thương hiệu sản phẩm"
                   value={brandId}
                   onChange={(event) => setBrandId(event.target.value)}
-                  className="bg-white"
+                  className="w-full bg-white"
                 >
                   <option value="">Không chọn thương hiệu</option>
                   {catalogMeta?.brands
@@ -261,6 +265,7 @@ export const AdminProductDetailView: React.FC<Props> = ({
               <Label className="block space-y-1">
                 <span className="text-xs font-semibold">Giá bán (VND)</span>
                 <Input
+                  className="w-full"
                   variant="compact"
                   required
                   aria-label="Giá bán (VND)"
@@ -274,6 +279,7 @@ export const AdminProductDetailView: React.FC<Props> = ({
               <Label className="block space-y-1">
                 <span className="text-xs font-semibold">Giá vốn (VND, tùy chọn)</span>
                 <Input
+                  className="w-full"
                   variant="compact"
                   type="number"
                   min="0"
@@ -289,7 +295,7 @@ export const AdminProductDetailView: React.FC<Props> = ({
                   aria-label="Trạng thái sản phẩm"
                   value={status}
                   onChange={(event) => setStatus(event.target.value as ProductStatus)}
-                  className="bg-white"
+                  className="w-full bg-white"
                 >
                   <option value="DRAFT">Bản nháp</option>
                   <option value="ACTIVE">Đang bán</option>
@@ -301,6 +307,7 @@ export const AdminProductDetailView: React.FC<Props> = ({
             <Label className="block space-y-1">
               <span className="text-xs font-semibold">Mô tả</span>
               <Textarea
+                className="w-full"
                 variant="compact"
                 rows={3}
                 value={description}

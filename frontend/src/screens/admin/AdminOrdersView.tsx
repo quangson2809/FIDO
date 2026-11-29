@@ -100,6 +100,7 @@ export const AdminOrdersView: React.FC<Props> = ({ onSelectOrder }) => {
         <Label className="space-y-1">
           <span className="text-xs font-semibold">Mã đơn</span>
           <Input
+            className="w-full"
             variant="compact"
             value={orderCode}
             onChange={(event) => {
@@ -112,6 +113,7 @@ export const AdminOrdersView: React.FC<Props> = ({ onSelectOrder }) => {
         <Label className="space-y-1">
           <span className="text-xs font-semibold">Trạng thái đơn</span>
           <NativeSelect
+            className="w-full"
             variant="compact"
             value={status}
             onChange={(event) => {
@@ -129,6 +131,7 @@ export const AdminOrdersView: React.FC<Props> = ({ onSelectOrder }) => {
         <Label className="space-y-1">
           <span className="text-xs font-semibold">Thanh toán</span>
           <NativeSelect
+            className="w-full"
             variant="compact"
             value={paymentStatus}
             onChange={(event) => {

@@ -1,5 +1,8 @@
+import { Label } from '../../../shared/ui/label';
+import { Input } from '../../../shared/ui/input';
+import { Button } from '../../../shared/ui/button';
 import { useCallback, useState } from 'react';
-import { inventoryAdminService } from '../api/adminService';
+import { inventoryApi } from '../api/inventoryApi';
 import type { InventoryRowDto } from '../types';
 import { useRemoteQuery } from '../../../shared/hooks/useRemoteQuery';
 import { Modal } from '../../../shared/components/DialogPanels';
@@ -20,12 +23,13 @@ export function ProductPicker({
   const [page, setPage] = useState(1);
   const query = useRemoteQuery(
     useCallback(
-      () => inventoryAdminService.listInventory({ sku: sku || undefined, page, page_size: 20 }),
+      () => inventoryApi.listInventory({ sku: sku || undefined, page, page_size: 20 }),
       [sku, page],
     ),
   );
   const products = (query.data?.data ?? []).filter(
-    (row, index, rows) => rows.findIndex((candidate) => candidate.product_id === row.product_id) === index,
+    (row, index, rows) =>
+      rows.findIndex((candidate) => candidate.product_id === row.product_id) === index,
   );
 
   return (
@@ -39,17 +43,23 @@ export function ProductPicker({
           if (sku === draft.trim() && page === 1) query.reload();
         }}
       >
-        <label>
+        <Label>
           SKU cần tìm
-          <input
+          <Input
+            variant="plain"
             value={draft}
             onChange={(event) => setDraft(event.target.value)}
             placeholder="Để trống để duyệt tất cả"
           />
-        </label>
-        <button type="submit" className="action-primary">Tìm SKU</button>
+        </Label>
+        <Button variant="default" type="submit">
+          Tìm SKU
+        </Button>
       </form>
-      <p className="mb-3 text-xs text-[#606863]">Nhập đầy đủ SKU để tìm chính xác, hoặc để trống để duyệt sản phẩm. Có thể chọn sản phẩm chưa có tồn kho.</p>
+      <p className="mb-3 text-xs text-[#606863]">
+        Nhập đầy đủ SKU để tìm chính xác, hoặc để trống để duyệt sản phẩm. Có thể chọn sản phẩm chưa
+        có tồn kho.
+      </p>
       <QueryFeedback
         loading={query.loading}
         error={query.error}
@@ -59,7 +69,8 @@ export function ProductPicker({
       />
       <div className="space-y-2">
         {products.map((row) => (
-          <button
+          <Button
+            variant="ghost"
             type="button"
             key={row.product_id}
             disabled={excludedIds.includes(row.product_id)}
@@ -71,11 +82,9 @@ export function ProductPicker({
               <span className="block">{row.product_name ?? 'Chưa đặt tên'}</span>
             </span>
             <span className="shrink-0">
-              {excludedIds.includes(row.product_id)
-                ? 'Đã chọn'
-                : `Tồn: ${row.available_quantity}`}
+              {excludedIds.includes(row.product_id) ? 'Đã chọn' : `Tồn: ${row.available_quantity}`}
             </span>
-          </button>
+          </Button>
         ))}
       </div>
       <PaginationControls meta={query.data?.meta} loading={query.loading} onPage={setPage} />
@@ -86,16 +95,22 @@ export function ProductPicker({
 export function ReceiptProductLabel({ productId }: { productId: number }) {
   const query = useRemoteQuery(
     useCallback(
-      () => inventoryAdminService.listInventory({ product_id: productId, page_size: 1 }),
+      () => inventoryApi.listInventory({ product_id: productId, page_size: 1 }),
       [productId],
     ),
   );
   const row = query.data?.data[0];
   return (
     <div className="min-w-0 break-words text-sm">
-      {row && <><strong className="break-all">SKU: {row.sku}</strong>
-        <p className="text-xs text-[#606863]">{row.product_name ?? 'Chưa đặt tên'}</p></>}
-      {!query.loading && !row && <p>Không tải được SKU của sản phẩm đã lưu. Dòng phiếu vẫn được giữ nguyên.</p>}
+      {row && (
+        <>
+          <strong className="break-all">SKU: {row.sku}</strong>
+          <p className="text-xs text-[#606863]">{row.product_name ?? 'Chưa đặt tên'}</p>
+        </>
+      )}
+      {!query.loading && !row && (
+        <p>Không tải được SKU của sản phẩm đã lưu. Dòng phiếu vẫn được giữ nguyên.</p>
+      )}
       <QueryFeedback loading={query.loading} error={query.error} onRetry={query.reload} />
     </div>
   );

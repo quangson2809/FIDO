@@ -99,3 +99,11 @@ export interface AuditQuery {
   page?: number;
   page_size?: number;
 }
+
+export interface AccessPanelOptions {
+  access: AccessControlDto;
+  busy: boolean;
+  onBusyChange: (busy: boolean) => void;
+  refreshAccess: () => Promise<void>;
+  showToast: (message: string) => void;
+}

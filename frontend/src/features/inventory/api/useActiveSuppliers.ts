@@ -1,13 +1,13 @@
 import { useCallback, useState } from 'react';
 import { useRemoteQuery } from '../../../shared/hooks/useRemoteQuery';
-import { inventoryAdminService } from './adminService';
+import { supplierApi } from './supplierApi';
 
 export function useActiveSuppliers() {
   const [search, setSearch] = useState('');
   const [page, setPage] = useState(1);
   const load = useCallback(
     () =>
-      inventoryAdminService.listSuppliers({
+      supplierApi.listSuppliers({
         status: 'ACTIVE',
         q: search || undefined,
         page,

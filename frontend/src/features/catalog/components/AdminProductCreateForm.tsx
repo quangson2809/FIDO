@@ -151,6 +151,7 @@ export function AdminProductCreateForm({
     <FormField id={productCreateControlId(key)} label={label} error={errors[key]}>
       {(attributes) => (
         <Input
+          className="w-full"
           variant="compact"
           {...attributes}
           value={form[key]}

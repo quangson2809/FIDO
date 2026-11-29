@@ -1,4 +1,6 @@
-import { adminAccessService } from '../src/features/adminAccess/api/service';
+import { accessControlApi } from '../src/features/adminAccess/api/accessControlApi';
+import { staffAdminApi } from '../src/features/adminAccess/api/staffAdminApi';
+import { auditApi } from '../src/features/adminAccess/api/auditApi';
 import { adminOrderService } from '../src/features/orders/api/adminService';
 import { adminCatalogMetaService } from '../src/features/catalog/api/adminCatalogMetaService';
 import assert from 'node:assert/strict';
@@ -636,27 +638,27 @@ try {
   assert.deepEqual(capturedVoucherBody, { ...voucherPolicy, status: 'INACTIVE' },
     'PATCH sends only canonical fields, never id or usage_count');
 
-  const access = await adminAccessService.getAccessControl();
+  const access = await accessControlApi.getAccessControl();
   assert.equal(access.roles[0].role_id, 8);
   assert.equal(access.roles[0].permissions[0].permission_id, 17);
   assert.equal(access.permissions[0].permission_id, 17);
-  assert.equal((await adminAccessService.getPermissions())[0].permission_id, 17);
-  assert.equal((await adminAccessService.getStaff()).data[0].roles[0].role_id, 8);
-  assert.equal((await adminAccessService.getStaffDetail(account.id)).permissions[0].permission_id, 17);
+  assert.equal((await accessControlApi.getPermissions())[0].permission_id, 17);
+  assert.equal((await staffAdminApi.getStaff()).data[0].roles[0].role_id, 8);
+  assert.equal((await staffAdminApi.getStaffDetail(account.id)).permissions[0].permission_id, 17);
   const staffInput = { full_name: account.full_name, phone: account.phone, email: null, password: 'Test-password-123', role_ids: [8] };
-  assert.equal((await adminAccessService.createStaff(staffInput)).roles[0].role_id, 8);
+  assert.equal((await staffAdminApi.createStaff(staffInput)).roles[0].role_id, 8);
   assert.deepEqual(adminWrites.at(-1)?.body, staffInput);
-  assert.equal((await adminAccessService.updateStaff(account.id, { role_ids: [8] })).roles[0].role_id, 8);
-  assert.equal((await adminAccessService.createRole({ code: 'EDITOR', name: 'Editor', permission_ids: [17] })).role_id, 8);
-  assert.equal((await adminAccessService.updateRole(8, { permission_ids: [17] })).permissions[0].permission_id, 17);
-  assert.equal((await adminAccessService.createPermission({ code: 'CONTENT_READ', name: 'Read content' })).permission_id, 17);
-  assert.equal((await adminAccessService.updatePermission(17, { name: 'Read content' })).permission_id, 17);
+  assert.equal((await staffAdminApi.updateStaff(account.id, { role_ids: [8] })).roles[0].role_id, 8);
+  assert.equal((await accessControlApi.createRole({ code: 'EDITOR', name: 'Editor', permission_ids: [17] })).role_id, 8);
+  assert.equal((await accessControlApi.updateRole(8, { permission_ids: [17] })).permissions[0].permission_id, 17);
+  assert.equal((await accessControlApi.createPermission({ code: 'CONTENT_READ', name: 'Read content' })).permission_id, 17);
+  assert.equal((await accessControlApi.updatePermission(17, { name: 'Read content' })).permission_id, 17);
   assert.deepEqual(adminWrites.at(-1), { path: '/api/v1/admin/permissions/17', method: 'PATCH', body: { name: 'Read content' } });
   assert.equal((await contentService.getAdminPages())[0].page_id, 31);
   assert.equal((await contentService.getAdminPage(31)).content, 'Saved draft text');
   await contentService.updatePage(31, { title: 'Updated' });
   assert.deepEqual(adminWrites.at(-1)?.body, { title: 'Updated' });
-  assert.equal((await adminAccessService.getAuditLogs({ entity_type: 'CONTENT_PAGE' })).data[0].entity_id, '31');
+  assert.equal((await auditApi.getAuditLogs({ entity_type: 'CONTENT_PAGE' })).data[0].entity_id, '31');
   const paid = await adminOrderService.paymentAction(42, 'COMPLETE_DELIVERY_AND_COLLECT_COD');
   assert.equal(paid.order_status, 'COMPLETED');
   assert.equal(paid.payment.payment_status, 'PAID');

@@ -1,3 +1,15 @@
+import { Input } from '../../shared/ui/input';
+import { Button } from '../../shared/ui/button';
+import {
+  Table,
+  TableHeader,
+  TableRow,
+  TableHead,
+  TableBody,
+  TableCell,
+} from '../../shared/ui/table';
+import { Label } from '../../shared/ui/label';
+import { Textarea } from '../../shared/ui/textarea';
 import { PageHeader } from '../../shared/components/PageHeader';
 import { useAuthSession } from '../../features/auth/session/useAuthSession';
 import { canWriteAdminModule } from '../../features/auth/session/adminAccessPolicy';
@@ -9,7 +21,7 @@ import { QueryFeedback } from '../../shared/components/QueryFeedback';
 import { PaginationControls } from '../../shared/components/PaginationControls';
 import { Modal } from '../../shared/components/DialogPanels';
 import React, { useCallback, useState } from 'react';
-import { adminAccessService } from '../../features/adminAccess/api/service';
+import { customerAdminApi } from '../../features/adminAccess/api/customerAdminApi';
 
 interface AdminCustomersViewProps {
   initialCustomerId?: number;
@@ -29,7 +41,7 @@ export const AdminCustomersView: React.FC<AdminCustomersViewProps> = ({
   const [localCustomerId, setLocalCustomerId] = useState<number | null>(null);
   const list = useRemoteQuery(
     useCallback(
-      () => adminAccessService.getCustomers({ q: query || undefined, page, page_size: 20 }),
+      () => customerAdminApi.getCustomers({ q: query || undefined, page, page_size: 20 }),
       [query, page],
     ),
   );
@@ -61,67 +73,70 @@ export const AdminCustomersView: React.FC<AdminCustomersViewProps> = ({
         }}
         className="flex max-w-2xl gap-3"
       >
-        <input
+        <Input
+          variant="compact"
           aria-label="Tìm theo số điện thoại hoặc email"
           value={queryDraft}
           onChange={(event) => setQueryDraft(event.target.value)}
           placeholder="Tìm theo số điện thoại hoặc email"
-          className="min-w-0 flex-1 border border-[#D9DDD6] bg-white px-3 py-2 text-sm"
+          className="min-w-0 flex-1 bg-white"
         />
-        <button type="submit" className="action-primary">
+        <Button variant="default" type="submit">
           Tìm
-        </button>
+        </Button>
       </form>
 
       <QueryFeedback error={list.error} onRetry={list.reload} />
 
       <div className="overflow-x-auto border border-[#E8E9E3] bg-white">
-        <table className="w-full text-left text-sm">
-          <thead className="bg-[#F5F6F2] text-xs uppercase text-[#687069]">
-            <tr>
-              <th className="px-4 py-3">ID</th>
-              <th className="px-4 py-3">Điện thoại</th>
-              <th className="px-4 py-3">Email</th>
-              <th className="px-4 py-3">Số đơn</th>
-              <th className="px-4 py-3">Đơn gần nhất</th>
-              <th className="px-4 py-3" />
-            </tr>
-          </thead>
-          <tbody className="divide-y divide-[#E8E9E3]">
+        <Table className="w-full text-left text-sm">
+          <TableHeader className="bg-[#F5F6F2] text-xs uppercase text-[#687069]">
+            <TableRow>
+              <TableHead className="px-4 py-3">ID</TableHead>
+              <TableHead className="px-4 py-3">Điện thoại</TableHead>
+              <TableHead className="px-4 py-3">Email</TableHead>
+              <TableHead className="px-4 py-3">Số đơn</TableHead>
+              <TableHead className="px-4 py-3">Đơn gần nhất</TableHead>
+              <TableHead className="px-4 py-3" />
+            </TableRow>
+          </TableHeader>
+          <TableBody className="divide-y divide-[#E8E9E3]">
             {loading ? (
-              <tr>
-                <td colSpan={6} className="px-4 py-8 text-center text-[#687069]">
+              <TableRow>
+                <TableCell colSpan={6} className="px-4 py-8 text-center text-[#687069]">
                   Đang tải...
-                </td>
-              </tr>
+                </TableCell>
+              </TableRow>
             ) : list.error ? null : customers.length === 0 ? (
-              <tr>
-                <td colSpan={6} className="px-4 py-8 text-center text-[#687069]">
+              <TableRow>
+                <TableCell colSpan={6} className="px-4 py-8 text-center text-[#687069]">
                   Không có khách hàng phù hợp.
-                </td>
-              </tr>
+                </TableCell>
+              </TableRow>
             ) : (
               customers.map((customer) => (
-                <tr key={customer.account_id}>
-                  <td className="px-4 py-3 font-mono">#{customer.account_id}</td>
-                  <td className="px-4 py-3 font-semibold">{customer.phone}</td>
-                  <td className="px-4 py-3">{customer.email ?? '—'}</td>
-                  <td className="px-4 py-3">{customer.order_count}</td>
-                  <td className="px-4 py-3">{formatVietnamDateTime(customer.last_order_at)}</td>
-                  <td className="px-4 py-3 text-right">
-                    <button
+                <TableRow key={customer.account_id}>
+                  <TableCell className="px-4 py-3 font-mono">#{customer.account_id}</TableCell>
+                  <TableCell className="px-4 py-3 font-semibold">{customer.phone}</TableCell>
+                  <TableCell className="px-4 py-3">{customer.email ?? '—'}</TableCell>
+                  <TableCell className="px-4 py-3">{customer.order_count}</TableCell>
+                  <TableCell className="px-4 py-3">
+                    {formatVietnamDateTime(customer.last_order_at)}
+                  </TableCell>
+                  <TableCell className="px-4 py-3 text-right">
+                    <Button
+                      variant="secondary"
                       type="button"
                       onClick={() => void openDetail(customer.account_id)}
-                      className="action-secondary"
                     >
                       Chi tiết
-                    </button>
-                  </td>
-                </tr>
+                    </Button>
+                  </TableCell>
+                </TableRow>
               ))
             )}
-          </tbody>
-        </table>
+          </TableBody>
+        </Table>
       </div>
 
       <PaginationControls meta={list.data?.meta} loading={loading} onPage={setPage} />
@@ -132,7 +147,7 @@ export const AdminCustomersView: React.FC<AdminCustomersViewProps> = ({
 
 function CustomerDetail({ customerId, onClose }: { customerId: number; onClose: () => void }) {
   const query = useRemoteQuery(
-    useCallback(() => adminAccessService.getCustomer(customerId), [customerId]),
+    useCallback(() => customerAdminApi.getCustomer(customerId), [customerId]),
   );
   const detail = query.data;
   const { profile, permissionCodes } = useAuthSession();
@@ -145,7 +160,7 @@ function CustomerDetail({ customerId, onClose }: { customerId: number; onClose: 
     setBusy(true);
     setError(null);
     try {
-      await adminAccessService.changeCustomerStatus(customerId, status, reason.trim());
+      await customerAdminApi.changeCustomerStatus(customerId, status, reason.trim());
       setReason('');
       query.reload();
     } catch (cause: unknown) {
@@ -165,19 +180,21 @@ function CustomerDetail({ customerId, onClose }: { customerId: number; onClose: 
           {error && <p role="alert">{error}</p>}
           {canWrite && (
             <fieldset disabled={busy} className="space-y-3">
-              <label>
+              <Label>
                 Lý do khóa / mở khóa
-                <textarea
-                  className="field-input"
+                <Textarea
+                  variant="default"
+
                   required
                   maxLength={500}
                   value={reason}
                   onChange={(e) => setReason(e.target.value)}
                 />
-              </label>
-              <button
+              </Label>
+              <Button
+                variant="secondary"
                 type="button"
-                className="action-secondary"
+
                 disabled={!reason.trim() || !['ACTIVE', 'LOCKED'].includes(detail.account.status)}
                 onClick={() =>
                   void change(detail.account.status === 'LOCKED' ? 'ACTIVE' : 'LOCKED')
@@ -188,7 +205,7 @@ function CustomerDetail({ customerId, onClose }: { customerId: number; onClose: 
                   : detail.account.status === 'LOCKED'
                     ? 'Mở khóa tài khoản'
                     : 'Khóa tài khoản'}
-              </button>
+              </Button>
             </fieldset>
           )}
           <h3>Địa chỉ</h3>

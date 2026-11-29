@@ -1,3 +1,6 @@
+import { Label } from '../../../shared/ui/label';
+import { Input } from '../../../shared/ui/input';
+import { NativeSelect } from '../../../shared/ui/native-select';
 import { PaginationControls } from '../../../shared/components/PaginationControls';
 import { QueryFeedback } from '../../../shared/components/QueryFeedback';
 import type { useActiveSuppliers } from '../api/useActiveSuppliers';
@@ -21,9 +24,10 @@ export function ActiveSupplierPicker({
   const errorId = id && error ? id + '-error' : undefined;
   return (
     <div className="space-y-2">
-      <label className="block space-y-1 text-sm">
+      <Label className="block space-y-1 text-sm">
         <span className="block text-xs font-semibold">Tìm nhà cung cấp</span>
-        <input
+        <Input
+          variant="plain"
           disabled={disabled}
           value={query.search}
           onChange={(event) => query.setSearch(event.target.value)}
@@ -36,10 +40,11 @@ export function ActiveSupplierPicker({
           placeholder="Tên hoặc mã nhà cung cấp"
           className="w-full"
         />
-      </label>
-      <label className="block space-y-1 text-sm">
+      </Label>
+      <Label className="block space-y-1 text-sm">
         <span className="block text-xs font-semibold">Chọn nhà cung cấp</span>
-        <select
+        <NativeSelect
+          variant="plain"
           id={id}
           aria-label="Chọn nhà cung cấp"
           aria-invalid={Boolean(error)}
@@ -59,8 +64,8 @@ export function ActiveSupplierPicker({
               {supplier.code} · {supplier.name}
             </option>
           ))}
-        </select>
-      </label>
+        </NativeSelect>
+      </Label>
       {error && (
         <p id={errorId} className="text-xs text-red-700">
           {error}

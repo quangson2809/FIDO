@@ -78,6 +78,7 @@ export const AdminProductInfoSection: React.FC<{
           <Label className="block space-y-1">
             <span className="text-xs font-semibold">SKU</span>
             <Input
+              className="w-full"
               variant="compact"
               required
               maxLength={100}
@@ -88,6 +89,7 @@ export const AdminProductInfoSection: React.FC<{
           <Label className="block space-y-1">
             <span className="text-xs font-semibold">Tên</span>
             <Input
+              className="w-full"
               variant="compact"
               maxLength={255}
               value={name}
@@ -97,6 +99,7 @@ export const AdminProductInfoSection: React.FC<{
           <Label className="block space-y-1">
             <span className="text-xs font-semibold">Đường dẫn</span>
             <Input
+              className="w-full"
               variant="compact"
               maxLength={200}
               value={slug}
@@ -106,6 +109,7 @@ export const AdminProductInfoSection: React.FC<{
           <Label className="block space-y-1">
             <span className="text-xs font-semibold">Mô tả</span>
             <Textarea
+              className="w-full"
               variant="compact"
               rows={3}
               value={description}
@@ -116,6 +120,7 @@ export const AdminProductInfoSection: React.FC<{
             <Label className="space-y-1">
               <span className="text-xs font-semibold">Giá bán (VND)</span>
               <Input
+                className="w-full"
                 variant="compact"
                 required
                 type="number"
@@ -128,6 +133,7 @@ export const AdminProductInfoSection: React.FC<{
             <Label className="space-y-1">
               <span className="text-xs font-semibold">Giá vốn (VND, tùy chọn)</span>
               <Input
+                className="w-full"
                 variant="compact"
                 type="number"
                 min="0"
@@ -140,6 +146,7 @@ export const AdminProductInfoSection: React.FC<{
           <Label className="block space-y-1">
             <span className="text-xs font-semibold">Trạng thái</span>
             <NativeSelect
+              className="w-full"
               variant="compact"
               value={status}
               onChange={(event) => onStatusChange(event.target.value as ProductStatus)}

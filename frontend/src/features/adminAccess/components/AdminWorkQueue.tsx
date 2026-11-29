@@ -2,7 +2,7 @@ import { useCallback } from 'react';
 import { Link } from 'react-router-dom';
 import { ADMIN_PATHS, adminOrderDetailPath } from '../../../routes/paths';
 import { adminOrderService } from '../../orders/api/adminService';
-import { inventoryAdminService } from '../../inventory/api/adminService';
+import { goodsReceiptApi } from '../../inventory/api/goodsReceiptApi';
 import { useRemoteQuery } from '../../../shared/hooks/useRemoteQuery';
 import { QueryFeedback } from '../../../shared/components/QueryFeedback';
 
@@ -46,7 +46,7 @@ function PendingOrders({ showAmounts }: { showAmounts: boolean }) {
 function DraftReceipts() {
   const query = useRemoteQuery(
     useCallback(
-      () => inventoryAdminService.listReceipts({ receipt_status: 'DRAFT', page: 1, page_size: 5 }),
+      () => goodsReceiptApi.listReceipts({ receipt_status: 'DRAFT', page: 1, page_size: 5 }),
       [],
     ),
   );

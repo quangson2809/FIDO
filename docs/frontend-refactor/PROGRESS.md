@@ -6,7 +6,7 @@ Hướng dẫn: [AGENTS](./AGENTS.md), [Context](./FIDO_FE_REFACTOR_CONTEXT.md),
 ## Checkpoint hiện tại
 
 - Cập nhật: 2026-11-29, Asia/Ho_Chi_Minh.
-- Giai đoạn 1–4 DONE; giai đoạn 5 IN PROGRESS. Auth/Profile/Cart và Catalog đã qua gate lát cắt; Checkout/Orders đã qua gate lát cắt; tiếp theo Inventory/AdminAccess.
+- Giai đoạn 1–4 DONE; giai đoạn 5 IN PROGRESS. Auth/Profile/Cart và Catalog đã qua gate lát cắt; Checkout/Orders và Inventory/AdminAccess đã qua gate lát cắt; tiếp theo Promotion/Content/Home/Report/Dashboard.
 - Baseline/HEAD trước refactor: `5b3b76fea4eae68d50baf77643cca0576423b7e3`.
 - Worktree sạch khi bắt đầu; thay đổi hiện tại thuộc nhiệm vụ này. Chưa push refactor.
 - Skills đã đọc/áp dụng: frontend-engineering, frontend-react, frontend-ui, cloud-environment-runtime, 11-testing-debugging-and-quality (testing-strategy).
@@ -32,8 +32,8 @@ Hướng dẫn: [AGENTS](./AGENTS.md), [Context](./FIDO_FE_REFACTOR_CONTEXT.md),
 | Auth/Profile/Cart | useAuthForm/useProfile, addressForm model, controls chung; giữ CartProvider/LatestMutationQueue vì đã cohesive | Gate PASS; ownership page/layout ở giai đoạn 6 |
 | Catalog | useAdminProductCreate/useAdminProductDetail/useProductDetail, toàn bộ controls catalog/admin metadata/attributes dùng shared, giữ section form và artwork | Gate PASS; ownership page ở giai đoạn 6 |
 | Checkout/Orders | Checkout feature/API/model/types riêng; useCheckout + RecipientForm/CheckoutSummary; useMyOrders/useOrderDetail/useAdminOrderDetail; UI common | Gate PASS; page ownership giai đoạn 6 |
-| Inventory | Card pilot Stocktake, domain labels | Điều phối/forms, API/DTO ownership |
-| AdminAccess | Feedback/dialog/search/pagination, account labels | Consumer, API ownership |
+| Inventory | inventoryApi/goodsReceiptApi/supplierApi, operation DTO về types; useInventory/useGoodsReceipts/useSuppliers; controls dùng shared | Gate PASS; 27 visual + 12 form variant captures |
+| AdminAccess | customer/staff/access-control/audit API + parser; useStaff/useRoleManagement/usePermissionManagement; controls chung | Gate PASS cùng Inventory |
 | Promotion | VoucherForm pilot | Hook/migration còn lại |
 | Reports/Dashboard | Domain labels nhập orders public model | Controls, query hook, WorkQueue ownership |
 | Content/Home | Styles feature, image/feedback | Consumer/hook khi có căn cứ |
@@ -46,6 +46,7 @@ Hướng dẫn: [AGENTS](./AGENTS.md), [Context](./FIDO_FE_REFACTOR_CONTEXT.md),
 - Không tạo DataTable/form engine, FilterBar/ConfirmDialog không có nhu cầu mới; bảng dùng primitive trực tiếp. PageHeader chỉ phục vụ mẫu eyebrow/title/description thật sự lặp.
 - Nhãn/tone product/inventory/order/account về feature; Badge chỉ nhận presentation. LogoutButton về auth. Không giữ re-export cây cũ.
 - Source shadcn thật cùng SHA256/license trong tests/fixtures/shadcn; thử nghiệm sinh dưới .browser-evidence và chỉ đổi boundary UI (variant/cn/Slot), giữ nguyên business. NativeSelect shadcn có wrapper/icon khác DOM: chứng minh contract, không tuyên bố copy-paste mọi component tương thích.
+- Field compact chỉ sở hữu border/padding/type; width là layout của consumer. Giữ nguyên computed style; cả bộ form compact 12 captures exact.
 - Không backend/schema/API/business changes. Baseline worktree detached cùng SHA chỉ dùng kiểm thử, không nhánh triển khai thứ hai.
 
 ## Test và visual đã chạy
@@ -62,6 +63,7 @@ Mọi browser gate dùng HTTP fixture; không phải chứng nhận backend live
 | Giai đoạn 3 | lint/build; test:ui, test:ui-replacement; operational --password-only | PASS |
 | Giai đoạn 3 visual | 12 captures | Geometry/style bằng baseline; 11 exact, inventory1440 khác 21 pixel mép nút đã xem crop |
 | Giai đoạn 4 | build/lint/render/architecture; admin-ux, checkout-flow, audit-followup-browser, operational-completion-browser | PASS |
+| Giai đoạn 5 Inventory/AdminAccess | build/lint/API, operational-completion-browser, audit-followup-browser; UI production/replacement | PASS; 27 visual geometry/style bằng baseline, 24 exact; 15/34/21 pixel mép nút/lớp mờ đã xem crop; compact fields 12/12 exact |
 | Giai đoạn 5 Checkout/Orders | build/lint/architecture/API/render; checkout-flow, customer-order-cancel-browser, operational-completion-browser | PASS; checkout chạy lại sau tách RecipientForm/Summary PASS; visual 18 geometry/style bằng baseline, 15 exact, 3 ảnh 15/15/36 pixel mép nút/vòng tròn đã xem crop |
 | Giai đoạn 5 Catalog | build/lint/test:selection; admin-product-management-browser, admin-attributes-browser, product-detail-cart-contract | PASS; 24/24 visual exact; BASE-01 đã sửa và assertion focus SKU qua |
 | Giai đoạn 5 Auth/Profile/Cart | build/lint, storefront-recovery, operational --password-only | PASS; visual 9/9 exact, geometry/style bằng baseline |
@@ -78,10 +80,10 @@ Harness chờ h1 thật trước chụp (tránh Suspense/loading); các capture 
 
 ## Git/CI và bước tiếp theo
 
-Commit nền tảng `5d915e64` nhóm stages 2–4 cùng consumer/test có gate; chưa push. Auth/cart `239f19a7` có gate độc lập. Catalog `74f422c1` có gate độc lập. Checkout/Orders đang chốt commit sau gate. Final CI chưa chạy cho refactor.
+Commit nền tảng `5d915e64` nhóm stages 2–4 cùng consumer/test có gate; chưa push. Auth/cart `239f19a7` có gate độc lập. Catalog `74f422c1` có gate độc lập. Checkout/Orders `a6d1c31e` đã commit sau gate. Final CI chưa chạy cho refactor.
 
 1. Giai đoạn 5: Auth/Profile/Cart DONE tại lát cắt; giữ OTP component cohesive, không tách hook chỉ để di chuyển code.
-2. Catalog DONE tại lát cắt: create/upload recovery, initial stock và focus BASE-01 qua regression; Checkout/Orders đã qua gate lát cắt; tiếp theo Inventory/AdminAccess.
-3. Tiếp theo Inventory/AdminAccess: tách API/DTO ownership, migrate controls, tách điều phối form có ý nghĩa. Sau đó Promotion/Content/Home/Report/Dashboard. Chưa chuyển giai đoạn 6 trước gate 5.
+2. Catalog DONE tại lát cắt: create/upload recovery, initial stock và focus BASE-01 qua regression; Checkout/Orders và Inventory/AdminAccess đã qua gate lát cắt; tiếp theo Promotion/Content/Home/Report/Dashboard.
+3. Inventory/AdminAccess DONE tại lát cắt. Tiếp theo Promotion/Content/Home/Report/Dashboard. Chưa chuyển giai đoạn 6 trước gate 5.
 
 Khi tiếp tục: đọc đầy đủ bốn tài liệu, đối chiếu Git/source/evidence, không chạy lại baseline đã có hoặc bỏ qua thay đổi chưa commit. Giữ mọi invariants trong Context.
