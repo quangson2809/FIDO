@@ -8,10 +8,14 @@ import { adminVisualFixture } from './helpers/adminVisualFixture.mjs';
 import { loadVisualFonts } from './helpers/visualFonts.mjs';
 
 const phase = process.env.VISUAL_PHASE || 'candidate';
+
 const evidence = process.env.VISUAL_EVIDENCE || '.browser-evidence/frontend-refactor';
+
 const output = path.join(evidence, phase);
 await mkdir(output, { recursive: true });
+
 const fontFiles = await loadVisualFonts();
+
 const fontCss = `
 @font-face {font-family:'Plus Jakarta Sans';font-style:normal;font-weight:100 900;src:url(https://fonts.gstatic.com/jakarta.ttf)}
 @font-face {font-family:'Playfair Display';font-style:normal;font-weight:100 900;src:url(https://fonts.gstatic.com/playfair.ttf)}
@@ -19,6 +23,7 @@ const fontCss = `
 @font-face {font-family:'Material Symbols Outlined';font-style:normal;src:url(https://fonts.gstatic.com/symbols.ttf)}
 .material-symbols-outlined {font-family:'Material Symbols Outlined';font-weight:normal;font-style:normal;line-height:1;letter-spacing:normal;text-transform:none;display:inline-block;white-space:nowrap;word-wrap:normal;direction:ltr;font-feature-settings:'liga';-webkit-font-smoothing:antialiased}
 `;
+
 const defaultRoutes = [
   '/',
   '/products',
@@ -55,16 +60,20 @@ const defaultRoutes = [
   '/admin/content',
   '/admin/vouchers',
 ];
+
 const routes = process.env.VISUAL_ROUTES ? JSON.parse(process.env.VISUAL_ROUTES) : defaultRoutes;
+
 const server = await createServer({
   root: process.env.VISUAL_APP_ROOT,
   server: { port: 5199, strictPort: true },
 });
 await server.listen();
+
 const browser = await chromium.launch({
   executablePath: process.env.CHROMIUM_EXECUTABLE_PATH,
   args: ['--no-sandbox', '--disable-dev-shm-usage'],
 });
+
 const records = [];
 try {
   for (const width of [375, 768, 1440]) {
@@ -123,6 +132,20 @@ try {
       await page.goto(`http://localhost:5199${routePath}`);
       await page.locator('#root h1').first().waitFor({ state: 'visible' });
       await page.waitForLoadState('networkidle');
+      await page.waitForFunction(
+        () =>
+          ![...document.querySelectorAll('[role="status"]')].some(
+            (element) =>
+              element.getClientRects().length &&
+              /Đang tải|Đang kiểm tra/.test(element.textContent || ''),
+          ),
+      );
+      if (routePath === '/admin/dashboard' || routePath === '/admin/reports') {
+        await page
+          .getByRole('heading', { name: 'Doanh số theo kỳ hoàn tất', exact: true })
+          .waitFor();
+      }
+
       await page.evaluate(() => document.fonts.ready);
       await page.evaluate(
         () => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))),
@@ -135,52 +158,56 @@ try {
       );
       const name =
         (routePath === '/' ? 'home' : routePath.slice(1).replaceAll('/', '-')) + '-' + width;
-      const metrics = await page.evaluate(() => {
-        const selectors = [
-          'h1',
-          'h2',
-          'button',
-          'input',
-          'select',
-          'textarea',
-          'table',
-          'dialog[open]',
-        ];
-        const controls = [...document.querySelectorAll(selectors.join(','))]
-          .filter(
-            (element) =>
-              element.getClientRects().length && getComputedStyle(element).visibility !== 'hidden',
-          )
-          .map((element) => {
-            const rect = element.getBoundingClientRect();
-            const style = getComputedStyle(element);
-            return {
-              tag: element.tagName,
-              text: element.textContent?.trim().slice(0, 90),
-              label: element.getAttribute('aria-label'),
-              disabled: element.disabled ?? false,
-              box: [rect.x, rect.y, rect.width, rect.height].map(
-                (value) => Math.round(value * 100) / 100,
-              ),
-              color: style.color,
-              background: style.backgroundColor,
-              border: style.border,
-              radius: style.borderRadius,
-              font: style.font,
-              padding: style.padding,
-            };
-          });
-        return {
-          width: innerWidth,
-          scrollWidth: document.documentElement.scrollWidth,
-          controls,
-        };
-      });
+      const measure = async () =>
+        page.evaluate(() => {
+          const selectors = [
+            'h1',
+            'h2',
+            'button',
+            'input',
+            'select',
+            'textarea',
+            'table',
+            'dialog[open]',
+          ];
+          const controls = [...document.querySelectorAll(selectors.join(','))]
+            .filter(
+              (element) =>
+                element.getClientRects().length &&
+                getComputedStyle(element).visibility !== 'hidden',
+            )
+            .map((element) => {
+              const rect = element.getBoundingClientRect();
+              const style = getComputedStyle(element);
+              return {
+                tag: element.tagName,
+                text: element.textContent?.trim().slice(0, 90),
+                label: element.getAttribute('aria-label'),
+                disabled: element.disabled ?? false,
+                box: [rect.x, rect.y, rect.width, rect.height].map(
+                  (value) => Math.round(value * 100) / 100,
+                ),
+                color: style.color,
+                background: style.backgroundColor,
+                border: style.border,
+                radius: style.borderRadius,
+                font: style.font,
+                padding: style.padding,
+              };
+            });
+          return {
+            width: innerWidth,
+            scrollWidth: document.documentElement.scrollWidth,
+            controls,
+          };
+        });
+      const metrics = await measure();
       await page.screenshot({
         path: path.join(output, `${name}.png`),
         fullPage: true,
         animations: 'disabled',
       });
+      assert.deepEqual(await measure(), metrics, `Layout changed while capturing ${name}`);
       await writeFile(path.join(output, `${name}.json`), JSON.stringify(metrics, null, 2));
       records.push({
         route: routePath,

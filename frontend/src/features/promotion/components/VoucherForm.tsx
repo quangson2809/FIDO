@@ -1,28 +1,12 @@
+import { useVoucherForm } from '@/features/promotion/hooks/useVoucherForm';
+import { Modal } from '../../../shared/components/DialogPanels';
 import { Button } from '../../../shared/ui/button';
 import { Input } from '../../../shared/ui/input';
+import { Label } from '../../../shared/ui/label';
 import { NativeSelect } from '../../../shared/ui/native-select';
-import { useRef, useState, type FormEvent } from 'react';
-import type { VoucherDetail, VoucherInput, VoucherStatus } from '../types';
-import { voucherService } from '../api/service';
-import { Modal } from '../../../shared/components/DialogPanels';
-import { getApiErrorMessage } from '../../../services/http/apiError';
-import {
-  voucherRequestFields,
-  voucherSubmission,
-  voucherStatusOptions,
-  voucherStatusLabel,
-} from '../model/voucherFormModel';
+import { voucherStatusLabel, voucherStatusOptions } from '../model/voucherFormModel';
+import type { VoucherDetail } from '../types';
 
-const blank: VoucherInput = {
-  code: '',
-  discount_type: 'FIXED',
-  discount_value: 0,
-  minimum_order_value: 0,
-  maximum_discount: null,
-  starts_at: null,
-  ends_at: null,
-  usage_limit: null,
-};
 const localTime = (value: string | null): string => {
   if (!value) return '';
   const date = new Date(value);
@@ -40,51 +24,11 @@ export function VoucherForm({
   onClose: () => void;
   onSaved: () => void;
 }) {
-  const [form, setForm] = useState<VoucherInput>(() =>
-    voucher ? voucherRequestFields(voucher) : blank,
-  );
-  const [status, setStatus] = useState<VoucherStatus>(voucher?.status ?? 'DRAFT');
-  const [busy, setBusy] = useState(false);
-  const pending = useRef(false);
-  const [error, setError] = useState<string | null>(null);
-  const field = <K extends keyof VoucherInput>(key: K, value: VoucherInput[K]) =>
-    setForm((current) => ({ ...current, [key]: value }));
-
-  const save = async (event: FormEvent) => {
-    event.preventDefault();
-    if (pending.current || !canWrite) return;
-    const input = voucherSubmission(form);
-    if (
-      !Number.isSafeInteger(input.discount_value) ||
-      input.discount_value <= 0 ||
-      (input.discount_type === 'PERCENT' && input.discount_value > 10000)
-    ) {
-      setError('Giá trị giảm phải là số tiền VND nguyên dương hoặc tỷ lệ từ 0,01% đến 100%.');
-      return;
-    }
-    if (input.starts_at && input.ends_at && new Date(input.ends_at) <= new Date(input.starts_at)) {
-      setError('Ngày kết thúc phải sau ngày bắt đầu.');
-      return;
-    }
-    pending.current = true;
-    setBusy(true);
-    setError(null);
-    try {
-      if (voucher)
-        await voucherService.update(
-          voucher.id,
-          voucher.status === 'DRAFT' ? { ...input, status } : { status },
-        );
-      else await voucherService.create(input);
-      onSaved();
-    } catch (requestError: unknown) {
-      setError(getApiErrorMessage(requestError, 'Không thể lưu mã giảm giá.'));
-    } finally {
-      pending.current = false;
-      setBusy(false);
-    }
-  };
-
+  const { form, setForm, status, setStatus, busy, error, field, save } = useVoucherForm({
+    voucher,
+    canWrite,
+    onSaved,
+  });
   return (
     <Modal
       title={voucher ? `Mã giảm giá ${voucher.code}` : 'Tạo mã giảm giá'}
@@ -106,7 +50,7 @@ export function VoucherForm({
           disabled={busy || !canWrite || (voucher != null && voucher.status !== 'DRAFT')}
           className="grid gap-4 sm:grid-cols-2"
         >
-          <label>
+          <Label>
             Mã giảm giá
             <Input
               required
@@ -114,8 +58,8 @@ export function VoucherForm({
               value={form.code}
               onChange={(event) => field('code', event.target.value)}
             />
-          </label>
-          <label>
+          </Label>
+          <Label>
             Loại giảm
             <NativeSelect
               value={form.discount_type}
@@ -128,8 +72,8 @@ export function VoucherForm({
               <option value="FIXED">Số tiền</option>
               <option value="PERCENT">Phần trăm</option>
             </NativeSelect>
-          </label>
-          <label>
+          </Label>
+          <Label>
             {form.discount_type === 'PERCENT' ? 'Giá trị giảm (%)' : 'Giá trị giảm (VND)'}
             <Input
               type="number"
@@ -149,8 +93,8 @@ export function VoucherForm({
                 )
               }
             />
-          </label>
-          <label>
+          </Label>
+          <Label>
             Giảm tối đa (VND, trống = không giới hạn)
             <Input
               type="number"
@@ -161,8 +105,8 @@ export function VoucherForm({
                 field('maximum_discount', event.target.value ? Number(event.target.value) : null)
               }
             />
-          </label>
-          <label>
+          </Label>
+          <Label>
             Giá trị đơn hàng tối thiểu (VND)
             <Input
               type="number"
@@ -172,8 +116,8 @@ export function VoucherForm({
               value={form.minimum_order_value}
               onChange={(event) => field('minimum_order_value', Number(event.target.value))}
             />
-          </label>
-          <label>
+          </Label>
+          <Label>
             Tổng lượt (trống = không giới hạn)
             <Input
               type="number"
@@ -184,8 +128,8 @@ export function VoucherForm({
                 field('usage_limit', event.target.value ? Number(event.target.value) : null)
               }
             />
-          </label>
-          <label>
+          </Label>
+          <Label>
             Bắt đầu (giờ địa phương, tùy chọn)
             <Input
               type="datetime-local"
@@ -197,8 +141,8 @@ export function VoucherForm({
                 )
               }
             />
-          </label>
-          <label>
+          </Label>
+          <Label>
             Kết thúc (giờ địa phương, tùy chọn)
             <Input
               type="datetime-local"
@@ -210,7 +154,7 @@ export function VoucherForm({
                 )
               }
             />
-          </label>
+          </Label>
         </fieldset>
         {voucher && voucher.status !== 'DRAFT' && (
           <p className="text-sm">
@@ -219,7 +163,7 @@ export function VoucherForm({
         )}
         <fieldset disabled={busy || !canWrite}>
           {voucher && (
-            <label>
+            <Label>
               Trạng thái
               <NativeSelect
                 value={status}
@@ -236,7 +180,7 @@ export function VoucherForm({
                   </option>
                 ))}
               </NativeSelect>
-            </label>
+            </Label>
           )}
         </fieldset>
         <div className="flex gap-3">

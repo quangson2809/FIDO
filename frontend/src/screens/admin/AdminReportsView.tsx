@@ -1,3 +1,4 @@
+import { Button } from '../../shared/ui/button';
 import { OperationalReportPanel } from '../../features/report/components/OperationalReportPanel';
 import { useSearchParams } from 'react-router-dom';
 import { useAuthSession } from '../../features/auth/session/useAuthSession';
@@ -16,6 +17,7 @@ const tabs: readonly { key: ReportTab; label: string }[] = [
   { key: 'orders', label: 'Đơn hàng' },
   { key: 'products', label: 'Sản phẩm' },
 ];
+
 export function AdminReportsView() {
   const [params, setParams] = useSearchParams();
   const filters = readReportFilters(params);
@@ -53,15 +55,15 @@ export function AdminReportsView() {
       />
       <nav aria-label="Loại báo cáo" className="flex flex-wrap gap-2">
         {tabs.map((tab) => (
-          <button
+          <Button
             key={tab.key}
             type="button"
             aria-current={tab.key === filters.tab ? 'page' : undefined}
-            className={tab.key === filters.tab ? 'action-primary' : 'action-secondary'}
+            variant={tab.key === filters.tab ? 'default' : 'secondary'}
             onClick={() => change(query, tab.key)}
           >
             {tab.label}
-          </button>
+          </Button>
         ))}
       </nav>
       {!filters.valid ? (
@@ -83,7 +85,15 @@ export function AdminReportsView() {
           canReadCatalog={canAccessAdminModule('products', profile, permissionCodes)}
         />
       )}
-      {filters.valid && <OperationalReportPanel key={`operations/${filters.from}/${filters.to}`} from={filters.from} to={filters.to} canReadOrders={canAccessAdminModule('orders', profile, permissionCodes)} canReadCatalog={canAccessAdminModule('products', profile, permissionCodes)} />}
+      {filters.valid && (
+        <OperationalReportPanel
+          key={`operations/${filters.from}/${filters.to}`}
+          from={filters.from}
+          to={filters.to}
+          canReadOrders={canAccessAdminModule('orders', profile, permissionCodes)}
+          canReadCatalog={canAccessAdminModule('products', profile, permissionCodes)}
+        />
+      )}
     </section>
   );
 }

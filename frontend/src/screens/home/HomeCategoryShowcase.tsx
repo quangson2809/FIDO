@@ -80,7 +80,8 @@ export function HomeCategoryShowcase({ category, index, onOpenProduct }: Showcas
           Xem tất cả <StorefrontIcon name="arrow_forward" className="h-4 w-4" />
         </Link>
       </div>
-      <QueryFeedback variant="storefront"
+      <QueryFeedback
+        variant="storefront"
         loading={result.loading}
         error={
           result.error
@@ -130,7 +131,8 @@ export function HomeProductsFallback({
           Xem tất cả sản phẩm
         </Link>
       </div>
-      <QueryFeedback variant="storefront"
+      <QueryFeedback
+        variant="storefront"
         loading={result.loading}
         error={
           result.error

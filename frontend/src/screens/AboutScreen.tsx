@@ -124,8 +124,8 @@ export const AboutScreen = () => (
         <p className="about-eyebrow">Về FIDO</p>
         <h2 id="about-story-title">Câu chuyện FIDO</h2>
         <p>
-          FIDO Fashion mang tinh thần Thời trang may sẵn: trang phục để bạn lựa chọn, kết hợp và đưa vào
-          cuộc sống thường ngày.
+          FIDO Fashion mang tinh thần Thời trang may sẵn: trang phục để bạn lựa chọn, kết hợp và đưa
+          vào cuộc sống thường ngày.
         </p>
         <p>
           Chúng tôi hướng tới ngôn ngữ thời trang tối giản, hiện đại — để phom dáng, màu sắc và cá

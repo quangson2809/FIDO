@@ -1,3 +1,4 @@
+import { Button } from '../../../shared/ui/button';
 import { useCallback } from 'react';
 import { Link } from 'react-router-dom';
 import { ADMIN_PATHS, adminOrderDetailPath } from '../../../routes/paths';
@@ -28,16 +29,20 @@ function PendingOrders({ showAmounts }: { showAmounts: boolean }) {
           <ul>
             {query.data.data.map((order) => (
               <li key={order.order_id}>
-                <Link className="action-secondary" to={adminOrderDetailPath(order.order_id)}>
-                  {order.order_code}
-                  {showAmounts && <span>{order.total.toLocaleString('vi-VN')}₫</span>}
-                </Link>
+                <Button asChild variant="secondary">
+                  <Link to={adminOrderDetailPath(order.order_id)}>
+                    {order.order_code}
+                    {showAmounts && <span>{order.total.toLocaleString('vi-VN')}₫</span>}
+                  </Link>
+                </Button>
               </li>
             ))}
           </ul>
-          <Link className="mt-4 action-secondary" to={`${ADMIN_PATHS.orders}?status=PENDING`}>
-            Xem tất cả đơn chờ
-          </Link>
+          <Button asChild variant="secondary">
+            <Link className="mt-4" to={`${ADMIN_PATHS.orders}?status=PENDING`}>
+              Xem tất cả đơn chờ
+            </Link>
+          </Button>
         </>
       )}
     </article>
@@ -63,9 +68,11 @@ function DraftReceipts() {
         <>
           <p className="admin-metric">{query.data.meta.total}</p>
           <p>Các phiếu đang chờ kiểm tra và xác nhận nhập kho.</p>
-          <Link className="mt-4 action-secondary" to={`${ADMIN_PATHS.inward}?status=DRAFT`}>
-            Kiểm tra phiếu nháp
-          </Link>
+          <Button asChild variant="secondary">
+            <Link className="mt-4" to={`${ADMIN_PATHS.inward}?status=DRAFT`}>
+              Kiểm tra phiếu nháp
+            </Link>
+          </Button>
         </>
       )}
     </article>

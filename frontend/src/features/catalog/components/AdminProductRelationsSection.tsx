@@ -1,3 +1,4 @@
+import { Button } from '../../../shared/ui/button';
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { adminProductDetailPath } from '../../../routes/paths';
@@ -71,17 +72,19 @@ const RelationCard: React.FC<{
             ))}
           </dl>
         )}
-        <Link
-          to={destination}
-          aria-label={
-            isParent
-              ? 'Xem Sản phẩm cha #' + relation.product_id
-              : 'Xem chi tiết Sản phẩm #' + relation.product_id
-          }
-          className="mt-auto self-start action-secondary"
-        >
-          {isParent ? 'Mở Sản phẩm cha' : 'Xem chi tiết'} →
-        </Link>
+        <Button asChild variant="secondary">
+          <Link
+            to={destination}
+            aria-label={
+              isParent
+                ? 'Xem Sản phẩm cha #' + relation.product_id
+                : 'Xem chi tiết Sản phẩm #' + relation.product_id
+            }
+            className="mt-auto self-start"
+          >
+            {isParent ? 'Mở Sản phẩm cha' : 'Xem chi tiết'} →
+          </Link>
+        </Button>
       </div>
     </article>
   );

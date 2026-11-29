@@ -196,15 +196,14 @@ export const AdminOrderDetailView: React.FC<Props> = ({ orderId, onBack }) => {
             <div className="mt-4 flex flex-wrap gap-2">
               {order.allowed_actions.map((action) => (
                 <Button
-                  variant="ghost"
                   key={action}
                   type="button"
                   disabled={busy}
                   onClick={() => void runOrderAction(action)}
-                  className={
+                  variant={
                     action === 'CANCEL' || action === 'MARK_DELIVERY_FAILED'
-                      ? 'action-danger'
-                      : 'action-primary'
+                      ? 'destructive'
+                      : 'default'
                   }
                 >
                   {actionLabel[action]}

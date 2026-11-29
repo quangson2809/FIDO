@@ -55,9 +55,9 @@ function CreateSkuLookup({ sku }: { sku: string }) {
     <div className="mt-3">
       <QueryFeedback loading={query.loading} error={query.error} onRetry={query.reload} />
       {match && (
-        <Link className="action-secondary" to={adminProductDetailPath(match.product_id)}>
-          Mở sản phẩm {match.sku}
-        </Link>
+        <Button asChild variant="secondary">
+          <Link to={adminProductDetailPath(match.product_id)}>Mở sản phẩm {match.sku}</Link>
+        </Button>
       )}
       {query.data && !match && <p>Chưa tìm thấy sản phẩm có SKU {sku}.</p>}
     </div>

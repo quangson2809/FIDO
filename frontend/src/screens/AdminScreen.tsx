@@ -1,3 +1,4 @@
+import { Button } from '../shared/ui/button';
 import { LogoutButton } from '../features/auth/components/LogoutButton';
 import { useContext } from 'react';
 import { DirtyFormContext } from '../shared/admin/dirtyFormContext';
@@ -149,10 +150,12 @@ export const AdminScreen: React.FC = () => {
             </div>
             <div className="flex shrink-0 items-center gap-2">
               <LogoutButton admin beforeLogout={dirtyForms.confirmDiscard} />
-              <Link to={APP_PATHS.home} aria-label="Về cửa hàng" className="action-secondary">
-                <AdminIcon name="storefront" />
-                <span className="hidden sm:inline">Cửa hàng</span>
-              </Link>
+              <Button asChild variant="secondary">
+                <Link to={APP_PATHS.home} aria-label="Về cửa hàng">
+                  <AdminIcon name="storefront" />
+                  <span className="hidden sm:inline">Cửa hàng</span>
+                </Link>
+              </Button>
             </div>
           </div>
           <div className="border-t border-[#E8E9E3] bg-[#FFFDF5] px-4 py-2 lg:hidden">
@@ -175,7 +178,10 @@ export const AdminScreen: React.FC = () => {
           {activeNavItem ? (
             <>
               {route.menuKey !== 'dashboard' && (
-                <nav aria-label="Vị trí trong trang quản trị" className="mb-5 flex flex-wrap items-center gap-2 text-xs text-[#59665e]">
+                <nav
+                  aria-label="Vị trí trong trang quản trị"
+                  className="mb-5 flex flex-wrap items-center gap-2 text-xs text-[#59665e]"
+                >
                   <Link to={ADMIN_PATHS.dashboard} className="underline underline-offset-4">
                     Tổng quan
                   </Link>
@@ -204,9 +210,11 @@ export const AdminScreen: React.FC = () => {
             <section role="alert" className="admin-state">
               <h1>Không có quyền truy cập</h1>
               <p>Tài khoản của bạn chưa được cấp quyền xem mục này.</p>
-              <Link to={ADMIN_PATHS.dashboard} className="mt-3 action-secondary">
-                Về tổng quan
-              </Link>
+              <Button asChild variant="secondary">
+                <Link to={ADMIN_PATHS.dashboard} className="mt-3">
+                  Về tổng quan
+                </Link>
+              </Button>
             </section>
           )}
         </main>

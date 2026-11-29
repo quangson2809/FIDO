@@ -22,6 +22,7 @@ const palette: Record<OrderStatus, string> = {
 };
 
 const RADIUS = 61;
+
 const CIRCUMFERENCE = 2 * Math.PI * RADIUS;
 
 function percentage(count: number, total: number): string {
@@ -110,7 +111,9 @@ export function OrderStatusDonut({ counts, getLink }: OrderStatusDonutProps) {
             {percentage(selectedCount, total)}
           </span>
           <span className="max-w-28 text-[11px] text-[#59665E]">
-            {focused ? adminOrderStatusLabel(focused) : `${total.toLocaleString('vi-VN')} đơn trong kỳ`}
+            {focused
+              ? adminOrderStatusLabel(focused)
+              : `${total.toLocaleString('vi-VN')} đơn trong kỳ`}
           </span>
         </div>
       </div>

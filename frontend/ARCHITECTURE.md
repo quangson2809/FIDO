@@ -70,3 +70,11 @@ Composites under shared/components own feedback, field accessibility, search, pa
 24 composite-stage captures preserve measured geometry/styles; 22 exact images, two have 15/21 edge-paint pixels inspected with no layout/content change. Existing admin UX, checkout, audit-followup and operational journeys pass. Final feature migration/CI remains pending.
 
 This document will be updated with the final implemented tree, public interfaces and gates.
+
+## Business migration (stage 5)
+
+All features use the shared controls. Auth/profile, catalog create/detail, checkout/customer/admin orders, inventory/receipts/suppliers, staff/roles/permissions, vouchers, publication/policies and operational reporting have orchestration hooks where the lifecycle warrants it. Checkout owns its API/model/DTOs and recipient/summary/confirmation business UI; common order DTOs stay in orders. Inventory and access APIs are split by actual responsibility, with transport parsers shared within access.
+
+Cohesive OTP, stocktake/correction/return-operation panels, catalog attribute helpers and short query compositions remain together; artwork/hero/SVG charts and custom search/gallery/file/report layouts remain intentional. No generic form/table DSL or per-section product components were introduced. Models retain their pure algorithms. Compact field styling is shared; width stays with the layout. Action links use Button asChild.
+
+Visual readiness was strengthened to assert stable control metrics before/after screenshots. Dashboard baseline metrics were independently reverified on original detached source; all three original PNGs remain pixel-identical. The original baseline remains intact, with corrected metrics in a separate baseline-stable evidence directory. This does not substitute candidate images for baseline.

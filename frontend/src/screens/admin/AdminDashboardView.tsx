@@ -1,3 +1,4 @@
+import { Button } from '../../shared/ui/button';
 import { AdminIcon } from '../../shared/admin/AdminIcon';
 import { AdminWorkQueue } from '../../features/adminAccess/components/AdminWorkQueue';
 import React, { useState } from 'react';
@@ -84,7 +85,8 @@ export const AdminDashboardView: React.FC<{
 
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         {visibleModules.map(([key, label, description, icon], index) => (
-          <button
+          <Button
+            variant="ghost"
             key={key}
             type="button"
             onClick={() => onNavigateTab(key, label)}
@@ -101,7 +103,7 @@ export const AdminDashboardView: React.FC<{
             <span className="mt-5 inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider text-[#1B5038]">
               Mở <AdminIcon name="arrow_forward" />
             </span>
-          </button>
+          </Button>
         ))}
       </div>
     </section>

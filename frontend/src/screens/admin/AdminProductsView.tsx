@@ -92,9 +92,9 @@ export const AdminProductsView: React.FC<AdminProductsViewProps> = ({
           </p>
         </div>
         {canWrite && (
-          <Link to={ADMIN_PRODUCT_CREATE_PATH} className="action-primary">
-            Thêm sản phẩm
-          </Link>
+          <Button asChild variant="default">
+            <Link to={ADMIN_PRODUCT_CREATE_PATH}>Thêm sản phẩm</Link>
+          </Button>
         )}
       </header>
 

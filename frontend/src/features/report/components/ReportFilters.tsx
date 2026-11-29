@@ -1,3 +1,7 @@
+import { Button } from '../../../shared/ui/button';
+import { Label } from '../../../shared/ui/label';
+import { Input } from '../../../shared/ui/input';
+import { NativeSelect } from '../../../shared/ui/native-select';
 import { useState } from 'react';
 import type { TrendQuery } from '../types';
 import { defaultReportRange } from '../model/reportFilters';
@@ -16,10 +20,11 @@ export function ReportFilters({
     <div className="report-filters">
       <div className="flex flex-wrap gap-2" aria-label="Khoảng thời gian nhanh">
         {[7, 30].map((days) => (
-          <button
+          <Button
+            variant="secondary"
             key={days}
             type="button"
-            className="action-secondary"
+
             onClick={() =>
               onChange({
                 ...defaultReportRange(days),
@@ -28,7 +33,7 @@ export function ReportFilters({
             }
           >
             {days} ngày
-          </button>
+          </Button>
         ))}
       </div>
       <form
@@ -43,29 +48,32 @@ export function ReportFilters({
           onChange({ from, to, granularity: query.granularity });
         }}
       >
-        <label>
+        <Label>
           Từ ngày
-          <input
+          <Input
+            variant="plain"
             aria-label="Từ ngày"
             type="date"
             required
             value={from}
             onChange={(event) => setFrom(event.target.value)}
           />
-        </label>
-        <label>
+        </Label>
+        <Label>
           Đến ngày
-          <input
+          <Input
+            variant="plain"
             aria-label="Đến ngày"
             type="date"
             required
             value={to}
             onChange={(event) => setTo(event.target.value)}
           />
-        </label>
-        <label>
+        </Label>
+        <Label>
           Chu kỳ
-          <select
+          <NativeSelect
+            variant="plain"
             aria-label="Chu kỳ"
             value={query.granularity}
             onChange={(event) => {
@@ -77,11 +85,11 @@ export function ReportFilters({
             <option value="DAY">Ngày</option>
             <option value="WEEK">Tuần</option>
             <option value="MONTH">Tháng</option>
-          </select>
-        </label>
-        <button type="submit" className="action-primary">
+          </NativeSelect>
+        </Label>
+        <Button variant="default" type="submit">
           Áp dụng khoảng tùy chỉnh
-        </button>
+        </Button>
       </form>
       {error && <p role="alert">{error}</p>}
     </div>

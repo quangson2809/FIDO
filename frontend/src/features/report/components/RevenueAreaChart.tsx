@@ -1,18 +1,25 @@
+import { Button } from '../../../shared/ui/button';
 import { useId, useState } from 'react';
 import type { SalesPoint } from '../types';
-import { formatReportMoney } from '../model/formatReportMoney';
+import { formatCurrency as formatReportMoney } from '../../../shared/utils/formatCurrency';
 
 type RevenueMetric = 'net_sales' | 'completed_sales';
+
 interface RevenueAreaChartProps {
   points: SalesPoint[];
   previousPoints?: SalesPoint[];
 }
 
 const WIDTH = 760;
+
 const TOP = 24;
+
 const BOTTOM = 230;
+
 const LEFT = 84;
+
 const RIGHT = 740;
+
 const PERIOD_TICKS = 5;
 
 interface Coordinate {
@@ -95,7 +102,8 @@ export function RevenueAreaChart({ points, previousPoints }: RevenueAreaChartPro
               ['completed_sales', 'Doanh số hoàn tất'],
             ] as const
           ).map(([key, text]) => (
-            <button
+            <Button
+              variant="ghost"
               key={key}
               type="button"
               aria-pressed={metric === key}
@@ -106,7 +114,7 @@ export function RevenueAreaChart({ points, previousPoints }: RevenueAreaChartPro
               className={`rounded-md px-3 py-2 text-xs font-semibold transition-colors ${metric === key ? 'bg-white text-[#0B2419] shadow-sm' : 'text-[#59665E] hover:bg-white/70'}`}
             >
               {text}
-            </button>
+            </Button>
           ))}
         </div>
       </div>

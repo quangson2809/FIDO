@@ -1,3 +1,13 @@
+import { Button } from '../../shared/ui/button';
+import { Input } from '../../shared/ui/input';
+import {
+  Table,
+  TableHeader,
+  TableRow,
+  TableHead,
+  TableBody,
+  TableCell,
+} from '../../shared/ui/table';
 import { useCallback, useState } from 'react';
 import { useRemoteQuery } from '../../shared/hooks/useRemoteQuery';
 import { PaginationControls } from '../../shared/components/PaginationControls';
@@ -27,9 +37,9 @@ export function AdminVouchersView({
           <p>Quản lý ưu đãi tiền hàng, điều kiện và lượt sử dụng.</p>
         </div>
         {canWrite && (
-          <button className="action-primary" onClick={() => setEditing({ voucher: null })}>
+          <Button variant="default" onClick={() => setEditing({ voucher: null })}>
             Tạo mã giảm giá
-          </button>
+          </Button>
         )}
       </header>
       <form
@@ -41,14 +51,15 @@ export function AdminVouchersView({
           list.reload();
         }}
       >
-        <input
+        <Input
+          variant="default"
           aria-label="Tìm mã giảm giá"
-          className="field-input min-w-0"
+          className="min-w-0"
           value={search}
           onChange={(e) => setSearch(e.target.value)}
           placeholder="Tìm mã giảm giá"
         />
-        <button className="action-secondary">Tìm</button>
+        <Button variant="secondary">Tìm</Button>
       </form>
       <QueryFeedback
         loading={list.loading}
@@ -59,49 +70,53 @@ export function AdminVouchersView({
       />
       {!list.loading && !list.error && (
         <div className="overflow-x-auto rounded border bg-white">
-          <table className="min-w-full text-left text-sm">
-            <thead>
-              <tr>
-                {[
-                  'Mã',
-                  'Mức giảm',
-                  'Hiệu lực',
-                  'Lượt đang tính',
-                  'Trạng thái',
-                  'Thao tác',
-                ].map((label) => (
-                  <th key={label} className="p-3">
-                    {label}
-                  </th>
-                ))}
-              </tr>
-            </thead>
-            <tbody>
+          <Table className="min-w-full text-left text-sm">
+            <TableHeader>
+              <TableRow>
+                {['Mã', 'Mức giảm', 'Hiệu lực', 'Lượt đang tính', 'Trạng thái', 'Thao tác'].map(
+                  (label) => (
+                    <TableHead key={label} className="p-3">
+                      {label}
+                    </TableHead>
+                  ),
+                )}
+              </TableRow>
+            </TableHeader>
+            <TableBody>
               {list.data?.data.map((v) => (
-                <tr key={v.id} className="border-t">
-                  <td className="p-3 font-semibold">{v.code}</td>
-                  <td className="p-3">
-                    {(v.discount_type === 'PERCENT' ? v.discount_value / 100 : v.discount_value).toLocaleString('vi-VN')}
+                <TableRow key={v.id} className="border-t">
+                  <TableCell className="p-3 font-semibold">{v.code}</TableCell>
+                  <TableCell className="p-3">
+                    {(v.discount_type === 'PERCENT'
+                      ? v.discount_value / 100
+                      : v.discount_value
+                    ).toLocaleString('vi-VN')}
                     {v.discount_type === 'PERCENT' ? '%' : '₫'}
-                  </td>
-                  <td className="p-3">
+                  </TableCell>
+                  <TableCell className="p-3">
                     {v.starts_at ? new Date(v.starts_at).toLocaleString('vi-VN') : 'Chưa cấu hình'}
                     <br />
                     {v.ends_at && new Date(v.ends_at).toLocaleString('vi-VN')}
-                  </td>
-                  <td className="p-3">
+                  </TableCell>
+                  <TableCell className="p-3">
                     {v.usage_count} / {v.usage_limit ?? '∞'}
-                  </td>
-                  <td className="p-3">{v.effective_status === 'EXHAUSTED' ? 'Hết lượt sử dụng' : v.effective_status === 'SCHEDULED' ? 'Chưa đến thời gian' : voucherStatusLabel[v.effective_status ?? v.status]}</td>
-                  <td className="p-3">
-                    <button className="action-secondary" onClick={() => setEditing({ voucher: v })}>
+                  </TableCell>
+                  <TableCell className="p-3">
+                    {v.effective_status === 'EXHAUSTED'
+                      ? 'Hết lượt sử dụng'
+                      : v.effective_status === 'SCHEDULED'
+                        ? 'Chưa đến thời gian'
+                        : voucherStatusLabel[v.effective_status ?? v.status]}
+                  </TableCell>
+                  <TableCell className="p-3">
+                    <Button variant="secondary" onClick={() => setEditing({ voucher: v })}>
                       {canWrite ? 'Xem / Sửa' : 'Chi tiết'}
-                    </button>
-                  </td>
-                </tr>
+                    </Button>
+                  </TableCell>
+                </TableRow>
               ))}
-            </tbody>
-          </table>
+            </TableBody>
+          </Table>
         </div>
       )}
       <PaginationControls meta={list.data?.meta} loading={list.loading} onPage={setPage} />

@@ -1,3 +1,4 @@
+import { Button } from '../../shared/ui/button';
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { StorefrontIcon } from '../../components/StorefrontIcon';
@@ -166,7 +167,8 @@ export function HomeHero() {
               </span>
             </div>
             <div className="flex shrink-0 items-center gap-2">
-              <button
+              <Button
+                variant="ghost"
                 type="button"
                 aria-label={
                   isPlaying ? 'Tạm dừng tự động chuyển ảnh' : 'Tiếp tục tự động chuyển ảnh'
@@ -175,23 +177,25 @@ export function HomeHero() {
                 className="flex h-11 w-11 items-center justify-center rounded-full border border-white/50 bg-[#071A12]/60 text-white transition-colors hover:bg-[#071A12]"
               >
                 <StorefrontIcon name={isPlaying ? 'pause' : 'play_arrow'} className="h-5 w-5" />
-              </button>
-              <button
+              </Button>
+              <Button
+                variant="ghost"
                 type="button"
                 aria-label="Ảnh trước"
                 onClick={() => moveSlide(-1)}
                 className="flex h-11 w-11 items-center justify-center rounded-full border border-white/50 bg-[#071A12]/60 text-white transition-colors hover:bg-[#071A12]"
               >
                 <StorefrontIcon name="chevron_left" className="h-5 w-5" />
-              </button>
-              <button
+              </Button>
+              <Button
+                variant="ghost"
                 type="button"
                 aria-label="Ảnh tiếp theo"
                 onClick={() => moveSlide(1)}
                 className="flex h-11 w-11 items-center justify-center rounded-full border border-white/50 bg-[#071A12]/60 text-white transition-colors hover:bg-[#071A12]"
               >
                 <StorefrontIcon name="chevron_right" className="h-5 w-5" />
-              </button>
+              </Button>
             </div>
           </div>
           <div
@@ -199,7 +203,8 @@ export function HomeHero() {
             aria-label="Chọn ảnh banner"
           >
             {slides.map((slide, index) => (
-              <button
+              <Button
+                variant="ghost"
                 key={slide.src}
                 type="button"
                 aria-label={'Hiển thị ảnh ' + (index + 1) + ': ' + slide.label}
@@ -215,7 +220,7 @@ export function HomeHero() {
                       : 'h-2.5 w-4 rounded-full bg-white/80 shadow-sm transition-colors hover:bg-white'
                   }
                 />
-              </button>
+              </Button>
             ))}
           </div>
         </div>

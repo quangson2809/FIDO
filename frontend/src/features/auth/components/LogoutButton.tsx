@@ -16,9 +16,9 @@ export function LogoutButton({
   if (!isAuthenticated) return null;
   return (
     <Button
-      variant="ghost"
+      variant="secondary"
       type="button"
-      className={`shrink-0 action-secondary ${className}`}
+      className={`shrink-0 ${className}`}
       onClick={() => {
         if (beforeLogout && !beforeLogout()) return;
         logout();

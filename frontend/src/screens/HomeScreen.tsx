@@ -1,3 +1,4 @@
+import { Button } from '../shared/ui/button';
 import { BenefitCardIllustration } from './home/HomeCardIllustrations';
 import { HomeHero } from './home/HomeHero';
 import { selectHomepageParentCategories } from '../features/catalog/model/categoryTree';
@@ -168,13 +169,14 @@ export const HomeScreen: React.FC = () => {
               Khám phá những thiết kế FIDO trong một không gian tinh gọn, nơi hình ảnh, phom dáng,
               màu sắc và trải nghiệm lựa chọn sản phẩm được đặt ở trung tâm.
             </p>
-            <button
+            <Button
+              variant="ghost"
               type="button"
               onClick={() => navigate('/products')}
               className="mt-7 shrink-0 bg-[#E8C75B] px-6 py-3 text-xs font-bold uppercase tracking-wider text-[#071A12] transition-transform hover:-translate-y-0.5"
             >
               Mở bộ sưu tập
-            </button>
+            </Button>
           </div>
           <figure className="min-w-0 overflow-hidden rounded-xl border border-white/15 bg-[#F2EBDD] shadow-xl">
             <ImageWithFallback

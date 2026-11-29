@@ -237,7 +237,6 @@ export const AdminCatalogMetaView: React.FC<Props> = ({
       <nav aria-label="Danh mục và thương hiệu" className="flex flex-wrap gap-2">
         {(['categories', 'brands'] as const).map((tab) => (
           <Button
-            variant="ghost"
             key={tab}
             type="button"
             aria-current={activeTab === tab ? 'page' : undefined}
@@ -247,7 +246,7 @@ export const AdminCatalogMetaView: React.FC<Props> = ({
               onNavigateTab(tab, tab);
               setError(null);
             }}
-            className={activeTab === tab ? 'action-primary' : 'action-secondary'}
+            variant={activeTab === tab ? 'default' : 'secondary'}
           >
             {{ categories: 'Danh mục', brands: 'Thương hiệu' }[tab]}
           </Button>

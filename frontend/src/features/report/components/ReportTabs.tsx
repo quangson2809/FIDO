@@ -115,11 +115,7 @@ export function DashboardAnalytics({
           Mở báo cáo doanh số →
         </Link>
       </div>
-      <ReportFilters
-        key={`${query.from}/${query.to}`}
-        query={query}
-        onChange={onQueryChange}
-      />
+      <ReportFilters key={`${query.from}/${query.to}`} query={query} onChange={onQueryChange} />
       <ReportFeedback {...result} onRetry={result.reload} />
       {result.data && (
         <>

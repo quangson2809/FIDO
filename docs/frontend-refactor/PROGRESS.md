@@ -6,7 +6,7 @@ Hướng dẫn: [AGENTS](./AGENTS.md), [Context](./FIDO_FE_REFACTOR_CONTEXT.md),
 ## Checkpoint hiện tại
 
 - Cập nhật: 2026-11-29, Asia/Ho_Chi_Minh.
-- Giai đoạn 1–4 DONE; giai đoạn 5 IN PROGRESS. Auth/Profile/Cart và Catalog đã qua gate lát cắt; Checkout/Orders và Inventory/AdminAccess đã qua gate lát cắt; tiếp theo Promotion/Content/Home/Report/Dashboard.
+- Giai đoạn 1–5 DONE; tiếp theo giai đoạn 6, ownership/app/layout/lazy routing và dependency checker.
 - Baseline/HEAD trước refactor: `5b3b76fea4eae68d50baf77643cca0576423b7e3`.
 - Worktree sạch khi bắt đầu; thay đổi hiện tại thuộc nhiệm vụ này. Chưa push refactor.
 - Skills đã đọc/áp dụng: frontend-engineering, frontend-react, frontend-ui, cloud-environment-runtime, 11-testing-debugging-and-quality (testing-strategy).
@@ -20,7 +20,7 @@ Hướng dẫn: [AGENTS](./AGENTS.md), [Context](./FIDO_FE_REFACTOR_CONTEXT.md),
 | 2. Design system | DONE | shared/styles, semantic alias, TS/Vite @, components.json; build/lint/render + 24 visual |
 | 3. Primitives | DONE | Consumer thật admin/storefront; UI contract + actual shadcn Button/NativeSelect replacement PASS; 12 visual |
 | 4. Composites | DONE | FormField, QueryFeedback, SearchBar, PageHeader, PaginationControls, ImageWithFallback, DialogPanels, toast; không import feature/app; gate bên dưới |
-| 5. Business components | IN PROGRESS | Bắt đầu Auth/Profile/Cart, Catalog, Checkout/Orders, Inventory, Access, Promotion, Content/Home, Report/Dashboard |
+| 5. Business components | DONE | Tất cả feature đã migrate/review; behavior/API/visual theo các lát cắt bên dưới |
 | 6. Page/layout/routing | NOT STARTED | Chuyển ownership, admin lazy boundaries, dependency checker |
 | 7. Final verification/CI | NOT STARTED | Full FE gates + visual + final review/push/CI đúng SHA |
 
@@ -34,9 +34,9 @@ Hướng dẫn: [AGENTS](./AGENTS.md), [Context](./FIDO_FE_REFACTOR_CONTEXT.md),
 | Checkout/Orders | Checkout feature/API/model/types riêng; useCheckout + RecipientForm/CheckoutSummary; useMyOrders/useOrderDetail/useAdminOrderDetail; UI common | Gate PASS; page ownership giai đoạn 6 |
 | Inventory | inventoryApi/goodsReceiptApi/supplierApi, operation DTO về types; useInventory/useGoodsReceipts/useSuppliers; controls dùng shared | Gate PASS; 27 visual + 12 form variant captures |
 | AdminAccess | customer/staff/access-control/audit API + parser; useStaff/useRoleManagement/usePermissionManagement; controls chung | Gate PASS cùng Inventory |
-| Promotion | VoucherForm pilot | Hook/migration còn lại |
-| Reports/Dashboard | Domain labels nhập orders public model | Controls, query hook, WorkQueue ownership |
-| Content/Home | Styles feature, image/feedback | Consumer/hook khi có căn cứ |
+| Promotion | useVoucherForm, shared controls/table/dialog, giữ issued-term mutation policy | Gate PASS |
+| Reports/Dashboard | Shared controls/table + useOperationalReport; giữ SVG/drilldown/timezone, dùng chung formatter tiền cùng contract | Gate PASS; WorkQueue ownership giai đoạn 6 |
+| Content/Home | useAdminContent/usePublicContent, controls chung; giữ artwork/hero và query page đơn giản | Gate PASS; ownership giai đoạn 6 |
 | App/layout/routes | Chỉ cập nhật import shared | Giai đoạn 6 |
 
 ## Quyết định và giới hạn
@@ -47,6 +47,8 @@ Hướng dẫn: [AGENTS](./AGENTS.md), [Context](./FIDO_FE_REFACTOR_CONTEXT.md),
 - Nhãn/tone product/inventory/order/account về feature; Badge chỉ nhận presentation. LogoutButton về auth. Không giữ re-export cây cũ.
 - Source shadcn thật cùng SHA256/license trong tests/fixtures/shadcn; thử nghiệm sinh dưới .browser-evidence và chỉ đổi boundary UI (variant/cn/Slot), giữ nguyên business. NativeSelect shadcn có wrapper/icon khác DOM: chứng minh contract, không tuyên bố copy-paste mọi component tương thích.
 - Field compact chỉ sở hữu border/padding/type; width là layout của consumer. Giữ nguyên computed style; cả bộ form compact 12 captures exact.
+- Bảng/chart/artwork, OTP, Stocktake/Correction/OrderOperations panel và các query page ngắn giữ cohesion; không ép hook/wrapper chỉ để chia LOC. Primitive plain dành cho search/gallery/file control và report CSS có thiết kế riêng; action thường dùng variant, action link dùng Button asChild.
+- JSX có text node cần bảo toàn (status content và mô tả kỳ report) dùng chuỗi rõ ràng để giữ cả subpixel text shaping sau format.
 - Không backend/schema/API/business changes. Baseline worktree detached cùng SHA chỉ dùng kiểm thử, không nhánh triển khai thứ hai.
 
 ## Test và visual đã chạy
@@ -63,13 +65,14 @@ Mọi browser gate dùng HTTP fixture; không phải chứng nhận backend live
 | Giai đoạn 3 | lint/build; test:ui, test:ui-replacement; operational --password-only | PASS |
 | Giai đoạn 3 visual | 12 captures | Geometry/style bằng baseline; 11 exact, inventory1440 khác 21 pixel mép nút đã xem crop |
 | Giai đoạn 4 | build/lint/render/architecture; admin-ux, checkout-flow, audit-followup-browser, operational-completion-browser | PASS |
+| Giai đoạn 5 Promotion/Content/Home/Report/Dashboard | build/lint/reports/render/architecture/API; report-browser, homepage-artwork, about-browser, operational | PASS; visual 21 geometry/style bằng baseline-stable, 20 exact, reports375 khác 15 pixel mép nút đã xem crop |
 | Giai đoạn 5 Inventory/AdminAccess | build/lint/API, operational-completion-browser, audit-followup-browser; UI production/replacement | PASS; 27 visual geometry/style bằng baseline, 24 exact; 15/34/21 pixel mép nút/lớp mờ đã xem crop; compact fields 12/12 exact |
 | Giai đoạn 5 Checkout/Orders | build/lint/architecture/API/render; checkout-flow, customer-order-cancel-browser, operational-completion-browser | PASS; checkout chạy lại sau tách RecipientForm/Summary PASS; visual 18 geometry/style bằng baseline, 15 exact, 3 ảnh 15/15/36 pixel mép nút/vòng tròn đã xem crop |
 | Giai đoạn 5 Catalog | build/lint/test:selection; admin-product-management-browser, admin-attributes-browser, product-detail-cart-contract | PASS; 24/24 visual exact; BASE-01 đã sửa và assertion focus SKU qua |
 | Giai đoạn 5 Auth/Profile/Cart | build/lint, storefront-recovery, operational --password-only | PASS; visual 9/9 exact, geometry/style bằng baseline |
 | Giai đoạn 4 visual | 24 captures, compare-visual.mjs | Geometry/style bằng baseline; 22 exact; roles375 15 pixel + inventory1440 21 pixel mép nút, crop đã xem; không đổi chữ/bố cục |
 
-Harness chờ h1 thật trước chụp (tránh Suspense/loading); các capture baseline cần sửa điều kiện chờ được chạy trên detached baseline source, không dùng source candidate. Baseline không được thay bằng ảnh candidate. Font manifest SHA256 giúp tái lập; VISUAL_FONTS có thể dùng cache. Script compare xuất diff và metrics, không tự duyệt pixel khác bằng ngưỡng phần trăm.
+Harness chờ h1 thật trước chụp (tránh Suspense/loading); các capture baseline cần sửa điều kiện chờ được chạy trên detached baseline source, không dùng source candidate. Baseline không được thay bằng ảnh candidate. Đã phát hiện metric dashboard768 lấy trước khi report render xong dù PNG đã đúng. Baseline dashboard được chạy lại bằng source gốc detached và readiness mới; cả 3 PNG bằng pixel với bản cũ. `visual/baseline/` giữ nguyên; `baseline-verified/` lưu 3 lần kiểm chứng; `baseline-stable/` chứa 102 captures với metric dashboard được kiểm chứng. Harness nay chờ status loading biến mất, report heading và assert metric trước/sau screenshot bằng nhau. Không dùng candidate sửa baseline. Font manifest SHA256 giúp tái lập; VISUAL_FONTS có thể dùng cache. Script compare xuất diff và metrics, không tự duyệt pixel khác bằng ngưỡng phần trăm.
 
 ## Lỗi và blocker
 
@@ -80,10 +83,10 @@ Harness chờ h1 thật trước chụp (tránh Suspense/loading); các capture 
 
 ## Git/CI và bước tiếp theo
 
-Commit nền tảng `5d915e64` nhóm stages 2–4 cùng consumer/test có gate; chưa push. Auth/cart `239f19a7` có gate độc lập. Catalog `74f422c1` có gate độc lập. Checkout/Orders `a6d1c31e` đã commit sau gate. Final CI chưa chạy cho refactor.
+Commit nền tảng `5d915e64` nhóm stages 2–4 cùng consumer/test có gate; chưa push. Auth/cart `239f19a7` có gate độc lập. Catalog `74f422c1` có gate độc lập. Checkout/Orders `a6d1c31e` đã commit sau gate. Inventory/Access `66487e26` có gate độc lập. Final CI chưa chạy cho refactor.
 
-1. Giai đoạn 5: Auth/Profile/Cart DONE tại lát cắt; giữ OTP component cohesive, không tách hook chỉ để di chuyển code.
-2. Catalog DONE tại lát cắt: create/upload recovery, initial stock và focus BASE-01 qua regression; Checkout/Orders và Inventory/AdminAccess đã qua gate lát cắt; tiếp theo Promotion/Content/Home/Report/Dashboard.
-3. Inventory/AdminAccess DONE tại lát cắt. Tiếp theo Promotion/Content/Home/Report/Dashboard. Chưa chuyển giai đoạn 6 trước gate 5.
+1. Bắt đầu giai đoạn 6: chuyển toàn bộ screens/components/services/routes/types root về feature/app/shared.
+2. Tách AppProviders, layout/guards/fallback; giữ provider order, dirty scope, URL/redirect và quyền. Admin lazy phải tải từng page thật sự.
+3. Thêm kiểm tra graph imports (alias/relative/type/dynamic), cycle và boundary. Không chuyển giai đoạn 7 trước gate 6.
 
 Khi tiếp tục: đọc đầy đủ bốn tài liệu, đối chiếu Git/source/evidence, không chạy lại baseline đã có hoặc bỏ qua thay đổi chưa commit. Giữ mọi invariants trong Context.
