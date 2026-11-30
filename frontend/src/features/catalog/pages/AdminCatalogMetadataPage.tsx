@@ -1,24 +1,19 @@
-import { Button } from '../../../shared/ui/button';
-import { Label } from '../../../shared/ui/label';
-import { Input } from '../../../shared/ui/input';
-import { NativeSelect } from '../../../shared/ui/native-select';
-import {
-  Table,
-  TableHeader,
-  TableRow,
-  TableHead,
-  TableBody,
-  TableCell,
-} from '../../../shared/ui/table';
-import React, { useCallback, useEffect, useState } from 'react';
+import { Button } from '@/shared/ui/button';
+import { Label } from '@/shared/ui/label';
+import { Input } from '@/shared/ui/input';
+import { Card } from '@/shared/ui/card';
+import { NativeSelect } from '@/shared/ui/native-select';
+import { Table, TableHeader, TableRow, TableHead, TableBody, TableCell } from '@/shared/ui/table';
+import { Modal } from '@/shared/components/DialogPanels';
+import { useState, type FormEvent } from 'react';
 import { adminCatalogMetaService } from '../api/adminCatalogMetaApi';
-import type { AdminCatalogMetaDto } from '../types';
-import { Modal } from '../../../shared/components/DialogPanels';
-import { getApiErrorMessage } from '../../../shared/api/apiError';
+import { useAdminCatalogMeta } from '../hooks/useAdminCatalogMeta';
+import type { BrandPatchInput, CatalogEntityStatus } from '../types';
 
 type Tab = 'categories' | 'brands';
+type RenameDraft = { id: number; name: string; value: string };
 
-type RenameTarget = { kind: 'categories' | 'brands'; id: number; name: string };
+const emptyCreateDraft = { name: '', parentId: '' };
 
 interface Props {
   activeTab: Tab;
@@ -27,103 +22,59 @@ interface Props {
   canWrite: boolean;
 }
 
-export const AdminCatalogMetadataPage: React.FC<Props> = ({
-  activeTab,
-  showToast,
-  onNavigateTab,
-  canWrite,
-}) => {
+export function AdminCatalogMetadataPage({ activeTab, showToast, onNavigateTab, canWrite }: Props) {
+  const { meta, loading, busy, error, reload, clearError, runMutation } = useAdminCatalogMeta(
+    'Không thể tải danh mục và thương hiệu.',
+  );
   const [metadataSearch, setMetadataSearch] = useState('');
   const [categoryLevel, setCategoryLevel] = useState<'all' | 'root' | 'child'>('all');
-  const [metadata, setMetadata] = useState<AdminCatalogMetaDto | null>(null);
-  const [loading, setLoading] = useState(true);
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const [createDraft, setCreateDraft] = useState(emptyCreateDraft);
+  const [renameDraft, setRenameDraft] = useState<RenameDraft | null>(null);
+  const isCategory = activeTab === 'categories';
 
-  const [name, setName] = useState('');
-  const [parentId, setParentId] = useState('');
-  const [renameTarget, setRenameTarget] = useState<RenameTarget | null>(null);
-  const [renameValue, setRenameValue] = useState('');
+  const resetForm = () => setCreateDraft(emptyCreateDraft);
+  const updateEntry = (id: number, patch: BrandPatchInput) =>
+    isCategory
+      ? adminCatalogMetaService.updateCategory(id, patch)
+      : adminCatalogMetaService.updateBrand(id, patch);
 
-  const load = useCallback(async () => {
-    setLoading(true);
-    try {
-      const catalog = await adminCatalogMetaService.getMeta();
-      setMetadata(catalog);
-      setError(null);
-    } catch (failure: unknown) {
-      setError(getApiErrorMessage(failure, 'Không thể tải danh mục và thương hiệu.'));
-    } finally {
-      setLoading(false);
-    }
-  }, []);
-
-  useEffect(() => {
-    void Promise.resolve().then(load);
-  }, [load]);
-
-  const resetForm = () => {
-    setName('');
-    setParentId('');
-  };
-
-  const createCurrent = async (event: React.FormEvent) => {
+  async function createCurrent(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (!canWrite || busy || !name.trim()) return;
+    const name = createDraft.name.trim();
+    if (!canWrite || busy || !name) return;
 
-    setBusy(true);
-    setError(null);
-    try {
-      if (activeTab === 'categories') {
-        const parent = parentId.trim() ? Number(parentId) : null;
+    const created = await runMutation(
+      () => {
+        if (!isCategory) return adminCatalogMetaService.createBrand({ name });
+        const parent = createDraft.parentId ? Number(createDraft.parentId) : null;
         if (parent !== null && (!Number.isSafeInteger(parent) || parent <= 0)) {
           throw new Error('Danh mục cha không hợp lệ.');
         }
-        await adminCatalogMetaService.createCategory({
-          name: name.trim(),
-          parent_category_id: parent,
-        });
-      } else {
-        await adminCatalogMetaService.createBrand({ name: name.trim() });
-      }
+        return adminCatalogMetaService.createCategory({ name, parent_category_id: parent });
+      },
+      'Không thể tạo danh mục hoặc thương hiệu.',
+      resetForm,
+    );
+    if (created) showToast('Đã cập nhật danh mục và thương hiệu.');
+  }
 
-      resetForm();
-      await load();
-      showToast('Đã cập nhật danh mục và thương hiệu.');
-    } catch (failure: unknown) {
-      setError(getApiErrorMessage(failure, 'Không thể tạo danh mục hoặc thương hiệu.'));
-    } finally {
-      setBusy(false);
-    }
-  };
+  function closeRename() {
+    setRenameDraft(null);
+    clearError();
+  }
 
-  const closeRename = () => {
-    setRenameTarget(null);
-    setError(null);
-  };
+  async function saveRename(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (!canWrite || busy || !renameDraft || !renameDraft.value.trim()) return;
+    const saved = await runMutation(
+      () => updateEntry(renameDraft.id, { name: renameDraft.value.trim() }),
+      'Không thể cập nhật tên.',
+      () => setRenameDraft(null),
+    );
+    if (saved) showToast('Đã cập nhật tên.');
+  }
 
-  const saveRename = async () => {
-    if (!canWrite || busy || !renameTarget || !renameValue.trim()) return;
-    setBusy(true);
-    setError(null);
-    try {
-      if (renameTarget.kind === 'categories') {
-        await adminCatalogMetaService.updateCategory(renameTarget.id, { name: renameValue.trim() });
-      } else {
-        await adminCatalogMetaService.updateBrand(renameTarget.id, { name: renameValue.trim() });
-      }
-      setRenameTarget(null);
-      setRenameValue('');
-      await load();
-      showToast('Đã cập nhật tên.');
-    } catch (failure: unknown) {
-      setError(getApiErrorMessage(failure, 'Không thể cập nhật tên.'));
-    } finally {
-      setBusy(false);
-    }
-  };
-
-  const removeMaster = async (kind: 'categories' | 'brands', id: number, label: string) => {
+  async function removeEntry(id: number, label: string) {
     if (
       !canWrite ||
       busy ||
@@ -131,53 +82,68 @@ export const AdminCatalogMetadataPage: React.FC<Props> = ({
     ) {
       return;
     }
-    setBusy(true);
-    setError(null);
-    try {
-      if (kind === 'categories') await adminCatalogMetaService.deleteCategory(id);
-      else await adminCatalogMetaService.deleteBrand(id);
-      await load();
-    } catch (failure: unknown) {
-      setError(
-        getApiErrorMessage(failure, 'Không thể xóa danh mục hoặc thương hiệu đang được sử dụng.'),
-      );
-    } finally {
-      setBusy(false);
-    }
-  };
+    await runMutation(
+      () =>
+        isCategory
+          ? adminCatalogMetaService.deleteCategory(id)
+          : adminCatalogMetaService.deleteBrand(id),
+      'Không thể xóa danh mục hoặc thương hiệu đang được sử dụng.',
+    );
+  }
 
-  const changeStatus = async (
-    kind: Tab,
-    id: number,
-    status: 'ACTIVE' | 'INACTIVE',
-    label: string,
-  ) => {
-    if (
-      !canWrite ||
-      busy ||
-      !window.confirm(
-        status === 'INACTIVE'
-          ? `Ngừng hiển thị và chặn mua mới các sản phẩm thuộc ${label}? Danh mục con cũng bị ảnh hưởng.`
-          : `Kích hoạt lại ${label}? Các sản phẩm đáp ứng điều kiện bán sẽ xuất hiện trở lại.`,
-      )
-    )
-      return;
-    setBusy(true);
-    setError(null);
-    try {
-      if (kind === 'categories') await adminCatalogMetaService.updateCategory(id, { status });
-      else await adminCatalogMetaService.updateBrand(id, { status });
-      await load();
-      showToast('Đã cập nhật trạng thái hiển thị và bán hàng.');
-    } catch (failure: unknown) {
-      setError(getApiErrorMessage(failure, 'Không thể cập nhật trạng thái.'));
-    } finally {
-      setBusy(false);
-    }
-  };
+  async function changeStatus(id: number, status: CatalogEntityStatus, label: string) {
+    if (!canWrite || busy) return;
+    const message =
+      status === 'INACTIVE'
+        ? `Ngừng hiển thị và chặn mua mới các sản phẩm thuộc ${label}? Danh mục con cũng bị ảnh hưởng.`
+        : `Kích hoạt lại ${label}? Các sản phẩm đáp ứng điều kiện bán sẽ xuất hiện trở lại.`;
+    if (!window.confirm(message)) return;
 
-  const categories = metadata?.categories ?? [];
-  const brands = metadata?.brands ?? [];
+    const updated = await runMutation(
+      () => updateEntry(id, { status }),
+      'Không thể cập nhật trạng thái.',
+    );
+    if (updated) showToast('Đã cập nhật trạng thái hiển thị và bán hàng.');
+  }
+
+  function renderEntryActions(id: number, name: string, status: CatalogEntityStatus) {
+    if (!canWrite) return null;
+    const nextStatus = status === 'ACTIVE' ? 'INACTIVE' : 'ACTIVE';
+    return (
+      <div className="flex flex-wrap justify-end gap-2">
+        <Button
+          variant="secondary"
+          type="button"
+          disabled={busy}
+          onClick={() => void changeStatus(id, nextStatus, name)}
+        >
+          {status === 'ACTIVE' ? 'Ngừng hiển thị / bán' : 'Kích hoạt lại'}
+        </Button>
+        <Button
+          variant="secondary"
+          type="button"
+          disabled={busy}
+          onClick={() => {
+            clearError();
+            setRenameDraft({ id, name, value: name });
+          }}
+        >
+          Đổi tên
+        </Button>
+        <Button
+          variant="destructive"
+          type="button"
+          disabled={busy}
+          onClick={() => void removeEntry(id, name)}
+        >
+          Xóa
+        </Button>
+      </div>
+    );
+  }
+
+  const categories = meta?.categories ?? [];
+  const brands = meta?.brands ?? [];
   const normalizedMetadataSearch = metadataSearch.trim().toLocaleLowerCase();
   const filteredCategories = categories.filter((category) => {
     const matchesSearch = `${category.name} ${category.slug ?? ''}`
@@ -194,7 +160,7 @@ export const AdminCatalogMetadataPage: React.FC<Props> = ({
     `${brand.name} ${brand.slug ?? ''}`.toLocaleLowerCase().includes(normalizedMetadataSearch),
   );
 
-  if (loading && !metadata) {
+  if (loading && !meta) {
     return (
       <div className="rounded-lg border border-[#E2E5DE] bg-white p-10 text-center text-sm">
         Đang tải danh mục và thương hiệu...
@@ -217,7 +183,7 @@ export const AdminCatalogMetadataPage: React.FC<Props> = ({
           variant="secondary"
           type="button"
           disabled={loading || busy}
-          onClick={() => void load()}
+          onClick={() => void reload()}
         >
           Làm mới
         </Button>
@@ -228,7 +194,7 @@ export const AdminCatalogMetadataPage: React.FC<Props> = ({
         Đơn cũ và nghiệp vụ kho vẫn được xử lý. Kích hoạt lại để tiếp tục hiển thị và bán hàng.
       </p>
 
-      {error && !renameTarget && (
+      {error && !renameDraft && (
         <div role="alert" className="border border-red-200 bg-red-50 p-4 text-sm text-red-700">
           {error}
         </div>
@@ -244,7 +210,7 @@ export const AdminCatalogMetadataPage: React.FC<Props> = ({
               setMetadataSearch('');
               setCategoryLevel('all');
               onNavigateTab(tab, tab);
-              setError(null);
+              clearError();
             }}
             variant={activeTab === tab ? 'default' : 'secondary'}
           >
@@ -254,54 +220,55 @@ export const AdminCatalogMetadataPage: React.FC<Props> = ({
       </nav>
 
       {canWrite && (
-        <form
-          onSubmit={createCurrent}
-          className="grid gap-3 rounded-lg border border-[#E2E5DE] bg-white p-5 md:grid-cols-2 xl:grid-cols-4"
-        >
-          <Label className="space-y-1">
-            <span className="text-xs font-semibold">Tên *</span>
-            <Input
-              className="w-full"
-              variant="compact"
-              value={name}
-              maxLength={150}
-              onChange={(event) => setName(event.target.value)}
-
-              disabled={busy}
-              required
-            />
-          </Label>
-          {activeTab === 'categories' && (
+        <Card asChild className="rounded-lg border-[#E2E5DE]">
+          <form onSubmit={createCurrent} className="grid gap-3 md:grid-cols-2 xl:grid-cols-4">
             <Label className="space-y-1">
-              <span className="text-xs font-semibold">Danh mục cha</span>
-              <NativeSelect
+              <span className="text-xs font-semibold">Tên *</span>
+              <Input
                 className="w-full"
                 variant="compact"
-                value={parentId}
-                onChange={(event) => setParentId(event.target.value)}
+                value={createDraft.name}
+                maxLength={150}
+                onChange={(event) => setCreateDraft({ ...createDraft, name: event.target.value })}
 
                 disabled={busy}
-              >
-                <option value="">Danh mục gốc</option>
-                {categories
-                  .filter((category) => category.status === 'ACTIVE')
-                  .map((category) => (
-                    <option key={category.category_id} value={category.category_id}>
-                      {category.name}
-                    </option>
-                  ))}
-              </NativeSelect>
+                required
+              />
             </Label>
-          )}
-          <div className="flex items-end gap-2">
-            <Button variant="default" type="submit" disabled={busy}>
-              {busy ? 'Đang xử lý...' : 'Tạo mới'}
-            </Button>
-            <Button variant="secondary" type="button" disabled={busy} onClick={resetForm}>
-              Xóa nhập
-            </Button>
-          </div>
-        </form>
+            {activeTab === 'categories' && (
+              <Label className="space-y-1">
+                <span className="text-xs font-semibold">Danh mục cha</span>
+                <NativeSelect
+                  className="w-full"
+                  variant="compact"
+                  value={createDraft.parentId}
+                  onChange={(event) =>
+                    setCreateDraft({ ...createDraft, parentId: event.target.value })
+                  }
+
+                  disabled={busy}
+                >
+                  <option value="">Danh mục gốc</option>
+                  {categories
+                    .filter((category) => category.status === 'ACTIVE')
+                    .map((category) => (
+                      <option key={category.category_id} value={category.category_id}>
+                        {category.name}
+                      </option>
+                    ))}
+                </NativeSelect>
+              </Label>
+            )}
+            <div className="flex items-end gap-2">
+              <Button variant="default" type="submit" disabled={busy}>
+                {busy ? 'Đang xử lý...' : 'Tạo mới'}
+              </Button>
+              <Button variant="secondary" type="button" disabled={busy} onClick={resetForm}>
+                Xóa nhập
+              </Button>
+            </div>
+          </form>
+        </Card>
       )}
 
       {activeTab === 'categories' && (
@@ -360,53 +327,7 @@ export const AdminCatalogMetadataPage: React.FC<Props> = ({
                       </span>
                     </TableCell>
                     <TableCell className="px-4 py-3 text-right">
-                      {canWrite && (
-                        <div className="flex flex-wrap justify-end gap-2">
-                          <Button
-                            variant="secondary"
-                            type="button"
-                            disabled={busy}
-                            onClick={() =>
-                              void changeStatus(
-                                'categories',
-                                category.category_id,
-                                category.status === 'ACTIVE' ? 'INACTIVE' : 'ACTIVE',
-                                category.name,
-                              )
-                            }
-                          >
-                            {category.status === 'ACTIVE'
-                              ? 'Ngừng hiển thị / bán'
-                              : 'Kích hoạt lại'}
-                          </Button>
-                          <Button
-                            variant="secondary"
-                            type="button"
-                            disabled={busy}
-                            onClick={() => {
-                              setError(null);
-                              setRenameTarget({
-                                kind: 'categories',
-                                id: category.category_id,
-                                name: category.name,
-                              });
-                              setRenameValue(category.name);
-                            }}
-                          >
-                            Đổi tên
-                          </Button>
-                          <Button
-                            variant="destructive"
-                            type="button"
-                            disabled={busy}
-                            onClick={() =>
-                              void removeMaster('categories', category.category_id, category.name)
-                            }
-                          >
-                            Xóa
-                          </Button>
-                        </div>
-                      )}
+                      {renderEntryActions(category.category_id, category.name, category.status)}
                     </TableCell>
                   </TableRow>
                 ))}
@@ -454,49 +375,7 @@ export const AdminCatalogMetadataPage: React.FC<Props> = ({
                       {brand.status === 'ACTIVE' ? 'Đang hoạt động' : 'Ngừng hiển thị / bán'}
                     </TableCell>
                     <TableCell className="px-4 py-3 text-right">
-                      {canWrite && (
-                        <div className="flex flex-wrap justify-end gap-2">
-                          <Button
-                            variant="secondary"
-                            type="button"
-                            disabled={busy}
-                            onClick={() =>
-                              void changeStatus(
-                                'brands',
-                                brand.brand_id,
-                                brand.status === 'ACTIVE' ? 'INACTIVE' : 'ACTIVE',
-                                brand.name,
-                              )
-                            }
-                          >
-                            {brand.status === 'ACTIVE' ? 'Ngừng hiển thị / bán' : 'Kích hoạt lại'}
-                          </Button>
-                          <Button
-                            variant="secondary"
-                            type="button"
-                            disabled={busy}
-                            onClick={() => {
-                              setError(null);
-                              setRenameTarget({
-                                kind: 'brands',
-                                id: brand.brand_id,
-                                name: brand.name,
-                              });
-                              setRenameValue(brand.name);
-                            }}
-                          >
-                            Đổi tên
-                          </Button>
-                          <Button
-                            variant="destructive"
-                            type="button"
-                            disabled={busy}
-                            onClick={() => void removeMaster('brands', brand.brand_id, brand.name)}
-                          >
-                            Xóa
-                          </Button>
-                        </div>
-                      )}
+                      {renderEntryActions(brand.brand_id, brand.name, brand.status)}
                     </TableCell>
                   </TableRow>
                 ))}
@@ -506,22 +385,16 @@ export const AdminCatalogMetadataPage: React.FC<Props> = ({
         </div>
       )}
 
-      {renameTarget && canWrite && (
-        <Modal title={`Đổi tên: ${renameTarget.name}`} onClose={closeRename} busy={busy}>
-          <form
-            onSubmit={(event) => {
-              event.preventDefault();
-              void saveRename();
-            }}
-            className="space-y-4"
-          >
+      {renameDraft && canWrite && (
+        <Modal title={`Đổi tên: ${renameDraft.name}`} onClose={closeRename} busy={busy}>
+          <form onSubmit={saveRename} className="space-y-4">
             <Label className="block space-y-1">
               <span className="text-sm font-semibold">Tên mới</span>
               <Input
                 variant="plain"
                 autoFocus
-                value={renameValue}
-                onChange={(event) => setRenameValue(event.target.value)}
+                value={renameDraft.value}
+                onChange={(event) => setRenameDraft({ ...renameDraft, value: event.target.value })}
                 className="w-full"
                 maxLength={150}
                 required
@@ -536,7 +409,7 @@ export const AdminCatalogMetadataPage: React.FC<Props> = ({
               <Button variant="secondary" type="button" disabled={busy} onClick={closeRename}>
                 Hủy
               </Button>
-              <Button variant="default" type="submit" disabled={busy || !renameValue.trim()}>
+              <Button variant="default" type="submit" disabled={busy || !renameDraft.value.trim()}>
                 Lưu
               </Button>
             </div>
@@ -545,4 +418,4 @@ export const AdminCatalogMetadataPage: React.FC<Props> = ({
       )}
     </div>
   );
-};
+}

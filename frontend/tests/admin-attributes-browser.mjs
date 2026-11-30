@@ -173,6 +173,10 @@ try {
   const attributeEditor = colorCard.locator('form').first();
   assert.equal(await attributeEditor.getByLabel('Mã thuộc tính').count(), 0, 'attribute code is immutable');
   await colorCard.getByLabel('Tên thuộc tính COLOR').fill('Màu chính');
+  await colorCard.getByLabel('Thứ tự thuộc tính COLOR').fill('9007199254740992');
+  await colorCard.getByRole('button', { name: 'Lưu thuộc tính', exact: true }).click();
+  await page.getByRole('alert').getByText('Nhập tên thuộc tính và thứ tự là số nguyên không âm.').waitFor();
+  assert.equal(requests.some((item) => item.method === 'PATCH' && item.path === '/admin/catalog/attributes/10'), false);
   await colorCard.getByLabel('Thứ tự thuộc tính COLOR').fill('2');
   await colorCard.getByLabel('Bắt buộc COLOR').check();
   assert.equal(await colorCard.getByLabel('Phân biệt COLOR').count(), 0);

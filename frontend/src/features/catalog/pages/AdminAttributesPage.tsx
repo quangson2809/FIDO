@@ -1,10 +1,11 @@
-import { Button } from '../../../shared/ui/button';
-import { Label } from '../../../shared/ui/label';
-import { Input } from '../../../shared/ui/input';
-import { Checkbox } from '../../../shared/ui/checkbox';
+import { Button } from '@/shared/ui/button';
+import { Card } from '@/shared/ui/card';
+import { Label } from '@/shared/ui/label';
+import { Input } from '@/shared/ui/input';
+import { Checkbox } from '@/shared/ui/checkbox';
 import React, { useMemo, useState } from 'react';
 import { adminCatalogMetaService } from '../api/adminCatalogMetaApi';
-import { useAdminAttributes } from '../hooks/useAdminAttributes';
+import { useAdminCatalogMeta } from '../hooks/useAdminCatalogMeta';
 
 interface Props {
   showToast: (message: string) => void;
@@ -18,6 +19,7 @@ interface AttributeCreateDraft {
 }
 
 interface AttributeEditDraft {
+  id: number;
   name: string;
   isRequired: boolean;
   sortOrder: string;
@@ -37,8 +39,16 @@ interface OptionEditDraft {
 
 const nextSortOrder = (values: number[]): number => Math.max(-1, ...values) + 1;
 
+function parseSortOrder(value: string): number | null {
+  const text = value.trim();
+  const sortOrder = Number(text);
+  return text && Number.isSafeInteger(sortOrder) && sortOrder >= 0 ? sortOrder : null;
+}
+
 export const AdminAttributesPage: React.FC<Props> = ({ showToast, canWrite }) => {
-  const { meta, loading, busy, error, refresh, runMutation } = useAdminAttributes(showToast);
+  const { meta, loading, busy, error, reload, runMutation } = useAdminCatalogMeta(
+    'Không thể tải danh sách thuộc tính.',
+  );
   const [search, setSearch] = useState('');
   const [validationError, setValidationError] = useState<string | null>(null);
   const [createDraft, setCreateDraft] = useState<AttributeCreateDraft>({
@@ -46,12 +56,7 @@ export const AdminAttributesPage: React.FC<Props> = ({ showToast, canWrite }) =>
     name: '',
     isRequired: false,
   });
-  const [editingAttributeId, setEditingAttributeId] = useState<number | null>(null);
-  const [attributeEditDraft, setAttributeEditDraft] = useState<AttributeEditDraft>({
-    name: '',
-    isRequired: false,
-    sortOrder: '',
-  });
+  const [attributeEditDraft, setAttributeEditDraft] = useState<AttributeEditDraft | null>(null);
   const [optionDrafts, setOptionDrafts] = useState<Record<number, OptionDraft>>({});
   const [editingOption, setEditingOption] = useState<OptionEditDraft | null>(null);
 
@@ -88,7 +93,7 @@ export const AdminAttributesPage: React.FC<Props> = ({ showToast, canWrite }) =>
           sort_order: sortOrder,
         }),
       'Không thể tạo thuộc tính.',
-      'Đã tạo thuộc tính.',
+      () => showToast('Đã tạo thuộc tính.'),
     );
 
     if (succeeded) {
@@ -101,26 +106,19 @@ export const AdminAttributesPage: React.FC<Props> = ({ showToast, canWrite }) =>
   };
 
   const beginAttributeEdit = (attribute: NonNullable<typeof meta>['attributes'][number]) => {
-    setEditingAttributeId(attribute.id);
     setAttributeEditDraft({
+      id: attribute.id,
       name: attribute.name,
       isRequired: attribute.is_required,
       sortOrder: String(attribute.sort_order),
     });
   };
 
-  const saveAttribute = async (attributeId: number) => {
-    if (!canWrite || busy) return;
+  const saveAttribute = async () => {
+    if (!canWrite || busy || !attributeEditDraft) return;
     const name = attributeEditDraft.name.trim();
-    const sortOrderText = attributeEditDraft.sortOrder.trim();
-    const sortOrder = Number(sortOrderText);
-    if (
-      !name ||
-      name.length > 150 ||
-      !sortOrderText ||
-      !Number.isSafeInteger(sortOrder) ||
-      sortOrder < 0
-    ) {
+    const sortOrder = parseSortOrder(attributeEditDraft.sortOrder);
+    if (!name || name.length > 150 || sortOrder === null) {
       setValidationError('Nhập tên thuộc tính và thứ tự là số nguyên không âm.');
       return;
     }
@@ -128,15 +126,15 @@ export const AdminAttributesPage: React.FC<Props> = ({ showToast, canWrite }) =>
     setValidationError(null);
     const succeeded = await runMutation(
       () =>
-        adminCatalogMetaService.updateAttribute(attributeId, {
+        adminCatalogMetaService.updateAttribute(attributeEditDraft.id, {
           name,
           is_required: attributeEditDraft.isRequired,
           sort_order: sortOrder,
         }),
       'Không thể cập nhật thuộc tính.',
-      'Đã cập nhật thuộc tính.',
+      () => showToast('Đã cập nhật thuộc tính.'),
     );
-    if (succeeded) setEditingAttributeId(null);
+    if (succeeded) setAttributeEditDraft(null);
   };
 
   const addOption = async (
@@ -163,7 +161,7 @@ export const AdminAttributesPage: React.FC<Props> = ({ showToast, canWrite }) =>
           sort_order: sortOrder,
         }),
       'Không thể tạo option.',
-      'Đã thêm giá trị lựa chọn.',
+      () => showToast('Đã thêm giá trị lựa chọn.'),
     );
     if (succeeded) {
       setOptionDrafts((current) => ({ ...current, [attribute.id]: { value: '', label: '' } }));
@@ -185,15 +183,8 @@ export const AdminAttributesPage: React.FC<Props> = ({ showToast, canWrite }) =>
   const saveOption = async () => {
     if (!canWrite || busy || !editingOption) return;
     const label = editingOption.label.trim();
-    const sortOrderText = editingOption.sortOrder.trim();
-    const sortOrder = Number(sortOrderText);
-    if (
-      !label ||
-      label.length > 150 ||
-      !sortOrderText ||
-      !Number.isSafeInteger(sortOrder) ||
-      sortOrder < 0
-    ) {
+    const sortOrder = parseSortOrder(editingOption.sortOrder);
+    if (!label || label.length > 150 || sortOrder === null) {
       setValidationError('Nhập nhãn option và thứ tự là số nguyên không âm.');
       return;
     }
@@ -207,7 +198,7 @@ export const AdminAttributesPage: React.FC<Props> = ({ showToast, canWrite }) =>
           { label, sort_order: sortOrder },
         ),
       'Không thể cập nhật option.',
-      'Đã cập nhật giá trị lựa chọn.',
+      () => showToast('Đã cập nhật giá trị lựa chọn.'),
     );
     if (succeeded) setEditingOption(null);
   };
@@ -228,7 +219,7 @@ export const AdminAttributesPage: React.FC<Props> = ({ showToast, canWrite }) =>
           variant="secondary"
           type="button"
           disabled={loading || busy}
-          onClick={() => void refresh()}
+          onClick={() => void reload()}
         >
           Làm mới
         </Button>
@@ -246,59 +237,61 @@ export const AdminAttributesPage: React.FC<Props> = ({ showToast, canWrite }) =>
       )}
 
       {canWrite && (
-        <form
-          onSubmit={(event) => void createAttribute(event)}
-          className="grid gap-3 rounded-lg border border-[#E2E5DE] bg-white p-5 md:grid-cols-2 xl:grid-cols-4"
-        >
-          <Label className="space-y-1">
-            <span className="text-xs font-semibold">Mã thuộc tính *</span>
-            <Input
-              className="w-full"
-              variant="compact"
-              aria-label="Mã thuộc tính"
-              value={createDraft.code}
-              maxLength={80}
-              required
-              disabled={busy || loading || !meta}
-              onChange={(event) =>
-                setCreateDraft((current) => ({ ...current, code: event.target.value }))
-              }
-            />
-          </Label>
-          <Label className="space-y-1">
-            <span className="text-xs font-semibold">Tên thuộc tính mới *</span>
-            <Input
-              className="w-full"
-              variant="compact"
-              aria-label="Tên thuộc tính mới"
-              value={createDraft.name}
-              maxLength={150}
-              required
-              disabled={busy || loading || !meta}
-              onChange={(event) =>
-                setCreateDraft((current) => ({ ...current, name: event.target.value }))
-              }
-            />
-          </Label>
-          <div className="space-y-3">
-            <Label className="flex items-center gap-2 text-sm">
-              <Checkbox
-                aria-label="Bắt buộc khi tạo"
-                checked={createDraft.isRequired}
+        <Card asChild className="rounded-lg border-[#E2E5DE]">
+          <form
+            onSubmit={(event) => void createAttribute(event)}
+            className="grid gap-3 md:grid-cols-2 xl:grid-cols-4"
+          >
+            <Label className="space-y-1">
+              <span className="text-xs font-semibold">Mã thuộc tính *</span>
+              <Input
+                className="w-full"
+                variant="compact"
+                aria-label="Mã thuộc tính"
+                value={createDraft.code}
+                maxLength={80}
+                required
                 disabled={busy || loading || !meta}
                 onChange={(event) =>
-                  setCreateDraft((current) => ({ ...current, isRequired: event.target.checked }))
+                  setCreateDraft((current) => ({ ...current, code: event.target.value }))
                 }
               />
-              Bắt buộc
             </Label>
-          </div>
-          <div className="flex items-end gap-2">
-            <Button variant="default" type="submit" disabled={busy || loading || !meta}>
-              {busy ? 'Đang xử lý...' : 'Tạo thuộc tính'}
-            </Button>
-          </div>
-        </form>
+            <Label className="space-y-1">
+              <span className="text-xs font-semibold">Tên thuộc tính mới *</span>
+              <Input
+                className="w-full"
+                variant="compact"
+                aria-label="Tên thuộc tính mới"
+                value={createDraft.name}
+                maxLength={150}
+                required
+                disabled={busy || loading || !meta}
+                onChange={(event) =>
+                  setCreateDraft((current) => ({ ...current, name: event.target.value }))
+                }
+              />
+            </Label>
+            <div className="space-y-3">
+              <Label className="flex items-center gap-2 text-sm">
+                <Checkbox
+                  aria-label="Bắt buộc khi tạo"
+                  checked={createDraft.isRequired}
+                  disabled={busy || loading || !meta}
+                  onChange={(event) =>
+                    setCreateDraft((current) => ({ ...current, isRequired: event.target.checked }))
+                  }
+                />
+                Bắt buộc
+              </Label>
+            </div>
+            <div className="flex items-end gap-2">
+              <Button variant="default" type="submit" disabled={busy || loading || !meta}>
+                {busy ? 'Đang xử lý...' : 'Tạo thuộc tính'}
+              </Button>
+            </div>
+          </form>
+        </Card>
       )}
 
       <section className="space-y-4">
@@ -347,7 +340,7 @@ export const AdminAttributesPage: React.FC<Props> = ({ showToast, canWrite }) =>
         )}
 
         {attributes.map((attribute) => {
-          const editingAttribute = editingAttributeId === attribute.id;
+          const editingAttribute = attributeEditDraft?.id === attribute.id;
           const optionDraft = optionDrafts[attribute.id] ?? { value: '', label: '' };
           return (
             <article
@@ -387,11 +380,11 @@ export const AdminAttributesPage: React.FC<Props> = ({ showToast, canWrite }) =>
                 </div>
               </div>
 
-              {editingAttribute && canWrite && (
+              {editingAttribute && attributeEditDraft && canWrite && (
                 <form
                   onSubmit={(event) => {
                     event.preventDefault();
-                    void saveAttribute(attribute.id);
+                    void saveAttribute();
                   }}
                   className="mt-4 grid gap-3 border-t border-[#E8E9E3] pt-4 md:grid-cols-2"
                 >
@@ -412,10 +405,7 @@ export const AdminAttributesPage: React.FC<Props> = ({ showToast, canWrite }) =>
                       required
                       disabled={busy}
                       onChange={(event) =>
-                        setAttributeEditDraft((current) => ({
-                          ...current,
-                          name: event.target.value,
-                        }))
+                        setAttributeEditDraft({ ...attributeEditDraft, name: event.target.value })
                       }
                     />
                   </Label>
@@ -432,10 +422,10 @@ export const AdminAttributesPage: React.FC<Props> = ({ showToast, canWrite }) =>
                       value={attributeEditDraft.sortOrder}
                       disabled={busy}
                       onChange={(event) =>
-                        setAttributeEditDraft((current) => ({
-                          ...current,
+                        setAttributeEditDraft({
+                          ...attributeEditDraft,
                           sortOrder: event.target.value,
-                        }))
+                        })
                       }
                     />
                   </Label>
@@ -445,10 +435,10 @@ export const AdminAttributesPage: React.FC<Props> = ({ showToast, canWrite }) =>
                       checked={attributeEditDraft.isRequired}
                       disabled={busy}
                       onChange={(event) =>
-                        setAttributeEditDraft((current) => ({
-                          ...current,
+                        setAttributeEditDraft({
+                          ...attributeEditDraft,
                           isRequired: event.target.checked,
-                        }))
+                        })
                       }
                     />
                     Bắt buộc
@@ -461,7 +451,7 @@ export const AdminAttributesPage: React.FC<Props> = ({ showToast, canWrite }) =>
                       variant="secondary"
                       type="button"
                       disabled={busy}
-                      onClick={() => setEditingAttributeId(null)}
+                      onClick={() => setAttributeEditDraft(null)}
                     >
                       Hủy
                     </Button>

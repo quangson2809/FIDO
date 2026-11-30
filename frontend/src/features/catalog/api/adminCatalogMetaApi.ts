@@ -20,8 +20,8 @@ const unwrap = <T>(request: Promise<ApiResponse<T>>): Promise<T> =>
   request.then((response) => response.data);
 
 export const adminCatalogMetaService = {
-  getMeta(): Promise<AdminCatalogMetaDto> {
-    return unwrap(apiClient.get<ApiResponse<AdminCatalogMetaDto>>('/admin/catalog/meta'));
+  getMeta(signal?: AbortSignal): Promise<AdminCatalogMetaDto> {
+    return unwrap(apiClient.get<ApiResponse<AdminCatalogMetaDto>>('/admin/catalog/meta', { signal }));
   },
 
   createAttribute(input: AttributeCreateInput): Promise<AttributeDto> {

@@ -137,6 +137,7 @@ const inventoryRows = [
 ];
 let customerError = false;
 let reportError = false;
+let rejectCategoryRename = true;
 let writes = [];
 const reads = [];
 let voucher = { id: 27, code: 'SAVE10K', discount_type: 'FIXED', discount_value: 10000,
@@ -167,6 +168,14 @@ await page.route('**/api/v1/**', async (route) => {
   if (request.method() === 'GET') reads.push({ path, query: url.searchParams });
   if (request.method() !== 'GET') {
     writes.push({ path, body: request.postDataJSON() });
+    if (path === '/admin/categories/1' && request.method() === 'PATCH') {
+      if (rejectCategoryRename) {
+        rejectCategoryRename = false;
+        return send({ message: 'Tên danh mục đã được sử dụng.' }, 409);
+      }
+      Object.assign(metadata.categories[0], request.postDataJSON());
+      return send({ data: metadata.categories[0] });
+    }
     if (path === '/admin/goods-receipts' && request.method() === 'POST') {
       const input = request.postDataJSON();
       createdReceipt = { ...receipt, ...input, receipt_id: 2, receipt_code: 'GR-002', receipt_status: 'DRAFT',
@@ -473,8 +482,30 @@ try {
   await page.keyboard.press('Escape');
   await renameDialog.waitFor({ state: 'hidden' });
   assert.equal(await renameTrigger.evaluate((button) => document.activeElement === button), true);
+  await renameTrigger.click();
+  const renameInput = renameDialog.getByRole('textbox', { name: 'Tên mới' });
+  const renameSave = renameDialog.getByRole('button', { name: 'Lưu', exact: true });
+  await renameInput.fill('Áo mới');
+  await renameSave.click();
+  await renameDialog.getByRole('alert').getByText('Tên danh mục đã được sử dụng.').waitFor();
+  assert.equal(await renameInput.inputValue(), 'Áo mới');
+  await renameSave.click();
+  await renameDialog.waitFor({ state: 'detached' });
+  const renamedCategory = page.getByRole('row').filter({ hasText: 'Áo mới' });
+  await renamedCategory.waitFor();
+  assert.deepEqual(writes.filter((write) => write.path === '/admin/categories/1').map((write) => write.body),
+    [{ name: 'Áo mới' }, { name: 'Áo mới' }]);
+  const beforeDelete = writes.length;
+  await withConfirm(
+    () => renamedCategory.getByRole('button', { name: 'Xóa', exact: true }).click(),
+    'dismiss',
+    /Chỉ xóa được mục không còn được tham chiếu/,
+  );
+  assert.equal(writes.length, beforeDelete);
+  await page.getByLabel('Tìm danh mục', { exact: true }).fill('Áo mới');
   await page.locator('main').getByRole('button', { name: 'Thương hiệu', exact: true }).click();
   await page.getByLabel('Tìm thương hiệu', { exact: true }).waitFor();
+  assert.equal(await page.getByLabel('Tìm thương hiệu', { exact: true }).inputValue(), '');
   assert.match(page.url(), /catalog\/brands/);
   assert.ok(reads.slice(beforeMasterData).some((read) => read.path === '/admin/catalog/meta'),
     'Category/Brand management must retain inactive rows through authorized admin metadata');
@@ -781,6 +812,12 @@ try {
     await page.screenshot({ path: `/tmp/fido-admin-products-${width}.png`, fullPage: true });
   }
   await page.setViewportSize({ width: 1440, height: 1000 });
+  me = { ...me, roles: [{ ...meRole, code: 'ADMIN' }], permissions: [permission] };
+  await goto('/admin/catalog/categories');
+  await page.getByRole('cell', { name: 'Áo mới', exact: true }).waitFor();
+  for (const label of ['Tạo mới', 'Đổi tên', 'Xóa', 'Ngừng hiển thị / bán']) {
+    assert.equal(await page.getByRole('button', { name: label, exact: true }).count(), 0);
+  }
   me = { ...me, roles: [{ ...meRole, code: 'ADMIN' }], permissions: [] };
   await goto('/admin/products');
   await page.getByRole('heading', { name: 'Không có quyền truy cập' }).waitFor();
