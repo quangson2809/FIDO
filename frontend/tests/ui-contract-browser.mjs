@@ -52,9 +52,12 @@ if (replacement) {
   await writeFile(path.join(replacementDirectory, 'native-select.tsx'), select);
 }
 
-const createUiServer = (replacePrimitives, port) =>
+const createUiServer = (replacePrimitives) =>
   createServer({
-    server: { port, strictPort: true },
+    cacheDir: replacePrimitives
+      ? 'node_modules/.vite-ui-replacement'
+      : 'node_modules/.vite-ui-production',
+    server: { port: 0, strictPort: true },
     plugins: [
       {
         name: 'ui-contract-page',
@@ -82,8 +85,9 @@ const createUiServer = (replacePrimitives, port) =>
       },
     ],
   });
-const server = await createUiServer(replacement, 5195);
+const server = await createUiServer(replacement);
 await server.listen();
+const url = server.resolvedUrls.local[0];
 const browser = await chromium.launch({
   executablePath: process.env.CHROMIUM_EXECUTABLE_PATH,
   args: ['--no-sandbox'],
@@ -92,7 +96,7 @@ try {
   const page = await browser.newPage();
   const errors = [];
   page.on('pageerror', (error) => errors.push(error.message));
-  await page.goto('http://localhost:5195/__ui-contract');
+  await page.goto(new URL('/__ui-contract', url).href);
   for (const theme of ['admin', 'storefront']) {
     const region = page.getByRole('region', { name: theme, exact: true });
     await region.getByLabel('Tên', { exact: true }).fill('FIDO');
@@ -151,10 +155,15 @@ try {
   }
   assert.deepEqual(errors, []);
   if (replacement) {
-    const productionServer = await createUiServer(false, 5196);
+    const productionServer = await createUiServer(false);
     try {
       await productionServer.listen();
-      await verifyReplacementRoutes(browser, replacementDirectory);
+      await verifyReplacementRoutes(
+        browser,
+        replacementDirectory,
+        productionServer.resolvedUrls.local[0],
+        url,
+      );
     } finally {
       await productionServer.close();
     }

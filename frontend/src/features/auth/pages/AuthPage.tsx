@@ -34,7 +34,7 @@ export const AuthPage: React.FC<AuthScreenProps> = ({ adminOnly = false }) => {
       >
         <div className="mb-6 text-center">
           <p
-            className={`${adminOnly ? 'text-[11px]' : 'text-small'} font-semibold uppercase tracking-[0.25em] text-forest-deep/60`}
+            className={`${adminOnly ? 'text-[11px]' : 'small-text'} font-semibold uppercase tracking-[0.25em] text-forest-deep/60`}
           >
             {adminOnly ? 'Quản trị FIDO' : 'FIDO Fashion'}
           </p>

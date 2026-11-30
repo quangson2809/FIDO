@@ -129,6 +129,17 @@ test('rejects a change in screenshot dimensions', async (t) => {
   assert.match(stderr, /Geometry\/style changed/);
 });
 
+test('rejects changed measured styles even when pixels match', async (t) => {
+  const { candidatePath, run } = await setup(t);
+  await writeFile(
+    path.join(candidatePath, 'home-375.json'),
+    JSON.stringify({ width: 375, scrollWidth: 375, controls: [{ tag: 'H1', color: 'red' }] }),
+  );
+  const { status, stderr } = run('--routes', '/');
+  assert.equal(status, 1);
+  assert.match(stderr, /Geometry\/style changed/);
+});
+
 test('rejects changed pixels when exact mode is required', async (t) => {
   const { candidatePath, run } = await setup(t);
   const png = new PNG({ width: 375, height: 1 });

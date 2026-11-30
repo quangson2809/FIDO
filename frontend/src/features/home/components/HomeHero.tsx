@@ -70,7 +70,7 @@ export function HomeHero() {
           <div className="space-y-3">
             <div className="inline-flex items-center gap-2">
               <span className="h-2 w-2 rounded-full bg-[#E8C75B]" />
-              <span className="text-small font-bold uppercase tracking-[0.22em] text-[#0B2419]">
+              <span className="small-text font-bold uppercase tracking-[0.22em] text-[#0B2419]">
                 FIDO • READY-TO-WEAR
               </span>
             </div>
@@ -85,14 +85,14 @@ export function HomeHero() {
             <div className="flex flex-wrap items-center gap-2 pt-2">
               <Link
                 to="/products"
-                className="inline-flex min-h-11 items-center justify-center gap-2 action-elevated bg-forest-deep px-4 py-3 text-center text-small font-bold uppercase tracking-wider text-white transition-colors hover:bg-[#1B5038]"
+                className="inline-flex min-h-11 items-center justify-center gap-2 action-elevated bg-forest-deep px-4 py-3 text-center small-text font-bold uppercase tracking-wider text-white transition-colors hover:bg-[#1B5038]"
               >
                 Khám phá bộ sưu tập
                 <StorefrontIcon name="arrow_forward" className="h-5 w-5" />
               </Link>
               <a
                 href="#san-pham-noi-bat"
-                className="inline-flex min-h-11 items-center justify-center px-3 py-3 text-center text-small font-semibold text-[#0B2419] underline underline-offset-4 transition-colors hover:bg-[#FAF4DF]"
+                className="inline-flex min-h-11 items-center justify-center px-3 py-3 text-center small-text font-semibold text-[#0B2419] underline underline-offset-4 transition-colors hover:bg-[#FAF4DF]"
               >
                 Xem sản phẩm
               </a>
@@ -101,19 +101,19 @@ export function HomeHero() {
           <div className="hidden grid-cols-3 gap-3 border-t border-[#E8E9E3]/80 pt-4 text-[#0B2419] sm:grid">
             <div>
               <span className="block font-serif text-lg font-bold sm:text-xl">SẢN PHẨM</span>
-              <span className="text-small font-semibold uppercase tracking-wider text-[#606863]">
+              <span className="small-text font-semibold uppercase tracking-wider text-[#606863]">
                 Bộ sưu tập FIDO
               </span>
             </div>
             <div>
               <span className="block font-serif text-lg font-bold sm:text-xl">SIZE + MÀU</span>
-              <span className="text-small font-semibold uppercase tracking-wider text-[#606863]">
+              <span className="small-text font-semibold uppercase tracking-wider text-[#606863]">
                 Chọn kích cỡ và màu
               </span>
             </div>
             <div>
               <span className="block font-serif text-lg font-bold sm:text-xl">COD</span>
-              <span className="text-small font-semibold uppercase tracking-wider text-[#606863]">
+              <span className="small-text font-semibold uppercase tracking-wider text-[#606863]">
                 Thanh toán khi nhận
               </span>
             </div>
@@ -158,11 +158,11 @@ export function HomeHero() {
           />
           <div className="absolute inset-x-4 bottom-4 flex items-end justify-between gap-3 text-white sm:inset-x-7 sm:bottom-7">
             <div aria-live={isPlaying ? 'off' : 'polite'} aria-atomic="true" className="min-w-0">
-              <span className="block text-small font-bold uppercase tracking-[0.2em] text-[#E8C75B]">
+              <span className="block small-text font-bold uppercase tracking-[0.2em] text-[#E8C75B]">
                 FIDO EDITORIAL
               </span>
               <p className="mt-1 text-sm font-semibold sm:text-base">{slides[activeIndex].label}</p>
-              <span className="mt-1 block text-small text-on-dark-muted">
+              <span className="mt-1 block small-text muted-on-dark">
                 Minh họa phong cách · {activeIndex + 1} / {slides.length}
               </span>
             </div>

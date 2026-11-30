@@ -447,10 +447,10 @@ a:hover > .material-symbols-outlined {
 .storefront button {
   min-width: 44px;
 }
-.storefront .text-small {
+.storefront .small-text {
   font-size: 12px;
 }
-.storefront .text-on-dark-muted {
+.storefront .muted-on-dark {
   color: rgb(255 255 255 / 80%);
 }
 .storefront :is(input, select, textarea) {

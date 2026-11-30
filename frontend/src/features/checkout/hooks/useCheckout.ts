@@ -39,12 +39,15 @@ export function useCheckout() {
   const navigate = useNavigate();
   const { showToast } = useToast();
 
-  const [recipientName, setRecipientName] = useState('');
-  const [phone, setPhone] = useState('');
-  const [province, setProvince] = useState('');
-  const [district, setDistrict] = useState('');
-  const [ward, setWard] = useState('');
-  const [addressLine, setAddressLine] = useState('');
+  const [recipient, setRecipient] = useState<RecipientDraft>({
+    recipientName: '',
+    phone: '',
+    province: '',
+    district: '',
+    ward: '',
+    addressLine: '',
+  });
+  const { recipientName, phone, province, district, ward, addressLine } = recipient;
   const [addresses, setAddresses] = useState<AddressDto[]>([]);
   const [addressChoice, setAddressChoice] = useState('new');
   const [profileError, setProfileError] = useState<string | null>(null);
@@ -67,8 +70,11 @@ export function useCheckout() {
       try {
         const me = await profileService.getMe();
         if (!active) return;
-        setRecipientName((current) => current || me.account.full_name || '');
-        setPhone((current) => current || me.account.phone);
+        setRecipient((current) => ({
+          ...current,
+          recipientName: current.recipientName || me.account.full_name || '',
+          phone: current.phone || me.account.phone,
+        }));
         setAddresses(me.addresses);
         setProfileError(null);
       } catch (requestError: unknown) {
@@ -260,27 +266,21 @@ export function useCheckout() {
     if (value !== 'new') {
       const saved = addresses.find((item) => String(item.address_id) === value);
       if (saved) {
-        setRecipientName(saved.recipient_name ?? '');
-        setPhone(saved.recipient_phone ?? '');
-        setProvince(saved.province ?? '');
-        setDistrict(saved.district ?? '');
-        setWard(saved.ward ?? '');
-        setAddressLine(saved.address_line ?? '');
+        setRecipient({
+          recipientName: saved.recipient_name ?? '',
+          phone: saved.recipient_phone ?? '',
+          province: saved.province ?? '',
+          district: saved.district ?? '',
+          ward: saved.ward ?? '',
+          addressLine: saved.address_line ?? '',
+        });
       }
     }
     invalidateQuote();
   };
 
   const changeRecipient = (field: keyof RecipientDraft, value: string) => {
-    const setters = {
-      recipientName: setRecipientName,
-      phone: setPhone,
-      province: setProvince,
-      district: setDistrict,
-      ward: setWard,
-      addressLine: setAddressLine,
-    };
-    setters[field](value);
+    setRecipient((current) => ({ ...current, [field]: value }));
     invalidateQuote();
   };
 
@@ -292,7 +292,7 @@ export function useCheckout() {
     cartError,
     refreshCart,
     navigate,
-    recipient: { recipientName, phone, province, district, ward, addressLine },
+    recipient,
     changeRecipient,
     addresses,
     addressChoice,

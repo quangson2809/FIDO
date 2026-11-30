@@ -53,7 +53,7 @@ export function HomeCategoryShowcase({ category, index, onOpenProduct }: Showcas
           </span>
           <h3 className="font-serif text-3xl leading-tight sm:text-4xl">{category.name}</h3>
           <p
-            className={`max-w-lg text-sm leading-6 ${dark ? 'text-on-dark-muted sm:ml-auto' : 'text-[#4C5950]'}`}
+            className={`max-w-lg text-sm leading-6 ${dark ? 'muted-on-dark sm:ml-auto' : 'text-[#4C5950]'}`}
           >
             Khám phá trang phục thuộc danh mục {category.name}.
           </p>

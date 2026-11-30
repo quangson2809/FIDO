@@ -37,9 +37,10 @@ const scenarios = getVisualScenarios({
 
 const server = await createServer({
   root: process.env.VISUAL_APP_ROOT,
-  server: { port: 5199, strictPort: true },
+  server: { port: 0, strictPort: true },
 });
 await server.listen();
+const origin = server.resolvedUrls.local[0];
 
 const browser = await chromium.launch({
   executablePath: process.env.CHROMIUM_EXECUTABLE_PATH,
@@ -103,7 +104,7 @@ try {
         return routePath.startsWith('/admin') ? admin.handler(route) : storefront.handler(route);
       });
       const release = await scenario.before?.(page, storefront);
-      await page.goto(`http://localhost:5199${routePath}`, { waitUntil: 'domcontentloaded' });
+      await page.goto(new URL(routePath, origin).href, { waitUntil: 'domcontentloaded' });
       await page.locator('#root h1').first().waitFor({ state: 'visible' });
       if (!scenario.loading) {
         await page.waitForLoadState('networkidle');

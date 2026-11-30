@@ -97,7 +97,7 @@ export const StorefrontHeader: React.FC = () => {
 
   return (
     <>
-      <div className="w-full bg-forest-deep px-4 py-2 text-center text-small font-semibold uppercase tracking-[0.16em] text-[#FFFDF5]">
+      <div className="w-full bg-forest-deep px-4 py-2 text-center small-text font-semibold uppercase tracking-[0.16em] text-[#FFFDF5]">
         <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-center gap-x-4 gap-y-1">
           <span>FIDO Thời trang may sẵn</span>
           <span className="hidden opacity-35 sm:inline">•</span>
@@ -129,7 +129,7 @@ export const StorefrontHeader: React.FC = () => {
                 FIDO
                 <span className="ml-0.5 inline-block h-2 w-2 rounded-full bg-[#E8C75B] transition-transform group-hover:scale-125" />
               </span>
-              <span className="hidden text-small font-bold uppercase tracking-[0.18em] text-[#1B5038] xl:inline">
+              <span className="hidden small-text font-bold uppercase tracking-[0.18em] text-[#1B5038] xl:inline">
                 Fashion
               </span>
             </Button>
@@ -210,7 +210,7 @@ export const StorefrontHeader: React.FC = () => {
             >
               <StorefrontIcon name="shopping_bag" className="h-5 w-5" />
               <span className="hidden sm:inline">Giỏ hàng</span>
-              <span className="flex h-5 min-w-5 items-center justify-center rounded-full bg-[#E8C75B] px-1 text-small font-black text-[#071A12]">
+              <span className="flex h-5 min-w-5 items-center justify-center rounded-full bg-[#E8C75B] px-1 small-text font-black text-[#071A12]">
                 {totalCartCount}
               </span>
             </Button>

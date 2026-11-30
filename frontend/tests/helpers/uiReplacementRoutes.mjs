@@ -77,7 +77,7 @@ const routes = [
   },
 ];
 
-async function verifyRoute(browser, scenario, width, replacement) {
+async function verifyRoute(browser, origin, scenario, width, replacement) {
   const page = await browser.newPage({
     viewport: { width, height: 1000 },
     reducedMotion: 'reduce',
@@ -97,7 +97,7 @@ async function verifyRoute(browser, scenario, width, replacement) {
       await resume.promise;
       await scenario.respond(route, fixture);
     });
-    await page.goto(`http://localhost:${replacement ? 5195 : 5196}${scenario.path}`);
+    await page.goto(new URL(scenario.path, origin).href);
     const field = page.getByRole('combobox', { name: scenario.fieldLabel, exact: true });
     const action = page.getByRole('button', { name: scenario.actionLabel, exact: true });
     await field.waitFor();
@@ -134,12 +134,12 @@ async function verifyRoute(browser, scenario, width, replacement) {
   }
 }
 
-export async function verifyReplacementRoutes(browser, evidence) {
+export async function verifyReplacementRoutes(browser, evidence, productionUrl, replacementUrl) {
   const results = [];
   for (const scenario of routes) {
     for (const width of visualWidths) {
-      const production = await verifyRoute(browser, scenario, width, false);
-      const replacement = await verifyRoute(browser, scenario, width, true);
+      const production = await verifyRoute(browser, productionUrl, scenario, width, false);
+      const replacement = await verifyRoute(browser, replacementUrl, scenario, width, true);
       assert.deepEqual(
         replacement,
         production,

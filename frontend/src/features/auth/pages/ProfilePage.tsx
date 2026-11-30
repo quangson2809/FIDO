@@ -120,11 +120,11 @@ export const ProfilePage: React.FC = () => {
                 <StorefrontIcon name="person" className="h-8 w-8 text-[30px]" />
               </div>
               <div>
-                <p className="text-small font-bold uppercase tracking-[0.22em] text-[#E8C75B]">
+                <p className="small-text font-bold uppercase tracking-[0.22em] text-[#E8C75B]">
                   Tài khoản FIDO
                 </p>
                 <h1 className="mt-1 font-serif text-3xl">Hồ sơ của tôi</h1>
-                <p className="mt-1 text-xs text-on-dark-muted">{profile.account.full_name}</p>
+                <p className="mt-1 text-xs muted-on-dark">{profile.account.full_name}</p>
               </div>
             </div>
             <Button
@@ -142,20 +142,20 @@ export const ProfilePage: React.FC = () => {
       <section className="mx-auto grid max-w-6xl gap-6 px-4 py-8 sm:px-6 lg:grid-cols-[280px_minmax(0,1fr)] lg:px-8">
         <aside className="space-y-4 lg:sticky lg:top-24 lg:self-start">
           <div className="border border-[#E8E9E3] bg-white p-5 shadow-sm">
-            <p className="text-small font-bold uppercase tracking-[0.18em] text-[#687069]">
+            <p className="small-text font-bold uppercase tracking-[0.18em] text-[#687069]">
               Tổng quan tài khoản
             </p>
             <div className="mt-4 space-y-3 text-sm">
               <div className="border-b border-[#E8E9E3] pb-3">
-                <p className="text-small uppercase tracking-wider text-[#687069]">Số điện thoại</p>
+                <p className="small-text uppercase tracking-wider text-[#687069]">Số điện thoại</p>
                 <p className="mt-1 font-semibold">{profile.account.phone}</p>
               </div>
               <div className="border-b border-[#E8E9E3] pb-3">
-                <p className="text-small uppercase tracking-wider text-[#687069]">Email</p>
+                <p className="small-text uppercase tracking-wider text-[#687069]">Email</p>
                 <p className="mt-1 break-all font-semibold">{profile.account.email ?? 'Chưa có'}</p>
               </div>
               <div>
-                <p className="text-small uppercase tracking-wider text-[#687069]">Địa chỉ đã lưu</p>
+                <p className="small-text uppercase tracking-wider text-[#687069]">Địa chỉ đã lưu</p>
                 <p className="mt-1 font-serif text-2xl font-bold">{profile.addresses.length}</p>
               </div>
             </div>
@@ -179,7 +179,7 @@ export const ProfilePage: React.FC = () => {
                 <StorefrontIcon name="manage_accounts" className="h-5 w-5 " />
               </span>
               <div>
-                <p className="text-small font-bold uppercase tracking-[0.18em] text-[#687069]">
+                <p className="small-text font-bold uppercase tracking-[0.18em] text-[#687069]">
                   Hồ sơ
                 </p>
                 <h2 className="font-serif text-xl">Thông tin tài khoản</h2>
@@ -228,13 +228,13 @@ export const ProfilePage: React.FC = () => {
                   <StorefrontIcon name="location_on" className="h-5 w-5 " />
                 </span>
                 <div>
-                  <p className="text-small font-bold uppercase tracking-[0.18em] text-[#687069]">
+                  <p className="small-text font-bold uppercase tracking-[0.18em] text-[#687069]">
                     Địa chỉ
                   </p>
                   <h2 className="font-serif text-xl">Địa chỉ đã lưu</h2>
                 </div>
               </div>
-              <span className="text-small font-bold uppercase tracking-wider text-[#687069]">
+              <span className="small-text font-bold uppercase tracking-wider text-[#687069]">
                 {profile.addresses.length} địa chỉ
               </span>
             </div>
@@ -308,7 +308,7 @@ export const ProfilePage: React.FC = () => {
                   ) : (
                     <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
                       <div className="flex min-w-0 gap-3">
-                        <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-forest-deep text-small font-bold text-[#E8C75B]">
+                        <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-forest-deep small-text font-bold text-[#E8C75B]">
                           {index + 1}
                         </span>
                         <p className="pt-1 text-sm leading-6">{address.address_text}</p>

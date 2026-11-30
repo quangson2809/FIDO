@@ -65,7 +65,7 @@ Chỉ tạo thư mục khi feature có trách nhiệm tương ứng. `auth/sessi
 
 `FormField` dùng ID ổn định cho label, control và lỗi. `Dialog` quản lý modal native. `DialogPanels` giữ hai cách trình bày Admin và Storefront, gồm các tùy chọn khóa cuộn, focus và backdrop. Nhãn trạng thái thuộc model của từng feature. Bảng dùng Table trực tiếp để feature sở hữu cột, quyền thao tác và phân trang server.
 
-`shared/styles/index.css` nạp Tailwind, token FIDO, style nền và responsive sản phẩm. Tailwind quét `src` và `index.html`. CSS Admin và About được tải theo layout/page. Dùng token trong `theme.css`, variant trong `controlVariants.ts` và utility tại consumer cho bố cục. Kiểu `compact` dùng chung border, padding và chữ. Consumer quyết định chiều rộng.
+`shared/styles/index.css` nạp Tailwind, token FIDO, style nền và responsive sản phẩm. Tailwind quét `src` và `index.html`. CSS Admin và About được tải theo layout/page. Dùng token trong `theme.css`, variant trong `controlVariants.ts` và utility tại consumer cho bố cục. Kiểu `compact` dùng chung border, padding và chữ. Consumer quyết định chiều rộng. Button giữ các variant chuẩn gồm `outline`. Kiểu `filled` sở hữu nền, chữ và hiệu ứng nâng nút. `small-text` và `muted-on-dark` biểu thị trực tiếp kiểu chữ storefront.
 
 ### Thay primitive bằng source shadcn/ui
 
@@ -73,7 +73,7 @@ Chỉ tạo thư mục khi feature có trách nhiệm tương ứng. `auth/sessi
 2. Làm bản thay thử tại ranh giới `shared/ui`. Ghép token/variant FIDO vào source, kiểm tra props, ref, slot và semantic DOM. Với form và dialog, thử submit, disabled, Tab, Escape và restore focus.
 3. Chạy `npm run test:ui` và các luồng dùng component. So sánh cả Admin lẫn Storefront ở viewport phù hợp.
 
-`npm run test:ui-replacement` chạy cùng UI contract với source thật của Button và NativeSelect. Test giữ hash, URL và giấy phép upstream trong `tests/fixtures/shadcn/`. Bản thử điều chỉnh variant, `cn` và Radix Slot ở lớp UI. Wrapper/icon của NativeSelect upstream khác DOM hiện tại, nên cần kiểm tra style, kích thước và selector nếu đưa bản thay vào production.
+`npm run test:ui-replacement` chạy UI contract và so sánh hai luồng thật tại `/admin/catalog/categories` và `/checkout` ở 375, 768 và 1440 px. Test giữ hash, URL và giấy phép upstream trong `tests/fixtures/shadcn/`. Vite chỉ thay module primitive và assert dấu hiệu DOM của cả hai implementation upstream. Bản thử ghép variant, `cn` và Radix Slot ở lớp UI. Wrapper select giữ trong DOM với `display: contents`, giữ mũi tên native và prop `size` dạng số. Test so sánh bố cục control, bàn phím, trạng thái disabled và payload với production bằng cùng mã consumer. CI lưu kết quả trong `ui-replacement/route-contracts.json`.
 
 ## Phụ thuộc và tải trang
 
@@ -101,7 +101,17 @@ npm run test:ui
 npm run test:ui-replacement
 ```
 
-Visual mặc định chụp 34 route tại 375, 768 và 1440 px. Dùng `npm run test:visual -- --states` cho menu, modal, lỗi form, focus, disabled, loading và empty. Harness dùng HTTP fixture, thời gian cố định và Google Fonts có SHA256 trong fixture. Có thể cấu hình `CHROMIUM_EXECUTABLE_PATH` và `VISUAL_FONTS` khi dùng browser/font cache sẵn có. Đặt `VISUAL_APP_ROOT` trỏ đến thư mục frontend của checkout baseline `5b3b76fe`, dùng `VISUAL_PHASE` khác nhau để giữ hai lượt chụp. Chạy `node tests/compare-visual.mjs BASELINE_DIR CANDIDATE_DIR` để xem khác biệt về pixel, kích thước, bộ đo hình học và computed style. Các ảnh chênh pixel cần xem diff.
+Visual mặc định chụp 34 route tại 375, 768 và 1440 px. Dùng `npm run test:visual -- --states` cho chín trạng thái tương tác. Harness dùng HTTP fixture, thời gian cố định và font ghim theo commit upstream và SHA256. Có thể cấu hình `CHROMIUM_EXECUTABLE_PATH` và `VISUAL_FONTS` để dùng browser hoặc font cache có sẵn.
+
+CI chụp lại baseline `12ac518e` và candidate trên cùng runner bằng cùng harness. Để chạy local, đặt `VISUAL_APP_ROOT` tới thư mục frontend của checkout baseline đã cài dependency, bỏ biến này khi chụp candidate và đặt `VISUAL_PHASE` khác nhau. `VISUAL_EVIDENCE` chọn thư mục kết quả. Các lệnh so sánh chạy từ `frontend/`.
+
+```sh
+node --test tests/compare-visual.test.mjs
+node tests/compare-visual.mjs BASELINE_ROUTES CANDIDATE_ROUTES
+node tests/compare-visual.mjs BASELINE_STATES CANDIDATE_STATES --states
+```
+
+Chế độ mặc định yêu cầu đủ toàn bộ phạm vi của suite. Để kiểm tra tập con, đặt `VISUAL_ROUTES='["/checkout"]'` khi chụp và truyền `--routes /checkout` khi so sánh. Mỗi route đã chọn phải có đủ ba viewport. CI chặn ảnh thiếu, trùng, hỏng, sai viewport, tràn ngang và khác bộ đo hình học/style. CI lưu ảnh, manifest, diff và `comparison.json` trong artifact `frontend-ui-and-visual-evidence` để xem sai khác pixel. Có thể thêm `--exact` khi cần chặn mọi sai khác pixel. Kiểm thử API và UI trong workflow dùng HTTP fixture.
 
 Lỗi có sẵn khi focus SKU trùng đã được sửa bằng cách focus sau khi React mở phần chứa trường lỗi. Product-management regression kiểm tra assertion ban đầu. Bằng chứng theo từng giai đoạn, sai lệch và tình trạng CI nằm trong [PROGRESS.md](../docs/frontend-refactor/PROGRESS.md).
 

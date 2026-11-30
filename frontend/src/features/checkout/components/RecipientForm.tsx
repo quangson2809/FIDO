@@ -43,7 +43,7 @@ export function RecipientForm({
           <StorefrontIcon name="local_shipping" className="h-5 w-5 text-[20px]" />
         </span>
         <div>
-          <p className="text-small font-bold uppercase tracking-wider text-[#687069]">Nhận hàng</p>
+          <p className="small-text font-bold uppercase tracking-wider text-[#687069]">Nhận hàng</p>
           <h2 className="font-serif text-xl">Thông tin người nhận</h2>
         </div>
       </div>

@@ -135,7 +135,7 @@ export const OrderSuccessPage: React.FC = () => {
         <div className="relative mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-forest-deep text-[#E8C75B] shadow-lg">
           <StorefrontIcon name="check_circle" className="h-8 w-8 text-[34px]" />
         </div>
-        <p className="relative mt-6 text-small font-bold uppercase tracking-[0.24em] text-[#1B5038]">
+        <p className="relative mt-6 small-text font-bold uppercase tracking-[0.24em] text-[#1B5038]">
           Đặt hàng FIDO
         </p>
         <h1 className="relative mt-2 font-serif text-4xl">Đơn hàng đã được ghi nhận</h1>
