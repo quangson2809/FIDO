@@ -10,11 +10,8 @@ import type { VoucherDetail } from '../src/features/promotion/types';
 import { ProductPurchasePanel } from '../src/features/catalog/components/storefront/ProductDetailSections';
 import { ProductLongDescription } from '../src/features/catalog/components/storefront/ProductLongDescription';
 import { ProductSummaryCard } from '../src/features/catalog/components/storefront/ProductSummaryCard';
-import {
-  BenefitCardIllustration,
-  CategoryCardIllustration,
-} from '../src/features/home/components/HomeCardIllustrations';
-import { resolveCategoryArtwork } from '../src/features/home/model/categoryArtwork';
+import { BenefitCardIllustration } from '../src/features/home/components/HomeCardIllustrations';
+import { resolveCategoryBanner } from '../src/features/home/model/categoryBanner';
 import { HomePage } from '../src/features/home/pages/HomePage';
 import { AdminProductInfoSection } from '../src/features/catalog/components/admin/AdminProductDetailSections';
 import {
@@ -408,20 +405,17 @@ assert.doesNotMatch(inactiveProductPanelHtml, /\bINACTIVE\b|kho vận hành/);
 assert.doesNotMatch(inactiveProductPanelHtml, />Thêm vào giỏ hàng</);
 
 for (const [name, expected] of [
-  ['Áo sơ mi', 'tops'],
-  ['Quần jeans', 'bottoms'],
-  ['Váy', 'dresses'],
-  ['ĐẦM DỰ TIỆC', 'dresses'],
-  ['Phụ kiện', 'accessories'],
-  ['Giày thể thao', 'shoes'],
-  ['Thời trang nam', 'menswear'],
-  ['Thời trang nữ', 'womenswear'],
-  ['Bộ sưu tập mới', 'essentials'],
+  ['Áo sơ mi', 'category-tops'],
+  ['Quần jeans', 'category-bottoms'],
+  ['Váy', 'hero-palette-768'],
+  ['ĐẦM DỰ TIỆC', 'hero-palette-768'],
+  ['Phụ kiện', 'category-accessories'],
+  ['Giày thể thao', 'category-shoes'],
+  ['Thời trang nam', 'hero-details-768'],
+  ['Thời trang nữ', 'hero-palette-768'],
+  ['Bộ sưu tập mới', 'hero-tailoring-768'],
 ] as const) {
-  assert.equal(resolveCategoryArtwork(name), expected);
-  const card = renderToStaticMarkup(<CategoryCardIllustration name={name} />);
-  assert.match(card, new RegExp(`data-artwork="${expected}"`));
-  assert.match(card, /aria-hidden="true"/);
+  assert.equal(resolveCategoryBanner(name), `/images/home/${expected}.webp`);
 }
 for (const kind of ['categories', 'fit', 'details', 'cod'] as const) {
   const art = renderToStaticMarkup(<BenefitCardIllustration kind={kind} />);
@@ -431,9 +425,10 @@ for (const kind of ['categories', 'fit', 'details', 'cod'] as const) {
 const homeHtml = renderWithShell(<HomePage />);
 assert.match(homeHtml, /data-benefit-artwork="cod"/);
 assert.match(homeHtml, /thanh toán khi nhận hàng/i);
+assert.match(homeHtml, /images\/home\/hero-tailoring.webp/);
 assert.match(homeHtml, /images\/about\/palette.svg/);
 assert.match(homeHtml, /không phải hình ảnh sản phẩm đang bán/);
-process.stdout.write('Đã kiểm tra kết xuất hình minh họa trang chủ\\n');
+process.stdout.write('Đã kiểm tra kết xuất ảnh trang chủ\\n');
 
 process.stdout.write('Đã kiểm tra kết xuất frontend\n');
 

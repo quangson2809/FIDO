@@ -3,12 +3,13 @@ import { Link } from 'react-router-dom';
 import { catalogService } from '../../catalog/api/catalogApi';
 import { ProductSummaryCard } from '../../catalog/components/storefront/ProductSummaryCard';
 import type { CategoryDto } from '../../catalog/types';
+import { ImageWithFallback } from '../../../shared/components/ImageWithFallback';
 import { useRemoteQuery } from '../../../shared/hooks/useRemoteQuery';
 import { QueryFeedback } from '../../../shared/components/QueryFeedback';
 import { getStorefrontErrorMessage } from '../../../shared/api/storefrontError';
 import { categoryProductsPath } from '../../../shared/navigation/paths';
 import { StorefrontIcon } from '../../../shared/components/StorefrontIcon';
-import { CategoryCardIllustration } from './HomeCardIllustrations';
+import { resolveCategoryBanner } from '../model/categoryBanner';
 
 interface ShowcaseProps {
   category: CategoryDto;
@@ -64,11 +65,14 @@ export function HomeCategoryShowcase({ category, index, onOpenProduct }: Showcas
           </span>
         </div>
         <div
-          className={`flex h-36 shrink-0 items-center justify-center overflow-hidden px-6 sm:h-auto sm:w-[36%] lg:w-[33%] ${dark ? 'bg-[#173C2A]' : 'bg-[#E4E9DE]'}`}
+          aria-hidden="true"
+          className={`relative aspect-[2/1] shrink-0 overflow-hidden sm:aspect-auto sm:w-[36%] lg:w-[33%] ${dark ? 'bg-[#173C2A]' : 'bg-[#E4E9DE]'}`}
         >
-          <div className="h-full max-h-60 w-full max-w-xs">
-            <CategoryCardIllustration name={category.name} />
-          </div>
+          <ImageWithFallback
+            src={resolveCategoryBanner(category.name)}
+            alt=""
+            className="absolute inset-0 h-full w-full object-cover"
+          />
         </div>
       </Link>
       <div className="mb-4 mt-5 flex flex-wrap items-center justify-between gap-2">

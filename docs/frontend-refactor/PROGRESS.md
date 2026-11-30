@@ -142,3 +142,9 @@ Baseline của đợt này là `12ac518e`. [Frontend verification #606](https://
 - [Frontend verification #609](https://github.com/quangson2809/FIDO/actions/runs/46352187479) **PASS** trên SHA `08d6ec881397ce83d46d85038e12835f0668bc4d`. Cả ba job thành công. Workflow chạy lint, typecheck, build, API/architecture/render/selection, report calculation, browser regression, UI contract, replacement và đối chiếu đủ 129 cặp ảnh production.
 - [Artifact UI và visual](https://github.com/quangson2809/FIDO/actions/runs/46352187479/artifacts/15347127034) chứa các ảnh, manifest, diff, kết quả so sánh và `route-contracts.json`. Chênh lệch pixel được ghi kèm kết quả để duyệt. Kiểm tra CI đã xác nhận phạm vi, kích thước và bộ đo hình học/style.
 - Commit ghi nhận kết quả này chỉ cập nhật `PROGRESS.md`. Nội dung Frontend và workflow đã được xác minh ở SHA trên.
+
+### Ảnh hero và danh mục trang chủ
+
+- Dùng ImageGen, `frontend-engineering`, `frontend-react`, `frontend-ui` và `designer-critique-composition` cho bộ ảnh người mẫu theo tông xanh rừng, ô liu và kem. Ba ảnh hero có hai kích cỡ WebP. Bốn ảnh riêng phục vụ Áo, Quần, Giày dép và Phụ kiện. Các danh mục khác dùng ảnh phối đồ theo nhóm hoặc ảnh bộ sưu tập chung.
+- `HomeHero` giữ điều khiển carousel. `HomeCategoryShowcase` dùng `resolveCategoryBanner` để chọn ảnh dựa trên tên danh mục và giữ luồng tải sản phẩm. `ImageWithFallback` nhận thêm thông số ảnh responsive qua props tùy chọn.
+- PASS lint các file TypeScript đã sửa, typecheck frontend và Playwright trang chủ. Playwright kiểm tra tải ảnh WebP, autoplay, tạm dừng, reduced motion, link danh mục và bố cục ở 390, 768 và 1280 px. Ảnh kiểm chứng ở `frontend/.browser-evidence/homepage-banners-*.png`. Phạm vi browser chỉ gồm trang chủ và các link danh mục được bài test mở.

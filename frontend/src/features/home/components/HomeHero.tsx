@@ -6,18 +6,18 @@ import { ImageWithFallback } from '../../../shared/components/ImageWithFallback'
 
 const slides = [
   {
-    src: '/images/about/wardrobe.svg',
-    alt: 'Minh họa áo khoác xanh và trang phục trung tính của FIDO',
+    image: 'hero-tailoring',
+    alt: 'Hai người mẫu diện áo khoác xanh rừng và bộ suit màu kem',
     label: 'Phom dáng tối giản',
   },
   {
-    src: '/images/about/palette.svg',
-    alt: 'Minh họa phối màu và trang phục trong bộ sưu tập FIDO',
+    image: 'hero-palette',
+    alt: 'Người mẫu diện váy xanh ô liu với áo khoác màu kem',
     label: 'Bảng màu có chủ đích',
   },
   {
-    src: '/images/about/details.svg',
-    alt: 'Minh họa chi tiết trang phục và cách phối phụ kiện FIDO',
+    image: 'hero-details',
+    alt: 'Người mẫu chỉnh cổ tay áo khoác xanh rừng',
     label: 'Chú trọng từng chi tiết',
   },
 ] as const;
@@ -126,15 +126,12 @@ export function HomeHero() {
           aria-label="Bộ ảnh thời trang FIDO"
           className="relative min-h-[224px] overflow-hidden bg-[#E8E6DC] sm:min-h-[300px] md:col-span-6 md:min-h-0 lg:col-span-7"
         >
-          <div
-            className="pointer-events-none absolute -right-14 top-0 h-64 w-64 rounded-full bg-[#E8C75B]/25 blur-2xl"
-            aria-hidden="true"
-          />
           {slides.map((slide, index) => {
             const active = index === activeIndex;
+            const imagePath = `/images/home/${slide.image}`;
             return (
               <div
-                key={slide.src}
+                key={slide.image}
                 data-slide-active={active}
                 aria-hidden={!active}
                 className={
@@ -144,16 +141,19 @@ export function HomeHero() {
                 }
               >
                 <ImageWithFallback
-                  src={slide.src}
+                  src={`${imagePath}.webp`}
+                  srcSet={`${imagePath}-768.webp 768w, ${imagePath}.webp 1440w`}
+                  sizes="(min-width: 1024px) 58vw, (min-width: 768px) 50vw, 100vw"
                   alt={slide.alt}
                   loading={index === 0 ? 'eager' : 'lazy'}
-                  className="h-full w-full object-contain"
+                  fetchPriority={index === 0 ? 'high' : undefined}
+                  className="h-full w-full object-cover object-top"
                 />
               </div>
             );
           })}
           <div
-            className="pointer-events-none absolute inset-x-0 bottom-0 h-32 bg-gradient-to-t from-[#071A12]/65 to-transparent"
+            className="pointer-events-none absolute inset-x-0 bottom-0 h-36 bg-gradient-to-t from-[#071A12]/90 via-[#071A12]/55 to-transparent"
             aria-hidden="true"
           />
           <div className="absolute inset-x-4 bottom-4 flex items-end justify-between gap-3 text-white sm:inset-x-7 sm:bottom-7">
@@ -163,7 +163,7 @@ export function HomeHero() {
               </span>
               <p className="mt-1 text-sm font-semibold sm:text-base">{slides[activeIndex].label}</p>
               <span className="mt-1 block small-text muted-on-dark">
-                Minh họa phong cách · {activeIndex + 1} / {slides.length}
+                Ảnh phong cách · {activeIndex + 1} / {slides.length}
               </span>
             </div>
             <div className="flex shrink-0 items-center gap-2">
@@ -199,13 +199,13 @@ export function HomeHero() {
             </div>
           </div>
           <div
-            className="absolute right-4 top-4 flex gap-2 sm:right-7 sm:top-7"
+            className="absolute right-4 top-4 flex gap-1 rounded-full bg-[#071A12]/65 px-1 sm:right-7 sm:top-7"
             aria-label="Chọn ảnh banner"
           >
             {slides.map((slide, index) => (
               <Button
                 variant="ghost"
-                key={slide.src}
+                key={slide.image}
                 type="button"
                 aria-label={'Hiển thị ảnh ' + (index + 1) + ': ' + slide.label}
                 aria-pressed={index === activeIndex}
@@ -216,7 +216,7 @@ export function HomeHero() {
                   aria-hidden="true"
                   className={
                     index === activeIndex
-                      ? 'h-2.5 w-7 rounded-full bg-forest-deep shadow-sm'
+                      ? 'h-2.5 w-7 rounded-full bg-[#E8C75B] shadow-sm'
                       : 'h-2.5 w-4 rounded-full bg-white/80 shadow-sm transition-colors hover:bg-white'
                   }
                 />
