@@ -129,3 +129,16 @@ Baseline của đợt này là `12ac518e`. [Frontend verification #606](https://
 - Kiểm chứng `1d29503a` — Node 22 PASS lint/build, UI contract, replacement, 13 ca comparator, toàn bộ browser suite và About smoke. Lượt visual local từ cây Git tách biệt đạt 129/129 bộ đo và kích thước, 122 cặp trùng pixel. Test hover nút giỏ giữ nguyên style. [CI #607](https://github.com/quangson2809/FIDO/actions/runs/46351002215) PASS UI contract/replacement và report calculation, FAIL ở bước chụp baseline. Trang công khai chỉ hiện bước lỗi.
 - Ổn định harness — Một lượt local song song từng ghi nhận layout đổi trong lúc chụp. CI dùng production build tĩnh để loại dev server và HMR khỏi đường chụp. Chụp lại tối đa ba lần khi bộ đo trước/sau ảnh khác nhau, vẫn báo lỗi nếu không ổn định. Thông báo lỗi CI ghi rõ phase, route/viewport và số ảnh đã hoàn tất. Bộ route con Orders và Admin Reports chạy trên cả baseline và candidate, khớp toàn bộ bộ đo ở ba viewport.
 - Parity production — Giá trị màu viền trường đăng nhập ở opacity 20% chênh phần thập phân OKLab khi thay literal bằng token. PNG khi đó vẫn trùng từng pixel. Giữ literal đặt tại `fieldVariants` cho trường hợp này để bảo toàn cả giá trị CSS tính toán. Lượt kiểm tra lại `/login` khớp từng pixel và bộ đo ở 3 viewport.
+
+### Kết quả kiểm chứng production
+
+- Node 22 và Chromium 156.0.8078.79. Baseline `12ac518e`, candidate `08d6ec88`. Đủ 102 cặp ảnh route và 27 cặp ảnh trạng thái tại 375, 768 và 1440 px. Cả 129 cặp khớp kích thước và bộ đo hình học/style, không ghi nhận tràn ngang. Có 125 cặp khớp từng pixel.
+- Sai khác đã xem trên ảnh gốc và diff gồm mép nút Orders ở 375 px (4 pixel), mép select điều hướng Admin Categories và Inventory History ở 375 px (15 pixel mỗi ảnh), lớp mờ sau dialog Admin Customer ở 375 px (34 pixel). Lượt kiểm thử hover riêng xác nhận nút giỏ hàng giữ nền, bóng, transform và filter.
+- Bằng chứng local nằm dưới `/workspace/.fido-cloud/frontend-followup/`. Xem `corrected-preview-routes/comparison.json`, `corrected-preview-states/comparison.json`, `preview-diff-review.png`, `ui-node22-final.log` và `browser-full.log`.
+- Phạm vi còn lại gồm các selector gallery và một số quy tắc nền/trắng dùng chuỗi class trong `base.css` và `product-display-responsive.css`. Các selector này nằm ngoài nhóm đã di chuyển và tiếp tục cần kiểm tra khi sửa các consumer tương ứng. CI lưu pixel diff để duyệt. Giao tiếp API trong các luồng kiểm thử dùng HTTP fixture.
+
+### CI và bàn giao đợt bổ sung
+
+- [Frontend verification #609](https://github.com/quangson2809/FIDO/actions/runs/46352187479) **PASS** trên SHA `08d6ec881397ce83d46d85038e12835f0668bc4d`. Cả ba job thành công. Workflow chạy lint, typecheck, build, API/architecture/render/selection, report calculation, browser regression, UI contract, replacement và đối chiếu đủ 129 cặp ảnh production.
+- [Artifact UI và visual](https://github.com/quangson2809/FIDO/actions/runs/46352187479/artifacts/15347127034) chứa các ảnh, manifest, diff, kết quả so sánh và `route-contracts.json`. Chênh lệch pixel được ghi kèm kết quả để duyệt. Kiểm tra CI đã xác nhận phạm vi, kích thước và bộ đo hình học/style.
+- Commit ghi nhận kết quả này chỉ cập nhật `PROGRESS.md`. Nội dung Frontend và workflow đã được xác minh ở SHA trên.
