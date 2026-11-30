@@ -7,7 +7,7 @@ async function openCart(page) {
   return page.getByRole('dialog', { name: 'Giỏ hàng của bạn' });
 }
 
-export const visualScenarios = [
+const stateScenarios = [
   {
     name: 'catalog-loading',
     route: '/products',
@@ -128,3 +128,55 @@ export const visualScenarios = [
     },
   },
 ];
+
+const defaultRoutes = [
+  '/',
+  '/products',
+  '/categories/1',
+  '/products/1',
+  '/about',
+  '/policies',
+  '/login',
+  '/account',
+  '/account-recovery',
+  '/orders',
+  '/orders/1',
+  '/checkout',
+  '/checkout/success/1',
+  '/admin/dashboard',
+  '/admin/products',
+  '/admin/products/new',
+  '/admin/products/1',
+  '/admin/catalog/categories',
+  '/admin/catalog/brands',
+  '/admin/catalog/attributes',
+  '/admin/orders',
+  '/admin/orders/1',
+  '/admin/inventory',
+  '/admin/inventory/history',
+  '/admin/goods-receipts',
+  '/admin/suppliers',
+  '/admin/customers',
+  '/admin/customers/1',
+  '/admin/staff',
+  '/admin/roles',
+  '/admin/audit',
+  '/admin/reports',
+  '/admin/content',
+  '/admin/vouchers',
+];
+
+export const visualWidths = [375, 768, 1440];
+
+export function getVisualScenarios({ states = false, routes = defaultRoutes } = {}) {
+  if (states) return stateScenarios;
+  assert.ok(Array.isArray(routes) && routes.length, 'Select at least one visual route');
+  assert.equal(new Set(routes).size, routes.length, 'Visual routes must be unique');
+  for (const route of routes) {
+    assert.ok(defaultRoutes.includes(route), `Unknown visual route: ${route}`);
+  }
+  return routes.map((route) => ({
+    route,
+    name: route === '/' ? 'home' : route.slice(1).replaceAll('/', '-'),
+  }));
+}

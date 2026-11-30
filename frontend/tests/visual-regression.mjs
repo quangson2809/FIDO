@@ -1,12 +1,12 @@
 import assert from 'node:assert/strict';
-import { mkdir, readFile, writeFile } from 'node:fs/promises';
+import { mkdir, rm, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { createServer } from 'vite';
 import { chromium } from 'playwright';
 import { storefrontFixture } from './helpers/storefrontFixture.mjs';
 import { adminVisualFixture } from './helpers/adminVisualFixture.mjs';
 import { loadVisualFonts } from './helpers/visualFonts.mjs';
-import { visualScenarios } from './helpers/visualScenarios.mjs';
+import { getVisualScenarios, visualWidths } from './helpers/visualScenarios.mjs';
 
 const phase = process.env.VISUAL_PHASE || 'candidate';
 
@@ -14,6 +14,8 @@ const evidence = process.env.VISUAL_EVIDENCE || '.browser-evidence/frontend-refa
 
 const output = path.join(evidence, phase);
 await mkdir(output, { recursive: true });
+const manifestPath = path.join(output, 'manifest.json');
+await rm(manifestPath, { force: true });
 
 const fontFiles = await loadVisualFonts();
 
@@ -25,50 +27,13 @@ const fontCss = `
 .material-symbols-outlined {font-family:'Material Symbols Outlined';font-weight:normal;font-style:normal;line-height:1;letter-spacing:normal;text-transform:none;display:inline-block;white-space:nowrap;word-wrap:normal;direction:ltr;font-feature-settings:'liga';-webkit-font-smoothing:antialiased}
 `;
 
-const defaultRoutes = [
-  '/',
-  '/products',
-  '/categories/1',
-  '/products/1',
-  '/about',
-  '/policies',
-  '/login',
-  '/account',
-  '/account-recovery',
-  '/orders',
-  '/orders/1',
-  '/checkout',
-  '/checkout/success/1',
-  '/admin/dashboard',
-  '/admin/products',
-  '/admin/products/new',
-  '/admin/products/1',
-  '/admin/catalog/categories',
-  '/admin/catalog/brands',
-  '/admin/catalog/attributes',
-  '/admin/orders',
-  '/admin/orders/1',
-  '/admin/inventory',
-  '/admin/inventory/history',
-  '/admin/goods-receipts',
-  '/admin/suppliers',
-  '/admin/customers',
-  '/admin/customers/1',
-  '/admin/staff',
-  '/admin/roles',
-  '/admin/audit',
-  '/admin/reports',
-  '/admin/content',
-  '/admin/vouchers',
-];
-
-const routes = process.env.VISUAL_ROUTES ? JSON.parse(process.env.VISUAL_ROUTES) : defaultRoutes;
-const scenarios = process.argv.includes('--states')
-  ? visualScenarios
-  : routes.map((route) => ({
-      route,
-      name: route === '/' ? 'home' : route.slice(1).replaceAll('/', '-'),
-    }));
+const states = process.argv.includes('--states');
+const selectedRoutes = process.env.VISUAL_ROUTES;
+assert.ok(!(states && selectedRoutes), 'VISUAL_ROUTES applies to route captures only');
+const scenarios = getVisualScenarios({
+  states,
+  routes: selectedRoutes ? JSON.parse(selectedRoutes) : undefined,
+});
 
 const server = await createServer({
   root: process.env.VISUAL_APP_ROOT,
@@ -83,7 +48,7 @@ const browser = await chromium.launch({
 
 const records = [];
 try {
-  for (const width of [375, 768, 1440]) {
+  for (const width of visualWidths) {
     for (const scenario of scenarios) {
       const routePath = scenario.route;
       const page = await browser.newPage({
@@ -230,30 +195,15 @@ try {
       await page.close();
     }
   }
-  let captured = records;
-  if (process.env.VISUAL_ROUTES && !process.argv.includes('--states')) {
-    let previous = { records: [] };
-    try {
-      previous = JSON.parse(await readFile(path.join(output, 'manifest.json'), 'utf8'));
-    } catch (error) {
-      if (error.code !== 'ENOENT') throw error;
-    }
-    captured = [
-      ...previous.records.filter(
-        (record) => defaultRoutes.includes(record.route) && !routes.includes(record.route),
-      ),
-      ...records,
-    ];
-  }
   await writeFile(
-    path.join(output, 'manifest.json'),
+    manifestPath,
     JSON.stringify(
       {
         phase,
         browser: browser.version(),
         date: '2026-11-29T03:00:00Z',
         fonts: Object.keys(fontFiles),
-        records: captured,
+        records,
       },
       null,
       2,

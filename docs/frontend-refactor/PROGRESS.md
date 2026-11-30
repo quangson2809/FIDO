@@ -113,3 +113,10 @@ Harness chờ h1 thật trước chụp (tránh Suspense/loading); các capture 
 | Commit kiểm chứng cuối | Dọn code/dependency, xác minh visual và tài liệu |
 
 CI chạy workflow Frontend verification trên push nhánh này. Kết quả và SHA thực tế ở [GitHub Actions](https://github.com/quangson2809/FIDO/actions?query=branch%3Arefactor%2Ffrontend-architecture). Bản ghi này được commit sau gate local, trước khi workflow nhận SHA từ push.
+
+## Hoàn thiện sau review
+
+Baseline của đợt này là `12ac518e`. [Frontend verification #606](https://github.com/quangson2809/FIDO/actions/runs/46289604200) đã thành công tại SHA đó. Bước report calculation bị bỏ qua theo điều kiện của workflow cũ. Bằng chứng visual của đợt trước nằm tại `/workspace/.fido-cloud/frontend-refactor/visual/`.
+
+- Kiểm chứng visual — Bộ chụp và bộ so sánh dùng chung danh sách route, kịch bản và viewport. Lượt chụp xóa manifest cũ trước khi bắt đầu. Lượt so sánh từ chối thiếu, trùng, sai route/viewport, tràn ngang và dữ liệu ảnh không hợp lệ. Lệnh `node --test tests/compare-visual.test.mjs` PASS 12 ca. Chế độ subset yêu cầu chọn route rõ ràng.
+- CI — Workflow cấu hình chạy report calculation, UI contract, replacement và chụp/đối chiếu baseline cố định. Kết quả CI của đợt này sẽ được ghi sau push. Bước tiếp theo là chuyển selector CSS, kiểm chứng replacement trên route thật và tổ chức lại Catalog.

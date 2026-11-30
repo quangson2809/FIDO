@@ -103,8 +103,7 @@ jobs:
         working-directory: frontend
         run: npm run test:render
 
-      - name: Focused report calculations and contracts
-        if: env.REPORT_FOCUSED == 'true'
+      - name: Report calculations and contracts
         working-directory: frontend
         run: npm run test:reports
 
@@ -151,6 +150,73 @@ jobs:
         with:
           name: storefront-browser-evidence
           path: frontend/.browser-evidence
+          include-hidden-files: true
+          if-no-files-found: warn
+
+  ui:
+    name: UI contracts and visual coverage
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      VISUAL_EVIDENCE: ${{ github.workspace }}/frontend/.browser-evidence/frontend-refactor
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Check out the accepted frontend baseline
+        uses: actions/checkout@v4
+        with:
+          ref: 12ac518e9e62b0e107b2942cd67d8298f4b4e925
+          path: .visual-baseline
+      - name: Set up Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: |
+            frontend/package-lock.json
+            .visual-baseline/frontend/package-lock.json
+      - name: Install dependencies
+        working-directory: frontend
+        run: npm ci
+      - name: Install baseline dependencies
+        working-directory: .visual-baseline/frontend
+        run: npm ci
+      - name: Test visual comparison failure cases
+        working-directory: frontend
+        run: node --test tests/compare-visual.test.mjs
+      - name: Install Chromium for UI verification
+        working-directory: frontend
+        run: npx playwright install --with-deps chromium
+      - name: Test production UI contracts and shadcn replacements
+        working-directory: frontend
+        run: |
+          npm run test:ui
+          npm run test:ui-replacement
+      - name: Capture baseline routes and states
+        working-directory: frontend
+        env:
+          VISUAL_APP_ROOT: ${{ github.workspace }}/.visual-baseline/frontend
+        run: |
+          VISUAL_PHASE=baseline-routes npm run test:visual
+          VISUAL_PHASE=baseline-states npm run test:visual -- --states
+      - name: Capture candidate routes and states
+        working-directory: frontend
+        run: |
+          VISUAL_PHASE=candidate-routes npm run test:visual
+          VISUAL_PHASE=candidate-states npm run test:visual -- --states
+      - name: Verify complete visual coverage and geometry
+        working-directory: frontend
+        run: |
+          node tests/compare-visual.mjs "$VISUAL_EVIDENCE/baseline-routes" "$VISUAL_EVIDENCE/candidate-routes"
+          node tests/compare-visual.mjs "$VISUAL_EVIDENCE/baseline-states" "$VISUAL_EVIDENCE/candidate-states" --states
+      - name: Keep UI and visual evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: frontend-ui-and-visual-evidence
+          path: |
+            frontend/.browser-evidence/frontend-refactor
+            frontend/.browser-evidence/ui-replacement
           include-hidden-files: true
           if-no-files-found: warn
 
