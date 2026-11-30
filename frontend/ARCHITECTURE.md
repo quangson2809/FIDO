@@ -113,7 +113,7 @@ npm run test:ui-replacement
 
 Visual mặc định chụp 34 route tại 375, 768 và 1440 px. Dùng `npm run test:visual -- --states` cho chín trạng thái tương tác. Harness dùng HTTP fixture, thời gian cố định và font ghim theo commit upstream và SHA256. Có thể cấu hình `CHROMIUM_EXECUTABLE_PATH` và `VISUAL_FONTS` để dùng browser hoặc font cache có sẵn.
 
-CI chụp lại baseline `12ac518e` và candidate trên cùng runner bằng cùng harness. Harness phục vụ production build tĩnh và xác nhận bộ đo trước và sau mỗi lần chụp trùng nhau. Để chạy local, đặt `VISUAL_APP_ROOT` tới thư mục frontend của checkout baseline đã cài dependency, bỏ biến này khi chụp candidate và đặt `VISUAL_PHASE` khác nhau. `VISUAL_EVIDENCE` chọn thư mục kết quả. Các lệnh so sánh chạy từ `frontend/`.
+CI chụp lại baseline `fb10dfdc` và candidate trên cùng runner bằng cùng harness. Harness phục vụ production build tĩnh và xác nhận bộ đo trước và sau mỗi lần chụp trùng nhau. Để chạy local, đặt `VISUAL_APP_ROOT` tới thư mục frontend của checkout baseline đã cài dependency, bỏ biến này khi chụp candidate và đặt `VISUAL_PHASE` khác nhau. `VISUAL_EVIDENCE` chọn thư mục kết quả. Các lệnh so sánh chạy từ `frontend/`.
 
 ```sh
 node --test tests/compare-visual.test.mjs

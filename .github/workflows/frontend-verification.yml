@@ -118,7 +118,9 @@ jobs:
             node tests/operational-completion-browser.mjs --password-only
           elif [ "$PRODUCT_CREATE_FOCUSED" = "true" ]; then
             node tests/admin-product-management-browser.mjs
+            node tests/admin-product-management-browser.mjs --editor-replacement
             node tests/admin-ux.mjs
+            node tests/product-detail-cart-contract.mjs
             node tests/operational-completion-browser.mjs
           elif [ "$VIETNAMESE_ERRORS_FOCUSED" = "true" ]; then
             node tests/operational-completion-browser.mjs
@@ -165,7 +167,7 @@ jobs:
       - name: Check out the accepted frontend baseline
         uses: actions/checkout@v4
         with:
-          ref: 12ac518e9e62b0e107b2942cd67d8298f4b4e925
+          ref: fb10dfdc2430dfa6ec4858d1446093c2e6f9bde4
           path: .visual-baseline
       - name: Set up Node.js 22
         uses: actions/setup-node@v4
