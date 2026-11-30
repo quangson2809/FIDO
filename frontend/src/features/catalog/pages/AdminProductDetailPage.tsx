@@ -1,5 +1,5 @@
 import { useAdminProductDetail } from '@/features/catalog/hooks/useAdminProductDetail';
-import React from 'react';
+import React, { lazy, Suspense } from 'react';
 import {
   AdminProductGallerySection,
   AdminProductInfoSection,
@@ -12,7 +12,8 @@ import { Button } from '../../../shared/ui/button';
 import { Input } from '../../../shared/ui/input';
 import { Label } from '../../../shared/ui/label';
 import { NativeSelect } from '../../../shared/ui/native-select';
-import { Textarea } from '../../../shared/ui/textarea';
+
+const RichTextEditor = lazy(() => import('@/shared/components/RichTextEditor'));
 
 interface Props {
   productId: number;
@@ -304,16 +305,20 @@ export const AdminProductDetailPage: React.FC<Props> = ({
                 </NativeSelect>
               </Label>
             </div>
-            <Label className="block space-y-1">
-              <span className="text-xs font-semibold">Mô tả</span>
-              <Textarea
-                className="w-full"
-                variant="compact"
-                rows={3}
+            <Suspense
+              fallback={
+                <p role="status" className="text-sm">
+                  Đang tải trình soạn thảo…
+                </p>
+              }
+            >
+              <RichTextEditor
+                label="Mô tả"
                 value={description}
-                onChange={(event) => setDescription(event.target.value)}
+                onChange={setDescription}
+                disabled={busy}
               />
-            </Label>
+            </Suspense>
             <div className="space-y-3 border-t border-[#E2E5DE] pt-4">
               <h3 className="font-semibold">Thuộc tính sản phẩm</h3>
               <ProductAttributeFields
@@ -343,29 +348,7 @@ export const AdminProductDetailPage: React.FC<Props> = ({
           </fieldset>
         </section>
       ) : (
-        <AdminProductInfoSection
-          product={product}
-          editing={false}
-          busy={busy}
-          canWrite={false}
-          name={name}
-          sku={sku}
-          slug={slug}
-          description={description}
-          sellingPrice={sellingPrice}
-          costPrice={costPrice}
-          status={status}
-          onEditingChange={setEditing}
-          onNameChange={setName}
-          onSkuChange={setSku}
-          onSlugChange={setSlug}
-          onDescriptionChange={setDescription}
-          onSellingPriceChange={setSellingPrice}
-          onCostPriceChange={setCostPrice}
-          onStatusChange={setStatus}
-          onSave={() => void saveProduct()}
-          onCancel={cancelProductEdit}
-        />
+        <AdminProductInfoSection product={product} />
       )}
       <AdminProductRelationsSection product={product} />
       <AdminProductGallerySection

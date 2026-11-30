@@ -1,0 +1,126 @@
+.rich-text-content {
+  overflow-wrap: anywhere;
+}
+
+.rich-text-content :where(p, h2, h3, h4, h5, ul, ol, blockquote, figure, pre) {
+  margin-block: 0.6em;
+}
+
+.rich-text-content :where(h2, h3, h4, h5) {
+  color: var(--color-forest-deep);
+  font-family: var(--font-serif);
+  font-weight: 600;
+}
+
+.rich-text-content :where(h2) {
+  font-size: 1.5em;
+}
+.rich-text-content :where(h3) {
+  font-size: 1.25em;
+}
+.rich-text-content :where(ul, ol) {
+  padding-inline-start: 1.5em;
+}
+.rich-text-content :where(ul) {
+  list-style: disc;
+}
+.rich-text-content :where(ol) {
+  list-style: decimal;
+}
+.rich-text-content :where(blockquote) {
+  border-inline-start: 2px solid var(--color-forest-deep);
+  padding-inline-start: 1em;
+}
+.rich-text-content :where(code) {
+  background: var(--color-surface-container);
+  padding: 0.1em 0.25em;
+}
+.rich-text-content :where(pre) {
+  overflow-x: auto;
+  background: var(--color-surface-container);
+  padding: 0.75em;
+}
+.rich-text-content :where(pre code) {
+  background: transparent;
+  padding: 0;
+}
+.rich-text-content :where(a) {
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
+}
+.rich-text-content :where(img) {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  margin-inline: auto;
+}
+
+.rich-text-content [data-align='left'] {
+  text-align: left;
+}
+.rich-text-content [data-align='center'] {
+  text-align: center;
+}
+.rich-text-content [data-align='right'] {
+  text-align: right;
+}
+.rich-text-content [data-align='justify'] {
+  text-align: justify;
+}
+.rich-text-content [data-indent='1'] {
+  margin-inline-start: min(1.5em, 5%);
+}
+.rich-text-content [data-indent='2'] {
+  margin-inline-start: min(3em, 10%);
+}
+.rich-text-content [data-indent='3'] {
+  margin-inline-start: min(4.5em, 15%);
+}
+.rich-text-content [data-indent='4'] {
+  margin-inline-start: min(6em, 20%);
+}
+
+.rich-text-content [data-color='forest'] {
+  color: var(--color-forest-deep);
+}
+.rich-text-content [data-color='charcoal'] {
+  color: var(--color-on-surface-variant);
+}
+.rich-text-content [data-color='burgundy'] {
+  color: var(--color-error);
+}
+.rich-text-content [data-highlight='sand'] {
+  background-color: var(--color-surface-cream-deep);
+}
+.rich-text-content [data-highlight='sage'] {
+  background-color: var(--color-surface-container);
+}
+.rich-text-content [data-highlight='rose'] {
+  background-color: var(--color-error-container);
+}
+.rich-text-content [data-font='sans'] {
+  font-family: var(--font-sans);
+}
+.rich-text-content [data-font='serif'] {
+  font-family: var(--font-serif);
+}
+
+.rich-text-content :where(.features, .icons, .icons-end, .boxy-container, .top-section) {
+  display: grid;
+  gap: 1.25rem;
+}
+
+.rich-text-content :where(.feature, .icon-bottom, .material, .product-info-new) > * + * {
+  margin-block-start: 0.75rem;
+}
+
+@media (min-width: 768px) {
+  .rich-text-content :where(.features, .icons, .icons-end) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .rich-text-content :where(.boxy-container, .top-section) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: center;
+  }
+}

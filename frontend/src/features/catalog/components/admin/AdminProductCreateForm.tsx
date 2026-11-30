@@ -1,5 +1,5 @@
 import { useAdminProductCreate } from '@/features/catalog/hooks/useAdminProductCreate';
-import { useCallback, type ReactNode } from 'react';
+import { lazy, Suspense, useCallback, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { adminProductDetailPath } from '../../../../shared/navigation/paths';
 import { FormField } from '../../../../shared/components/FormField';
@@ -10,7 +10,6 @@ import { Checkbox } from '../../../../shared/ui/checkbox';
 import { Input } from '../../../../shared/ui/input';
 import { Label } from '../../../../shared/ui/label';
 import { NativeSelect } from '../../../../shared/ui/native-select';
-import { Textarea } from '../../../../shared/ui/textarea';
 import { useActiveSuppliers } from '../../../inventory/hooks/useActiveSuppliers';
 import { ActiveSupplierPicker } from '../../../inventory/components/ActiveSupplierPicker';
 import { adminProductService } from '../../api/adminProductApi';
@@ -23,6 +22,8 @@ import type { AdminCatalogMetaDto, CatalogMetaDto, ProductStatus } from '../../t
 import { ImageFilePreview } from './ImageFilePreview';
 import { ProductAttributeFields } from './ProductAttributeFields';
 import { ProductParentPicker } from './ProductParentPicker';
+
+const RichTextEditor = lazy(() => import('@/shared/components/RichTextEditor'));
 
 const sectionId = (section: Section) => 'create-product-' + section;
 
@@ -248,16 +249,20 @@ export function AdminProductCreateForm({
             {textField('name', 'Tên sản phẩm', 255)}
             {textField('slug', 'Đường dẫn', 200)}
           </div>
-          <Label className="block space-y-1 text-sm">
-            <span className="text-xs font-semibold">Mô tả</span>
-            <Textarea
-              variant="plain"
-              rows={3}
+          <Suspense
+            fallback={
+              <p role="status" className="text-sm">
+                Đang tải trình soạn thảo…
+              </p>
+            }
+          >
+            <RichTextEditor
+              label="Mô tả"
               value={form.description}
-              onChange={(event) => field('description', event.target.value)}
-              className="w-full"
+              onChange={(value) => field('description', value)}
+              disabled={locked}
             />
-          </Label>
+          </Suspense>
         </CreateSection>
         <CreateSection section="relationships">
           <ProductParentPicker

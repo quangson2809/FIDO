@@ -246,8 +246,9 @@ export function useAdminProductDetail({
     if (nextName !== product.name) patch.name = nextName;
     const nextSlug = nullableText(slug);
     if (nextSlug !== product.slug) patch.slug = nextSlug;
-    const nextDescription = nullableText(description);
-    if (nextDescription !== product.description) patch.description = nextDescription;
+    if (description !== (product.description ?? '')) {
+      patch.description = nullableText(description);
+    }
     if (category !== product.category_id) patch.category_id = category;
     if (brand !== product.brand_id) patch.brand_id = brand;
     if (parent !== product.parent_product_id) patch.parent_product_id = parent;

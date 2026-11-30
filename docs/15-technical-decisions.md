@@ -272,3 +272,8 @@ Owner-approved behavior and target schema are recorded; application/DTO/frontend
 - Trang tạo dùng một SKU mỗi lần, với năm phần theo thứ tự thông tin cơ bản, loại và quan hệ, ảnh và gallery, giá và tồn kho, thuộc tính. Luồng tạo từ sản phẩm cha chỉ điền sẵn quan hệ.
 - API tạo sản phẩm nhận thêm `initial_stock` tùy chọn gồm `quantity`, `supplier_id`, `unit_cost`. Bỏ trống hoặc gửi số lượng 0 chỉ tạo sản phẩm. Số lượng dương cần nhà cung cấp đang hoạt động, đơn giá nhập VND nguyên và quyền ghi kho hiện có.
 - Sản phẩm `DRAFT` có số lượng dương lập phiếu nhập nháp. Sản phẩm `ACTIVE` lập và xác nhận phiếu trong cùng giao dịch với tạo SKU. Xác nhận phiếu dùng quy tắc kho, khóa và lịch sử hiện có, không kích hoạt SKU nháp. Giá vốn của sản phẩm và đơn giá trong phiếu vẫn là hai giá trị riêng.
+
+
+## HTML mô tả sản phẩm
+
+Mô tả tiếp tục dùng chuỗi API và cột `products.description` kiểu TEXT. Module product làm sạch mô tả HTML mới bằng Jsoup tại service tạo và cập nhật. PATCH vắng trường mô tả giữ dữ liệu đã lưu, còn `null` tường minh xóa mô tả. Giới hạn 65.535 byte UTF-8 được kiểm tra trước khi ghi vào TEXT. HTML chỉ giữ thẻ, link và token định dạng mà trình soạn thảo và renderer hỗ trợ. Dữ liệu cũ được làm sạch khi hiển thị trên frontend mà không cần migration.

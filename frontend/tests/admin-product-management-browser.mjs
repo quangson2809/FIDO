@@ -4,7 +4,31 @@ import { createRequire } from 'node:module';
 import { createServer } from 'vite';
 
 const { chromium } = createRequire(import.meta.url)('playwright');
-const server = await createServer({ server: { port: 5182, strictPort: true } });
+const replaceEditor = process.argv.includes('--editor-replacement');
+const virtualEditor = '\0rich-text-editor-contract';
+const server = await createServer({
+  server: { port: 5182, strictPort: true },
+  plugins: replaceEditor ? [{
+    name: 'rich-text-editor-contract',
+    enforce: 'pre',
+    resolveId(source) {
+      return source.endsWith('/shared/components/RichTextEditor') ? virtualEditor : undefined;
+    },
+    load(id) {
+      if (id !== virtualEditor) return;
+      return `import { createElement } from 'react';
+        export default function Editor({ label, value, onChange, disabled }) {
+          return createElement('textarea', {
+            'data-editor-replacement': 'true',
+            'aria-label': label,
+            value,
+            disabled,
+            onChange: (event) => onChange(event.target.value),
+          });
+        }`;
+    },
+  }] : [],
+});
 await server.listen();
 const browser = await chromium.launch({
   headless: true,
@@ -132,6 +156,18 @@ const send = (route, body, status = 200) => route.fulfill({
   headers: { 'access-control-allow-origin': '*' },
 });
 await page.addInitScript(() => sessionStorage.setItem('fido.accessToken', 'product-regression-token'));
+function productDetail(product) {
+  const parent = product.parent_product_id === null ? null : products.get(product.parent_product_id);
+  const children = [...products.values()].filter((candidate) =>
+    candidate.parent_product_id === product.product_id);
+  return {
+    ...clone(product),
+    parent_product: parent ? relation(parent) : null,
+    child_product_ids: children.map((child) => child.product_id),
+    children: children.map(relation),
+  };
+}
+
 await page.route('**/api/v1/**', async (route) => {
   const request = route.request();
   const url = new URL(request.url());
@@ -234,19 +270,11 @@ await page.route('**/api/v1/**', async (route) => {
   if (method === 'GET' && detailMatch) {
     const product = products.get(Number(detailMatch[1]));
     if (!product) return send(route, { message: 'Product not found' }, 404);
-    const parent = product.parent_product_id === null
-      ? null : products.get(product.parent_product_id);
-    const children = [...products.values()].filter((candidate) =>
-      candidate.parent_product_id === product.product_id);
-    return send(route, { data: {
-      ...clone(product),
-      parent_product: parent ? relation(parent) : null,
-      child_product_ids: children.map((child) => child.product_id),
-      children: children.map(relation),
-    } });
+    return send(route, { data: productDetail(product) });
   }
-  if (method === 'PATCH' && path === '/admin/products/101') {
-    const product = products.get(101);
+  if (method === 'PATCH' && detailMatch) {
+    const product = products.get(Number(detailMatch[1]));
+    if (!product) return send(route, { message: 'Product not found' }, 404);
     Object.assign(product, body);
     if (Object.hasOwn(body, 'category_id')) {
       product.category_id = body.category_id;
@@ -258,7 +286,7 @@ await page.route('**/api/v1/**', async (route) => {
     }
     if (Object.hasOwn(body, 'attribute_value_ids')) product.attribute_values = valuesFromIds(body.attribute_value_ids);
     product.updated_at = timestamp;
-    return send(route, { data: clone(product) });
+    return send(route, { data: productDetail(product) });
   }
   if (method === 'DELETE' && detailMatch) {
     products.delete(Number(detailMatch[1]));
@@ -354,9 +382,31 @@ const verifyDetailImageSelection = async () => {
   process.stdout.write('Đã kiểm tra chọn và quản lý ảnh trong chi tiết sản phẩm\n');
 };
 
+async function verifyEditorReplacement() {
+  await page.goto('http://localhost:5182/admin/products/new');
+  const editor = page.locator('[data-editor-replacement=true]');
+  await editor.fill('<p><strong>Ảnh hưởng nhỏ</strong></p>');
+  await page.getByLabel('SKU *').fill('EDITOR-CONTRACT');
+  await page.getByLabel('Giá bán (VND) *').fill('100000');
+  await page.getByRole('button', { name: 'Lưu nháp', exact: true }).click();
+  await page.getByText(/đã được tạo/).waitFor();
+  const id = nextProductId - 1;
+  assert.equal(products.get(id).description, '<p><strong>Ảnh hưởng nhỏ</strong></p>');
+  await page.goto('http://localhost:5182/admin/products/' + id + '?edit=1');
+  await editor.waitFor();
+  assert.equal(await editor.inputValue(), '<p><strong>Ảnh hưởng nhỏ</strong></p>');
+  await editor.fill('<p>Đã sửa</p>');
+  await page.getByRole('button', { name: 'Lưu', exact: true }).click();
+  await page.locator('dd p').filter({ hasText: 'Đã sửa' }).waitFor();
+  assert.equal(products.get(id).description, '<p>Đã sửa</p>');
+  assert.deepEqual(pageErrors, []);
+  console.log('Đã kiểm tra thay editor tại ranh giới HTML trong form tạo và chỉnh sửa sản phẩm');
+}
+
 try {
-  await verifyDetailImageSelection();
-  if (!process.argv.includes('--images-only')) {
+  if (replaceEditor) await verifyEditorReplacement();
+  else await verifyDetailImageSelection();
+  if (!replaceEditor && !process.argv.includes('--images-only')) {
   await page.goto('http://localhost:5182/admin/products', { waitUntil: 'domcontentloaded' });
   await page.getByRole('heading', { name: 'Sản phẩm', level: 1, exact: true }).waitFor();
   await page.getByText('TEE-101', { exact: true }).waitFor();
@@ -393,7 +443,17 @@ try {
   await supplier.getByRole('option', { name: /Xưởng thử nghiệm/ }).waitFor({ state: 'attached' });
   await supplier.selectOption('11');
   await page.getByLabel('Đơn giá nhập (VND)').fill('170000');
-  await page.getByLabel('Mô tả').fill('Sản phẩm độc lập theo hợp đồng sản phẩm');
+  const descriptionEditor = page.getByRole('textbox', { name: 'Mô tả', exact: true });
+  await descriptionEditor.fill('Sản phẩm độc lập theo hợp đồng sản phẩm');
+  await descriptionEditor.press('Control+a');
+  const bold = page.getByRole('button', { name: 'In đậm', exact: true });
+  await bold.press('Enter');
+  await descriptionEditor.locator('strong').waitFor();
+  assert.equal(await bold.getAttribute('aria-pressed'), 'true');
+  await page.getByRole('button', { name: 'Hoàn tác', exact: true }).click();
+  await descriptionEditor.locator('strong').waitFor({ state: 'detached' });
+  await page.getByRole('button', { name: 'Làm lại', exact: true }).click();
+  await descriptionEditor.locator('strong').waitFor();
   await page.getByLabel('Giá trị thuộc tính COLOR').selectOption('112');
   await page.getByLabel('Giá trị thuộc tính MATERIAL').selectOption('121');
   await page.getByLabel('Giá trị thuộc tính WEIGHT').selectOption('132');
@@ -404,7 +464,7 @@ try {
   await page.getByText('Chỉ còn bước tải ảnh', { exact: false }).waitFor();
   assert.equal(requests.filter((item) => item.method === 'POST' && item.path === '/admin/products').length, 1);
   assert.deepEqual(requests.find((item) => item.method === 'POST' && item.path === '/admin/products')?.body, {
-    sku: 'TEE-NEW', name: 'Áo mới', slug: 'ao-moi', description: 'Sản phẩm độc lập theo hợp đồng sản phẩm',
+    sku: 'TEE-NEW', name: 'Áo mới', slug: 'ao-moi', description: '<p><strong>Sản phẩm độc lập theo hợp đồng sản phẩm</strong></p>',
     parent_product_id: 101, category_id: 1, brand_id: 7, selling_price: 320000, cost_price: 190000, status: 'ACTIVE',
     attribute_value_ids: [112, 121, 132, 141],
     initial_stock: { quantity: 20, supplier_id: 11, unit_cost: 170000 },
@@ -431,6 +491,46 @@ try {
   assert.ok(requests.some((item) =>
     item.method === 'GET' && item.path === '/admin/products/202'),
   'child navigation loads the independent sản phẩm detail');
+  await page.locator('dd strong').filter({ hasText: 'Sản phẩm độc lập' }).waitFor();
+  await page.getByRole('button', { name: 'Chỉnh sửa', exact: true }).click();
+  await descriptionEditor.locator('strong').waitFor();
+  await descriptionEditor.press('Control+a');
+  await descriptionEditor.evaluate((element) => {
+    const clipboardData = new DataTransfer();
+    clipboardData.setData('text/html',
+      '<h3 data-align="center" style="margin:0" onclick="">Vải <strong><em>mềm</em></strong></h3>' +
+      '<ol start="2"><li><p><u>Chi tiết</u><sup>2</sup><sub>1</sub></p></li></ol>' +
+      '<p><span data-font="serif" data-color="forest" data-highlight="sage">Phối màu</span>' +
+      '<a href="/products">Xem thêm</a></p><iframe title="omitted"></iframe>');
+    element.dispatchEvent(new ClipboardEvent('paste', { clipboardData, bubbles: true, cancelable: true }));
+  });
+  await descriptionEditor.locator('h3 strong em').waitFor();
+  assert.equal(await descriptionEditor.locator('h3').getAttribute('data-align'), 'center');
+  assert.equal(await descriptionEditor.locator('h3[style],h3[onclick],iframe').count(), 0);
+  assert.equal(await descriptionEditor.locator('ol').getAttribute('start'), '2');
+  assert.equal(await descriptionEditor.locator('[data-font=serif] [data-color=forest], [data-color=forest] [data-font=serif]').count(), 1);
+  await descriptionEditor.press('Control+a');
+  const copiedHtml = await descriptionEditor.evaluate((element) => {
+    const clipboardData = new DataTransfer();
+    element.dispatchEvent(new ClipboardEvent('copy', { clipboardData, bubbles: true, cancelable: true }));
+    return clipboardData.getData('text/html');
+  });
+  assert.match(copiedHtml, /data-align="center"/);
+  await descriptionEditor.getByRole('link', { name: 'Xem thêm' }).click();
+  await page.getByRole('button', { name: 'Liên kết', exact: true }).click();
+  const linkAddress = page.getByRole('textbox', { name: 'Địa chỉ liên kết', exact: true });
+  assert.equal(await linkAddress.inputValue(), '/products');
+  await linkAddress.fill('/categories/1');
+  await linkAddress.press('Enter');
+  assert.equal(await descriptionEditor.getByRole('link', { name: 'Xem thêm' }).getAttribute('href'), '/categories/1');
+  await mkdir('.browser-evidence', { recursive: true });
+  await descriptionEditor.scrollIntoViewIfNeeded();
+  await page.screenshot({ path: '.browser-evidence/admin-rich-text-editor.png' });
+  await page.getByRole('button', { name: 'Lưu', exact: true }).click();
+  await page.locator('dd h3').filter({ hasText: 'Vải mềm' }).waitFor();
+  assert.match(products.get(202).description, /data-align="center"/);
+  assert.match(products.get(202).description, /<sup>2<\/sup><sub>1<\/sub>/);
+  assert.doesNotMatch(products.get(202).description, /style=|onclick=|<iframe/);
   await page.getByRole('region', { name: 'Quan hệ sản phẩm' })
     .getByRole('link', { name: 'Xem Sản phẩm cha #101' }).click();
   await page.waitForURL('**/admin/products/101');
@@ -438,6 +538,7 @@ try {
 
   await page.goto('http://localhost:5182/admin/products/101?edit=1', { waitUntil: 'domcontentloaded' });
   await page.getByRole('heading', { name: 'Chỉnh sửa sản phẩm', exact: true }).waitFor();
+  await descriptionEditor.getByText('Mô tả gốc', { exact: true }).waitFor();
   await page.getByLabel('Giá bán (VND)').fill('250000');
   await page.getByRole('button', { name: 'Lưu', exact: true }).click();
   await page.getByText('250.000₫', { exact: true }).waitFor();
@@ -508,12 +609,19 @@ try {
   const beforeDoubleSubmit = createRequests().length;
   const createStarted = new Promise((resolve) => { notifyCreateStarted = resolve; });
   holdNextCreate = true;
+  await descriptionEditor.fill('Mô tả nháp');
+  await descriptionEditor.press('Control+a');
+  await page.getByRole('button', { name: 'In nghiêng', exact: true }).click();
+  await descriptionEditor.locator('em').waitFor();
   await page.getByRole('button', { name: /^(Tạo sản phẩm|Lưu nháp)$/, exact: true }).evaluate((button) => {
     button.form.requestSubmit();
     button.form.requestSubmit();
   });
   await page.getByRole('button', { name: 'Đang tạo sản phẩm...', exact: true }).waitFor();
   await createStarted;
+  await page.waitForFunction(() => document.querySelector('[role="textbox"][aria-multiline="true"]')?.getAttribute('contenteditable') === 'false');
+  assert.equal(await descriptionEditor.getAttribute('aria-readonly'), 'true');
+  assert.ok(await page.getByRole('button', { name: 'In nghiêng', exact: true }).isDisabled());
   assert.equal(createRequests().length, beforeDoubleSubmit + 1, 'synchronous duplicate submit must send Create once');
   const createdResponse = page.waitForResponse((response) => response.url().endsWith('/admin/products')
     && response.request().method() === 'POST');
@@ -522,6 +630,9 @@ try {
   const noImageId = nextProductId - 1;
   await page.getByText('Sản phẩm #' + noImageId + ' đã được tạo.', { exact: true }).waitFor();
   assert.equal(products.get(noImageId).images.length, 0);
+  assert.equal(products.get(noImageId).description, '<p><em>Mô tả nháp</em></p>');
+  assert.equal(products.get(noImageId).status, 'DRAFT');
+  assert.equal(createRequests().at(-1).body.initial_stock, undefined);
 
   await prepareCreate('WITH-IMAGE', true);
   const withImageId = nextProductId;

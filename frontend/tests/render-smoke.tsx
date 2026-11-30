@@ -350,8 +350,12 @@ const richDescriptionHtml = renderToStaticMarkup(
     }
   />,
 );
-assert.match(richDescriptionHtml, /Chi tiết sản phẩm/);
+assert.match(richDescriptionHtml, /aria-label="Mô tả chi tiết sản phẩm"/);
 assert.doesNotMatch(richDescriptionHtml, /<script|javascript:|alert\(1\)/i);
+const plainDescriptionHtml = renderToStaticMarkup(
+  <ProductLongDescription description={'Vải jeans\nĐộ dày < 2 mm'} />,
+);
+assert.match(plainDescriptionHtml, /Vải jeans\nĐộ dày &lt; 2 mm/);
 
 const adminProduct: AdminProductDetailDto = {
   ...product,
@@ -363,29 +367,7 @@ const adminProduct: AdminProductDetailDto = {
   children: [],
 };
 const readOnlyProductInfoHtml = renderToStaticMarkup(
-  <AdminProductInfoSection
-    product={adminProduct}
-    editing={false}
-    busy={false}
-    canWrite={false}
-    name={adminProduct.name ?? ''}
-    sku={adminProduct.sku}
-    slug={adminProduct.slug ?? ''}
-    description={adminProduct.description ?? ''}
-    sellingPrice={String(adminProduct.selling_price)}
-    costPrice=""
-    status={adminProduct.status}
-    onEditingChange={noOp}
-    onNameChange={noOp}
-    onSkuChange={noOp}
-    onSlugChange={noOp}
-    onDescriptionChange={noOp}
-    onSellingPriceChange={noOp}
-    onCostPriceChange={noOp}
-    onStatusChange={noOp}
-    onSave={noOp}
-    onCancel={noOp}
-  />,
+  <AdminProductInfoSection product={adminProduct} />,
 );
 assert.doesNotMatch(readOnlyProductInfoHtml, /Chỉnh sửa/);
 

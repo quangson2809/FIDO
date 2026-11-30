@@ -259,6 +259,8 @@ public class ApiExceptionHandler {
                     "Sản phẩm hiện không thể mua. Vui lòng chọn sản phẩm khác.";
             case "PRODUCT_SKU_ALREADY_EXISTS" ->
                     "Mã sản phẩm này đã được sử dụng. Vui lòng chọn mã khác.";
+            case "PRODUCT_DESCRIPTION_TOO_LARGE" ->
+                    "Mô tả sản phẩm quá dài. Vui lòng rút gọn nội dung và thử lại.";
             case "PRODUCT_PARENT_INVALID" ->
                     "Sản phẩm đại diện chưa phù hợp. Vui lòng chọn sản phẩm không thuộc nhóm khác.";
             case "PRODUCT_PARENT_NOT_FOUND" ->

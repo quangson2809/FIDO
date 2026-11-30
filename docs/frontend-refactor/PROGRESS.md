@@ -148,3 +148,12 @@ Baseline của đợt này là `12ac518e`. [Frontend verification #606](https://
 - Dùng ImageGen, `frontend-engineering`, `frontend-react`, `frontend-ui` và `designer-critique-composition` cho bộ ảnh người mẫu theo tông xanh rừng, ô liu và kem. Ba ảnh hero có hai kích cỡ WebP. Bốn ảnh riêng phục vụ Áo, Quần, Giày dép và Phụ kiện. Các danh mục khác dùng ảnh phối đồ theo nhóm hoặc ảnh bộ sưu tập chung.
 - `HomeHero` giữ điều khiển carousel. `HomeCategoryShowcase` dùng `resolveCategoryBanner` để chọn ảnh dựa trên tên danh mục và giữ luồng tải sản phẩm. `ImageWithFallback` nhận thêm thông số ảnh responsive qua props tùy chọn.
 - PASS lint các file TypeScript đã sửa, typecheck frontend và Playwright trang chủ. Playwright kiểm tra tải ảnh WebP, autoplay, tạm dừng, reduced motion, link danh mục và bố cục ở 390, 768 và 1280 px. Ảnh kiểm chứng ở `frontend/.browser-evidence/homepage-banners-*.png`. Phạm vi browser chỉ gồm trang chủ và các link danh mục được bài test mở.
+
+
+### Trình soạn thảo mô tả sản phẩm
+
+- Tiptap nằm trong composite `RichTextEditor`, dùng chung hợp đồng chuỗi HTML cho tạo và sửa sản phẩm. DOMPurify dùng ở editor/renderer, Jsoup dùng ở service backend. Cập nhật các trường khác không ghi lại mô tả cũ. Cột TEXT và API giữ hợp đồng hiện tại.
+- Bộ Backend MySQL theo `[product-create-focus]`, kiểm tra Java format, lint, build, architecture/render/API smoke, admin UX, checkout/vận hành và browser storefront đã qua local. Bài thay editor thật bằng textarea giả lập xác nhận cùng form tạo và sửa gửi/đọc chuỗi HTML.
+- Tiptap không nằm trong closure tải tĩnh của storefront hay trang chi tiết quản trị. Entry tăng 65 B, chi tiết storefront tăng khoảng 12,4 KB gzip, editor sau khi tải trang chi tiết admin khoảng 129,3 KB gzip. Bằng chứng gồm manifest và `bundle-comparison.json` ở `/workspace/.fido-cloud/rich-text/`.
+- Bỏ form sửa trùng trong phần đọc chi tiết sản phẩm. Luồng sửa dùng form đang được mount tại `AdminProductDetailPage`. Nội dung đọc dùng renderer chung.
+- Visual production tại 375, 768 và 1440 px cho ba route tạo, đọc admin và đọc storefront. Sáu cặp ở hai trang đọc trùng pixel. Ba cặp form tạo thay đổi theo chiều cao và vùng điều khiển của editor. Cả chín capture giữ chiều rộng viewport. Ảnh và kết quả nằm tại `editor-baseline/`, `editor-candidate/` và `visual-comparison.log`. Bài browser có ảnh editor đã định dạng và kiểm tra trên mobile.

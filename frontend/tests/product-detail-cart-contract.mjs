@@ -38,6 +38,8 @@ const product = {
   name: 'Áo FIDO',
   slug: 'ao-fido',
   description: '<h3>MÔ TẢ SẢN PHẨM</h3><p>Áo thun mềm mại, dễ phối đồ.</p>'
+    + '<p data-align="center"><u>Giữ phom</u><s>cũ</s><sup>2</sup><sub>1</sub>'
+    + '<span data-color="forest" data-font="serif" data-highlight="sage">Vải đẹp</span></p>'
     + '<img src="/images/about/details.svg" onerror="window.__unsafe = true">'
     + '<script>window.__unsafe = true</script>',
   category,
@@ -246,6 +248,12 @@ try {
   await page.getByText('Cotton', { exact: true }).waitFor();
   await page.locator('h3').filter({ hasText: 'MÔ TẢ SẢN PHẨM' }).waitFor();
   await page.getByText('Áo thun mềm mại, dễ phối đồ.').waitFor();
+  const richDescription = page.getByRole('region', { name: 'Mô tả chi tiết sản phẩm' });
+  await richDescription.locator('p[data-align=center] u').waitFor();
+  assert.equal(await richDescription.locator('p[data-align=center]').evaluate(
+    (element) => getComputedStyle(element).textAlign,
+  ), 'center');
+  assert.equal(await richDescription.locator('[data-font=serif][data-highlight=sage][data-color=forest]').textContent(), 'Vải đẹp');
   assert.equal(await page.locator('img[onerror]').count(), 0,
     'HTML description cannot inject event handlers');
   assert.equal(await page.evaluate(() => window.__unsafe), undefined,

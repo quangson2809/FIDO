@@ -99,7 +99,7 @@ public class ProductAdminService {
         product.setName(trimToNull(request.name()));
         product.setSlug(trimToNull(request.slug()));
         product.setSku(sku);
-        product.setDescription(request.description());
+        product.setDescription(ProductDescriptionHtml.forStorage(request.description()));
         product.setSellingPrice(request.selling_price());
         product.setCostPrice(request.cost_price());
         product.setStatus(status);
@@ -195,7 +195,9 @@ public class ProductAdminService {
             }
             product.setSku(sku);
         }
-        if (request.isDescriptionPresent()) product.setDescription(request.getDescription());
+        if (request.isDescriptionPresent()) {
+            product.setDescription(ProductDescriptionHtml.forStorage(request.getDescription()));
+        }
         if (request.isSellingPricePresent()) product.setSellingPrice(request.getSellingPrice());
         if (request.isCostPricePresent()) product.setCostPrice(request.getCostPrice());
         if (request.isStatusPresent()) {

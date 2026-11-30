@@ -75,6 +75,16 @@ Chỉ tạo thư mục khi feature có trách nhiệm tương ứng. `auth/sessi
 
 `npm run test:ui-replacement` chạy UI contract và so sánh hai luồng thật tại `/admin/catalog/categories` và `/checkout` ở 375, 768 và 1440 px. Test giữ hash, URL và giấy phép upstream trong `tests/fixtures/shadcn/`. Vite chỉ thay module primitive và assert dấu hiệu DOM của cả hai implementation upstream. Bản thử ghép variant, `cn` và Radix Slot ở lớp UI. Wrapper select giữ trong DOM với `display: contents`, giữ mũi tên native và prop `size` dạng số. Test so sánh bố cục control, bàn phím, trạng thái disabled và payload với production bằng cùng mã consumer. CI lưu kết quả trong `ui-replacement/route-contracts.json`.
 
+### Mô tả sản phẩm có định dạng
+
+`RichTextEditor` là composite cấp 2. Form cấp 3 truyền `label`, chuỗi `value`, `onChange` và `disabled`. Form tải editor khi tạo sản phẩm hoặc vào chế độ chỉnh sửa. `RichTextContent` dùng chung cho storefront và phần xem lại ở admin.
+
+Chọn Tiptap 3.35.1 để dùng các node, mark, selection và history của ProseMirror với Button, Input và NativeSelect hiện có. Quill 2 có `getSemanticHTML` và dùng Delta trong editor. Lexical có editor state dạng JSON và các plugin React. Cả hai đều khả thi, nhưng Tiptap cho phép khai báo cách đọc/ghi HTML ngay ở các extension cần thiết cho mô tả cũ. [Tiptap](https://tiptap.dev/docs/editor/extensions/overview) · [Quill](https://quilljs.com/docs/delta) · [Lexical](https://lexical.dev/docs/concepts/editor-state)
+
+Frontend dùng DOMPurify khi mở nội dung HTML, xử lý clipboard và hiển thị. Backend dùng Jsoup để làm sạch mô tả được gửi qua POST hoặc PATCH trước khi ghi. Cùng danh sách thẻ định dạng, link HTTPS hoặc đường dẫn nội bộ và các giá trị `data-*` hữu hạn cho căn lề, thụt lề, màu, nền và phông chữ. Kiểu hiển thị nằm trong CSS của FIDO. Giữ các nhóm lớp và ảnh hợp lệ đã được dùng ở nội dung cũ. Chuỗi văn bản thuần giữ xuống dòng. Mở editor rồi lưu thay đổi ở trường khác sẽ giữ nguyên mô tả trong cơ sở dữ liệu. Bản ghi HTML được hiển thị trong trình duyệt của SPA. Lượt render Node dùng trong smoke test hiển thị nội dung văn bản thuần và phần khung của mô tả HTML.
+
+Đo JavaScript gzip bằng manifest Vite trước và sau sửa. Entry chung tăng 65 B. Trang chi tiết storefront tăng khoảng 12,4 KB sau khi thêm sanitizer. Mở editor sau khi tải trang chi tiết admin cần khoảng 129,3 KB gzip. Form tạo tải thêm khoảng 142,2 KB gzip khi mở editor vì chưa tải sanitizer cùng trang. Chunk Tiptap nằm ngoài closure tải tĩnh của storefront và trang chi tiết admin. Số đo mô tả dung lượng, chưa bao gồm thời gian mạng và thực thi.
+
 ## Phụ thuộc và tải trang
 
 `app` ghép feature và shared. Feature gọi API qua module API của mình và dùng chung HTTP client. Model chỉ xử lý dữ liệu thuần. Danh sách file công khai được duy trì trong `tests/dependency-boundaries.mjs` cho những điểm nối hiện có, như checkout lấy giỏ/địa chỉ, catalog chọn nhà cung cấp và dashboard đọc báo cáo/đơn/kho. Gate kiểm tra import tĩnh, dynamic, type, alias và chu trình.

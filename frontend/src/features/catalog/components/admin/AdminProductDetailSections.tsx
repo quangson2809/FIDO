@@ -1,227 +1,77 @@
+import { RichTextContent } from '@/shared/components/RichTextContent';
 import { Button } from '../../../../shared/ui/button';
-import { Label } from '../../../../shared/ui/label';
 import { Input } from '../../../../shared/ui/input';
-import { Textarea } from '../../../../shared/ui/textarea';
-import { NativeSelect } from '../../../../shared/ui/native-select';
-import React from 'react';
+import type React from 'react';
 import { ImageFilePreview } from './ImageFilePreview';
 import { ProductStatusBadge } from './ProductStatusBadge';
-import type { AdminProductDetailDto, ProductImageDto, ProductStatus } from '../../types';
+import type { AdminProductDetailDto, ProductImageDto } from '../../types';
 import { resolveImageUrl } from '../../../../shared/utils/imageUrl';
 
 const attributeDisplayValue = (value: AdminProductDetailDto['attribute_values'][number]): string =>
   value.label || value.value || '—';
 
-export const AdminProductInfoSection: React.FC<{
-  product: AdminProductDetailDto;
-  editing: boolean;
-  busy: boolean;
-  canWrite: boolean;
-  name: string;
-  sku: string;
-  slug: string;
-  description: string;
-  sellingPrice: string;
-  costPrice: string;
-  status: ProductStatus;
-  onEditingChange: (editing: boolean) => void;
-  onNameChange: (value: string) => void;
-  onSkuChange: (value: string) => void;
-  onSlugChange: (value: string) => void;
-  onDescriptionChange: (value: string) => void;
-  onSellingPriceChange: (value: string) => void;
-  onCostPriceChange: (value: string) => void;
-  onStatusChange: (value: ProductStatus) => void;
-  onSave: () => void;
-  onCancel: () => void;
-}> = (props) => {
-  const {
-    product,
-    editing,
-    busy,
-    canWrite,
-    name,
-    sku,
-    slug,
-    description,
-    sellingPrice,
-    costPrice,
-    status,
-    onEditingChange,
-    onNameChange,
-    onSkuChange,
-    onSlugChange,
-    onDescriptionChange,
-    onSellingPriceChange,
-    onCostPriceChange,
-    onStatusChange,
-    onSave,
-    onCancel,
-  } = props;
+export function AdminProductInfoSection({ product }: { product: AdminProductDetailDto }) {
   return (
     <section id="product-info" className="rounded-lg border border-[#E2E5DE] bg-white p-5">
       <div className="flex items-center justify-between gap-3">
         <h2 className="font-serif text-xl font-bold">Thông tin sản phẩm</h2>
-        {!editing && canWrite && (
-          <Button
-            variant="secondary"
-            type="button"
-            disabled={busy}
-            onClick={() => onEditingChange(true)}
-          >
-            Chỉnh sửa
-          </Button>
-        )}
       </div>
-      {editing && canWrite ? (
-        <fieldset disabled={busy} className="mt-4 space-y-3">
-          <Label className="block space-y-1">
-            <span className="text-xs font-semibold">SKU</span>
-            <Input
-              className="w-full"
-              variant="compact"
-              required
-              maxLength={100}
-              value={sku}
-              onChange={(event) => onSkuChange(event.target.value)}
-            />
-          </Label>
-          <Label className="block space-y-1">
-            <span className="text-xs font-semibold">Tên</span>
-            <Input
-              className="w-full"
-              variant="compact"
-              maxLength={255}
-              value={name}
-              onChange={(event) => onNameChange(event.target.value)}
-            />
-          </Label>
-          <Label className="block space-y-1">
-            <span className="text-xs font-semibold">Đường dẫn</span>
-            <Input
-              className="w-full"
-              variant="compact"
-              maxLength={200}
-              value={slug}
-              onChange={(event) => onSlugChange(event.target.value)}
-            />
-          </Label>
-          <Label className="block space-y-1">
-            <span className="text-xs font-semibold">Mô tả</span>
-            <Textarea
-              className="w-full"
-              variant="compact"
-              rows={3}
-              value={description}
-              onChange={(event) => onDescriptionChange(event.target.value)}
-            />
-          </Label>
-          <div className="grid gap-3 sm:grid-cols-2">
-            <Label className="space-y-1">
-              <span className="text-xs font-semibold">Giá bán (VND)</span>
-              <Input
-                className="w-full"
-                variant="compact"
-                required
-                type="number"
-                min="0"
-                step="1"
-                value={sellingPrice}
-                onChange={(event) => onSellingPriceChange(event.target.value)}
-              />
-            </Label>
-            <Label className="space-y-1">
-              <span className="text-xs font-semibold">Giá vốn (VND, tùy chọn)</span>
-              <Input
-                className="w-full"
-                variant="compact"
-                type="number"
-                min="0"
-                step="1"
-                value={costPrice}
-                onChange={(event) => onCostPriceChange(event.target.value)}
-              />
-            </Label>
-          </div>
-          <Label className="block space-y-1">
-            <span className="text-xs font-semibold">Trạng thái</span>
-            <NativeSelect
-              className="w-full"
-              variant="compact"
-              value={status}
-              onChange={(event) => onStatusChange(event.target.value as ProductStatus)}
-            >
-              <option value="DRAFT">Bản nháp</option>
-              <option value="ACTIVE">Đang bán</option>
-              <option value="INACTIVE">Ngừng bán</option>
-              <option value="ARCHIVED">Đã lưu trữ</option>
-            </NativeSelect>
-          </Label>
-          <div className="flex gap-2">
-            <Button variant="default" type="button" disabled={busy} onClick={onSave}>
-              Lưu
-            </Button>
-            <Button variant="secondary" type="button" disabled={busy} onClick={onCancel}>
-              Hủy
-            </Button>
-          </div>
-        </fieldset>
-      ) : (
-        <dl className="mt-4 grid gap-3 text-sm sm:grid-cols-2">
-          <div>
-            <dt className="text-xs text-[#606863]">SKU</dt>
-            <dd className="font-mono">{product.sku}</dd>
-          </div>
-          <div>
-            <dt className="text-xs text-[#606863]">Trạng thái</dt>
-            <dd className="mt-1">
-              <ProductStatusBadge status={product.status} />
-            </dd>
-          </div>
-          <div>
-            <dt className="text-xs text-[#606863]">Danh mục</dt>
-            <dd>{product.category?.name ?? '—'}</dd>
-          </div>
-          <div>
-            <dt className="text-xs text-[#606863]">Thương hiệu</dt>
-            <dd>{product.brand?.name ?? '—'}</dd>
-          </div>
-          <div>
-            <dt className="text-xs text-[#606863]">Giá bán</dt>
-            <dd className="font-bold">{product.selling_price.toLocaleString('vi-VN')}₫</dd>
-          </div>
-          <div>
-            <dt className="text-xs text-[#606863]">Giá vốn</dt>
-            <dd>
-              {product.cost_price === null ? '—' : product.cost_price.toLocaleString('vi-VN') + '₫'}
-            </dd>
-          </div>
-          <div>
-            <dt className="text-xs text-[#606863]">Sản phẩm cha</dt>
-            <dd>
-              {product.parent_product === null
-                ? '—'
-                : '#' + product.parent_product.product_id + ' · ' + product.parent_product.sku}
-            </dd>
-          </div>
-          <div>
-            <dt className="text-xs text-[#606863]">Đường dẫn</dt>
-            <dd>{product.slug ?? '—'}</dd>
-          </div>
-          <div>
-            <dt className="text-xs text-[#606863]">Ngày tạo</dt>
-            <dd>{product.created_at.replace('T', ' ')}</dd>
-          </div>
-          <div>
-            <dt className="text-xs text-[#606863]">Cập nhật lần cuối</dt>
-            <dd>{product.updated_at.replace('T', ' ')}</dd>
-          </div>
-          <div className="sm:col-span-2">
-            <dt className="text-xs text-[#606863]">Mô tả</dt>
-            <dd className="whitespace-pre-line">{product.description ?? '—'}</dd>
-          </div>
-        </dl>
-      )}
+      <dl className="mt-4 grid gap-3 text-sm sm:grid-cols-2">
+        <div>
+          <dt className="text-xs text-[#606863]">SKU</dt>
+          <dd className="font-mono">{product.sku}</dd>
+        </div>
+        <div>
+          <dt className="text-xs text-[#606863]">Trạng thái</dt>
+          <dd className="mt-1">
+            <ProductStatusBadge status={product.status} />
+          </dd>
+        </div>
+        <div>
+          <dt className="text-xs text-[#606863]">Danh mục</dt>
+          <dd>{product.category?.name ?? '—'}</dd>
+        </div>
+        <div>
+          <dt className="text-xs text-[#606863]">Thương hiệu</dt>
+          <dd>{product.brand?.name ?? '—'}</dd>
+        </div>
+        <div>
+          <dt className="text-xs text-[#606863]">Giá bán</dt>
+          <dd className="font-bold">{product.selling_price.toLocaleString('vi-VN')}₫</dd>
+        </div>
+        <div>
+          <dt className="text-xs text-[#606863]">Giá vốn</dt>
+          <dd>
+            {product.cost_price === null ? '—' : product.cost_price.toLocaleString('vi-VN') + '₫'}
+          </dd>
+        </div>
+        <div>
+          <dt className="text-xs text-[#606863]">Sản phẩm cha</dt>
+          <dd>
+            {product.parent_product === null
+              ? '—'
+              : '#' + product.parent_product.product_id + ' · ' + product.parent_product.sku}
+          </dd>
+        </div>
+        <div>
+          <dt className="text-xs text-[#606863]">Đường dẫn</dt>
+          <dd>{product.slug ?? '—'}</dd>
+        </div>
+        <div>
+          <dt className="text-xs text-[#606863]">Ngày tạo</dt>
+          <dd>{product.created_at.replace('T', ' ')}</dd>
+        </div>
+        <div>
+          <dt className="text-xs text-[#606863]">Cập nhật lần cuối</dt>
+          <dd>{product.updated_at.replace('T', ' ')}</dd>
+        </div>
+        <div className="sm:col-span-2">
+          <dt className="text-xs text-[#606863]">Mô tả</dt>
+          <dd>
+            {product.description?.trim() ? <RichTextContent value={product.description} /> : '—'}
+          </dd>
+        </div>
+      </dl>
       {product.attribute_values.length > 0 && (
         <div className="mt-5 border-t border-[#E2E5DE] pt-4">
           <h3 className="text-xs font-bold uppercase tracking-wider">Thuộc tính sản phẩm</h3>
@@ -237,7 +87,7 @@ export const AdminProductInfoSection: React.FC<{
       )}
     </section>
   );
-};
+}
 
 export const AdminProductGallerySection: React.FC<{
   productName: string;
