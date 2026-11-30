@@ -53,7 +53,7 @@ Chỉ tạo thư mục khi feature có trách nhiệm tương ứng. `auth/sessi
 | `content` | `AboutPage.tsx`, `PolicyPage.tsx`, `AdminContentPage.tsx` | Trang công khai và xuất bản nội dung |
 | `home` | `HomePage.tsx`, `HomeHero.tsx`, `HomeCategoryShowcase.tsx` | Hero, artwork và rail danh mục |
 
-`AdminCatalogMetadataPage` phục vụ hai URL danh mục và thương hiệu thông qua tab của route. Customer detail dùng chung trang danh sách vì hiển thị bằng modal trên danh sách. Form tạo sản phẩm giữ các vùng thông tin liên quan cùng file. Hook `useAdminProductCreate` giữ vòng đời tạo, nhập tồn đầu kỳ và thử tải ảnh lại. Bảng, chart SVG, artwork, OTP và panel kho/đổi trả giữ phần render đặc thù bên cạnh logic có cùng trách nhiệm.
+`AdminCatalogMetadataPage` phục vụ hai URL danh mục và thương hiệu thông qua tab của route. Hook `useAdminCatalogMeta` phục vụ danh mục, thương hiệu và thuộc tính. Hook quản lý tải, lỗi và khóa ghi, còn mỗi trang sở hữu bản nháp và thao tác của mình. Customer detail dùng chung trang danh sách vì hiển thị bằng modal trên danh sách. Form tạo sản phẩm giữ các vùng thông tin liên quan cùng file. Hook `useAdminProductCreate` giữ vòng đời tạo, nhập tồn đầu kỳ và thử tải ảnh lại. Bảng, chart SVG, artwork, OTP và panel kho/đổi trả giữ phần render đặc thù bên cạnh logic có cùng trách nhiệm.
 
 ## Ba cấp UI
 
