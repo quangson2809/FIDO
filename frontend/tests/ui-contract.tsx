@@ -57,7 +57,7 @@ export function ContractForm({ theme }: { theme: 'admin' | 'storefront' }) {
           <Button type="button" variant="secondary" disabled>
             Vô hiệu hóa
           </Button>
-          <Button type="button" variant="secondary" onClick={() => input.current?.focus()}>
+          <Button type="button" variant="outline" onClick={() => input.current?.focus()}>
             Focus tên
           </Button>
           <Button asChild variant="link">

@@ -6,7 +6,11 @@ import { ProductSummaryCard } from './ProductSummaryCard';
 import React from 'react';
 import type { CatalogMetaDto, CatalogProductView } from '../../types';
 import type { PaginationMeta } from '../../../../shared/api/types';
-import { buildCategoryTree, getCategoryAncestors, type CategoryNode } from '../../model/categoryTree';
+import {
+  buildCategoryTree,
+  getCategoryAncestors,
+  type CategoryNode,
+} from '../../model/categoryTree';
 
 interface FilterOption {
   value: string;
@@ -21,7 +25,7 @@ const FilterSelect: React.FC<{
   onChange: (value: string) => void;
 }> = ({ label, value, options, disabled, onChange }) => (
   <Label className="block">
-    <span className="mb-2 block text-[11px] font-bold uppercase tracking-wider">{label}</span>
+    <span className="mb-2 block text-small font-bold uppercase tracking-wider">{label}</span>
     <NativeSelect
       variant="plain"
       aria-label={label}
@@ -80,7 +84,7 @@ export const CatalogFiltersPanel: React.FC<{
   <section aria-label="Lọc sản phẩm" className="w-full border border-[#E8E9E3] bg-[#FFFDF5] p-5">
     <div className="flex items-center justify-between border-b border-[#E8E9E3] pb-3">
       <div>
-        <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#687069]">
+        <p className="text-small font-bold uppercase tracking-[0.2em] text-[#687069]">
           Lựa chọn của bạn
         </p>
         <h2 className="font-serif text-xl">

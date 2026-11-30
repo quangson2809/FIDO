@@ -97,7 +97,7 @@ export const StorefrontHeader: React.FC = () => {
 
   return (
     <>
-      <div className="w-full bg-[#0B2419] px-4 py-2 text-center text-[10px] font-semibold uppercase tracking-[0.16em] text-[#FFFDF5] sm:text-[11px]">
+      <div className="w-full bg-forest-deep px-4 py-2 text-center text-small font-semibold uppercase tracking-[0.16em] text-[#FFFDF5]">
         <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-center gap-x-4 gap-y-1">
           <span>FIDO Thời trang may sẵn</span>
           <span className="hidden opacity-35 sm:inline">•</span>
@@ -129,7 +129,7 @@ export const StorefrontHeader: React.FC = () => {
                 FIDO
                 <span className="ml-0.5 inline-block h-2 w-2 rounded-full bg-[#E8C75B] transition-transform group-hover:scale-125" />
               </span>
-              <span className="hidden text-[9px] font-bold uppercase tracking-[0.18em] text-[#1B5038] xl:inline">
+              <span className="hidden text-small font-bold uppercase tracking-[0.18em] text-[#1B5038] xl:inline">
                 Fashion
               </span>
             </Button>
@@ -162,7 +162,9 @@ export const StorefrontHeader: React.FC = () => {
                     className={`relative hidden py-2 transition-colors focus-visible:outline-2 focus-visible:outline-offset-4 hover:text-[#0B2419] lg:inline-flex ${active ? 'text-[#0B2419]' : ''}`}
                   >
                     {item.label}
-                    {active && <span className="absolute inset-x-0 -bottom-1 h-0.5 bg-[#0B2419]" />}
+                    {active && (
+                      <span className="absolute inset-x-0 -bottom-1 h-0.5 bg-forest-deep" />
+                    )}
                   </Link>
                 );
               })}
@@ -200,15 +202,15 @@ export const StorefrontHeader: React.FC = () => {
             </Button>
 
             <Button
-              variant="ghost"
+              variant="filled"
               type="button"
               aria-label={`Giỏ hàng (${totalCartCount} sản phẩm)`}
               onClick={openCart}
-              className="flex h-10 items-center gap-2 bg-[#0B2419] px-3 text-[13px] font-semibold text-white transition-colors hover:bg-[#123A29] sm:px-4"
+              className="flex h-10 items-center gap-2 px-3 text-[13px] font-semibold normal-case transition-colors hover:bg-forest-mid sm:px-4"
             >
               <StorefrontIcon name="shopping_bag" className="h-5 w-5" />
               <span className="hidden sm:inline">Giỏ hàng</span>
-              <span className="flex h-5 min-w-5 items-center justify-center rounded-full bg-[#E8C75B] px-1 text-[10px] font-black text-[#071A12]">
+              <span className="flex h-5 min-w-5 items-center justify-center rounded-full bg-[#E8C75B] px-1 text-small font-black text-[#071A12]">
                 {totalCartCount}
               </span>
             </Button>

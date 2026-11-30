@@ -40,12 +40,12 @@ export function CheckoutSummary({
         <div className="border-b border-[#E8E9E3] bg-[#FFFDF5] px-5 py-4">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-[#687069]">
+              <p className="text-small font-bold uppercase tracking-[0.18em] text-[#687069]">
                 Sản phẩm đã chọn
               </p>
               <h2 className="font-serif text-xl">Giỏ hàng</h2>
             </div>
-            <span className="rounded-full bg-[#0B2419] px-2.5 py-1 text-[10px] font-bold text-[#E8C75B]">
+            <span className="rounded-full bg-forest-deep px-2.5 py-1 text-small font-bold text-[#E8C75B]">
               {cartItems.length} dòng
             </span>
           </div>
@@ -93,14 +93,14 @@ export function CheckoutSummary({
                       className="h-full w-full object-cover"
                     />
                   ) : (
-                    <span className="flex h-full items-center justify-center text-center text-[9px] text-[#687069]">
+                    <span className="flex h-full items-center justify-center text-center text-small text-[#687069]">
                       Chưa có ảnh
                     </span>
                   )}
                 </div>
                 <div className="min-w-0">
                   <p className="line-clamp-2 text-sm font-semibold">{item.name}</p>
-                  <p className="mt-1 text-[10px] uppercase tracking-wide text-[#687069]">
+                  <p className="mt-1 text-small uppercase tracking-wide text-[#687069]">
                     SKU {item.sku || '—'} · x{item.quantity}
                   </p>
                   <p className="mt-1 text-xs text-[#687069]">{money(item.price)} / sản phẩm</p>
@@ -126,7 +126,7 @@ export function CheckoutSummary({
       >
         <div className="flex items-center justify-between">
           <div>
-            <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-[#687069]">
+            <p className="text-small font-bold uppercase tracking-[0.18em] text-[#687069]">
               Tổng thanh toán
             </p>
             <h2 className="font-serif text-xl">Báo giá đơn hàng</h2>
@@ -165,18 +165,18 @@ export function CheckoutSummary({
                     <span className="font-semibold">{item.product_name}</span>
                     <span className="shrink-0">{money(item.line_total)}</span>
                   </div>
-                  <p className="mt-1 text-[10px] text-[#687069]">
+                  <p className="mt-1 text-small text-[#687069]">
                     SKU {item.sku || '—'} · x{item.quantity}
                   </p>
                 </div>
               ))}
             </div>
             <Button
-              variant="storefront"
+              variant="filled"
               type="button"
               disabled={orderSubmitting || quoteLoading || isCartBusy || Boolean(uncertainOrder)}
               onClick={onConfirm}
-              className="mt-5 flex w-full items-center justify-center gap-2 px-5 py-3.5 tracking-[0.16em] transition hover:bg-[#1B5038] disabled:opacity-40"
+              className="mt-5 flex w-full items-center justify-center gap-2 px-5 py-3.5 tracking-[0.16em] transition hover:bg-forest-light disabled:opacity-40"
             >
               <span>
                 {orderSubmitting

@@ -55,7 +55,7 @@ export const CartDrawer: React.FC = () => {
                   Giỏ hàng của bạn
                 </h2>
               </div>
-              <p className="mt-1 text-[10px] font-bold uppercase tracking-[0.18em] text-[#687069]">
+              <p className="mt-1 text-small font-bold uppercase tracking-[0.18em] text-[#687069]">
                 {itemCount} sản phẩm · lưu trên tài khoản FIDO
               </p>
             </div>
@@ -78,10 +78,10 @@ export const CartDrawer: React.FC = () => {
               <StorefrontIcon name="verified_user" className="h-5 w-5 text-[18px]" />
             </span>
             <div>
-              <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-[#E8C75B]">
+              <p className="text-small font-bold uppercase tracking-[0.18em] text-[#E8C75B]">
                 Lựa chọn của bạn
               </p>
-              <p className="mt-0.5 text-xs text-white/70">
+              <p className="mt-0.5 text-xs text-on-dark-muted">
                 Kiểm tra sản phẩm trước khi tiếp tục đặt hàng.
               </p>
             </div>
@@ -131,7 +131,7 @@ export const CartDrawer: React.FC = () => {
                 Chọn sản phẩm từ danh mục để thêm vào giỏ hàng.
               </p>
               <Button
-                variant="storefront"
+                variant="filled"
                 type="button"
                 onClick={() => {
                   close();
@@ -154,7 +154,7 @@ export const CartDrawer: React.FC = () => {
                         src={item.imageUrl}
                       />
                     ) : (
-                      <span className="flex h-full items-center justify-center px-2 text-center text-[10px] text-[#606863]">
+                      <span className="flex h-full items-center justify-center px-2 text-center text-small text-[#606863]">
                         Chưa có ảnh
                       </span>
                     )}
@@ -164,7 +164,7 @@ export const CartDrawer: React.FC = () => {
                     <div>
                       <div className="flex items-start justify-between gap-2">
                         <div className="min-w-0">
-                          <p className="text-[10px] font-bold uppercase tracking-wider text-[#687069]">
+                          <p className="text-small font-bold uppercase tracking-wider text-[#687069]">
                             Sản phẩm
                           </p>
                           <h3 className="mt-0.5 line-clamp-2 font-serif text-[16px] leading-5 text-[#0B2419]">
@@ -226,7 +226,7 @@ export const CartDrawer: React.FC = () => {
                             : 'Không đủ tồn kho. Hãy giảm số lượng hoặc xóa sản phẩm.'}
                         </p>
                       )}
-                      <div className="mt-2 flex flex-wrap gap-1.5 text-[10px] font-semibold uppercase tracking-wide text-[#424844]">
+                      <div className="mt-2 flex flex-wrap gap-1.5 text-small font-semibold uppercase tracking-wide text-[#424844]">
                         {item.sku && (
                           <span className="border border-[#D9DDD6] bg-white px-2 py-1">
                             SKU {item.sku}
@@ -262,17 +262,17 @@ export const CartDrawer: React.FC = () => {
                         </Button>
                       </div>
                       <div className="min-w-0 max-w-full text-right">
-                        <p className="text-[10px] text-[#687069]">
+                        <p className="text-small text-[#687069]">
                           {item.price.toLocaleString('vi-VN')}₫ / sản phẩm
                         </p>
                         <p className="mt-0.5 font-serif text-lg font-bold text-[#0B2419]">
                           {item.lineTotal.toLocaleString('vi-VN')}₫
                         </p>
-                        <p className="mt-1 text-[10px] text-[#687069]">
+                        <p className="mt-1 text-small text-[#687069]">
                           Tồn khả dụng: {item.availableQuantity}
                         </p>
                         {item.quantity > item.availableQuantity && (
-                          <p className="mt-1 text-[10px] text-amber-800">
+                          <p className="mt-1 text-small text-amber-800">
                             Số lượng hiện tại vượt tồn khả dụng; hãy giảm số lượng để tiếp tục.
                           </p>
                         )}
@@ -313,7 +313,7 @@ export const CartDrawer: React.FC = () => {
             </span>
           </div>
           <Button
-            variant="storefront"
+            variant="filled"
             type="button"
             disabled={cartItems.length === 0 || unavailable || isCartBusy || Boolean(cartError)}
             onClick={handleCheckout}
@@ -329,7 +329,7 @@ export const CartDrawer: React.FC = () => {
               close();
               navigate('/products');
             }}
-            className="mt-2 w-full py-2 text-[11px] font-bold uppercase tracking-wider text-[#606863] transition hover:text-[#0B2419]"
+            className="mt-2 w-full py-2 text-small font-bold uppercase tracking-wider text-[#606863] transition hover:text-[#0B2419]"
           >
             Tiếp tục mua sắm
           </Button>

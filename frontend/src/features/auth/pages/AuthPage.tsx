@@ -33,7 +33,9 @@ export const AuthPage: React.FC<AuthScreenProps> = ({ adminOnly = false }) => {
         className={`w-full max-w-md border px-6 py-8 shadow-xl sm:px-10 ${adminOnly ? 'border-white/10 bg-[#FFFDF5]' : 'border-[#0B2419]/10 bg-white'}`}
       >
         <div className="mb-6 text-center">
-          <p className="text-[11px] font-semibold uppercase tracking-[0.25em] text-[#0B2419]/60">
+          <p
+            className={`${adminOnly ? 'text-[11px]' : 'text-small'} font-semibold uppercase tracking-[0.25em] text-forest-deep/60`}
+          >
             {adminOnly ? 'Quản trị FIDO' : 'FIDO Fashion'}
           </p>
           <h1 className="mt-2 font-serif text-3xl font-bold">
@@ -122,7 +124,7 @@ export const AuthPage: React.FC<AuthScreenProps> = ({ adminOnly = false }) => {
             />
           </Label>
           <Button
-            variant="storefront"
+            variant="filled"
             type="submit"
             disabled={submitting}
             className="w-full py-3 tracking-widest disabled:opacity-50"

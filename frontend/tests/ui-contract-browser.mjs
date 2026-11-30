@@ -3,6 +3,7 @@ import { createServer } from 'vite';
 import { chromium } from 'playwright';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
+import { verifyReplacementRoutes } from './helpers/uiReplacementRoutes.mjs';
 
 const replacement = process.argv.includes('--replacement');
 const replacementDirectory = path.resolve('.browser-evidence/ui-replacement');
@@ -24,14 +25,24 @@ if (replacement) {
   let select = await readFile('tests/fixtures/shadcn/native-select.tsx.txt', 'utf8');
   select = select
     .replace('from "cn"', 'from "../../src/shared/utils/cn"')
-    .replace('  size = "default",', '  size = "default",\n  variant,')
+    // Preserve FIDO's native select geometry, arrow and numeric size prop.
+    .replace('  size = "default",', '  size,\n  variant,')
     .replace(
-      '{ size?: "sm" | "default" }',
-      '{ size?: "sm" | "default" } & VariantProps<typeof fieldVariants>',
+      'Omit<React.ComponentProps<"select">, "size"> & { size?: "sm" | "default" }',
+      'React.ComponentProps<"select"> & VariantProps<typeof fieldVariants>',
     )
     .replace(
-      '          className\n',
-      '          fieldVariants({ variant }),\n          className\n',
+      'className="group/native-select relative w-fit has-[select:disabled]:opacity-50"',
+      'style={{ display: "contents" }}',
+    )
+    .replace('        data-size={size}', '        size={size}')
+    .replace(
+      /className=\{cn\([\s\S]*?className\n        \)\}/,
+      'className={cn(fieldVariants({ variant }), className)}',
+    )
+    .replace(
+      '        data-slot="native-select-icon"',
+      '        data-slot="native-select-icon" style={{ display: "none" }}',
     );
   select =
     'import type { VariantProps } from "class-variance-authority"\n' +
@@ -41,33 +52,37 @@ if (replacement) {
   await writeFile(path.join(replacementDirectory, 'native-select.tsx'), select);
 }
 
-const server = await createServer({
-  server: { port: 5195, strictPort: true },
-  plugins: [
-    {
-      name: 'ui-contract-page',
-      enforce: 'pre',
-      resolveId(source) {
-        if (!replacement) return;
-        for (const name of ['button', 'native-select']) {
-          if (source.endsWith('/shared/ui/' + name))
-            return path.join(replacementDirectory, name + '.tsx');
-        }
+const createUiServer = (replacePrimitives, port) =>
+  createServer({
+    server: { port, strictPort: true },
+    plugins: [
+      {
+        name: 'ui-contract-page',
+        enforce: 'pre',
+        async resolveId(source, importer) {
+          if (!replacePrimitives || !/(?:^|\/)(button|native-select)(?:\.tsx)?$/.test(source))
+            return;
+          const resolved = await this.resolve(source, importer, { skipSelf: true });
+          for (const name of ['button', 'native-select']) {
+            if (resolved?.id === path.resolve('src/shared/ui', name + '.tsx'))
+              return path.join(replacementDirectory, name + '.tsx');
+          }
+        },
+        configureServer(server) {
+          server.middlewares.use('/__ui-contract', async (_request, response) => {
+            response.setHeader('Content-Type', 'text/html');
+            response.end(
+              await server.transformIndexHtml(
+                '/__ui-contract',
+                '<!doctype html><html lang="vi"><body><div id="root"></div><script type="module">import {createElement} from "react";import {createRoot} from "react-dom/client";import {ContractForm} from "/tests/ui-contract.tsx";createRoot(document.getElementById("root")).render(createElement("main",null,createElement(ContractForm,{theme:"admin"}),createElement(ContractForm,{theme:"storefront"})));</script></body></html>',
+              ),
+            );
+          });
+        },
       },
-      configureServer(server) {
-        server.middlewares.use('/__ui-contract', async (_request, response) => {
-          response.setHeader('Content-Type', 'text/html');
-          response.end(
-            await server.transformIndexHtml(
-              '/__ui-contract',
-              '<!doctype html><html lang="vi"><body><div id="root"></div><script type="module">import {createElement} from "react";import {createRoot} from "react-dom/client";import {ContractForm} from "/tests/ui-contract.tsx";createRoot(document.getElementById("root")).render(createElement("main",null,createElement(ContractForm,{theme:"admin"}),createElement(ContractForm,{theme:"storefront"})));</script></body></html>',
-            ),
-          );
-        });
-      },
-    },
-  ],
-});
+    ],
+  });
+const server = await createUiServer(replacement, 5195);
 await server.listen();
 const browser = await chromium.launch({
   executablePath: process.env.CHROMIUM_EXECUTABLE_PATH,
@@ -83,7 +98,14 @@ try {
     await region.getByLabel('Tên', { exact: true }).fill('FIDO');
     await region.getByLabel('Lựa chọn', { exact: true }).selectOption('two');
     await region.getByRole('checkbox').check();
-    await region.getByRole('button', { name: 'Gửi', exact: true }).click();
+    const submit = region.getByRole('button', { name: 'Gửi', exact: true });
+    const select = region.getByLabel('Lựa chọn', { exact: true });
+    assert.equal(await submit.getAttribute('data-size'), replacement ? 'default' : null);
+    assert.equal(
+      (await select.locator('..').getAttribute('data-slot')) === 'native-select-wrapper',
+      replacement,
+    );
+    await submit.press('Enter');
     await region.getByLabel('Kết quả').filter({ hasText: 'FIDO/two/true' }).waitFor();
     assert.equal(
       await region.getByRole('button', { name: 'Vô hiệu hóa', exact: true }).isDisabled(),
@@ -93,7 +115,9 @@ try {
       await region.getByRole('link', { name: 'Liên kết', exact: true }).getAttribute('href'),
       '#destination',
     );
-    await region.getByRole('button', { name: 'Focus tên', exact: true }).click();
+    const focusName = region.getByRole('button', { name: 'Focus tên', exact: true });
+    assert.equal(await focusName.getAttribute('data-variant'), 'outline');
+    await focusName.click();
     await region.getByLabel('Tên', { exact: true }).evaluate((element) => {
       if (element !== document.activeElement)
         throw new Error('forwarded Input ref must focus the native element');
@@ -126,6 +150,15 @@ try {
     assert.notEqual(await page.evaluate(() => document.body.style.overflow), 'hidden');
   }
   assert.deepEqual(errors, []);
+  if (replacement) {
+    const productionServer = await createUiServer(false, 5196);
+    try {
+      await productionServer.listen();
+      await verifyReplacementRoutes(browser, replacementDirectory);
+    } finally {
+      await productionServer.close();
+    }
+  }
   console.log(
     `UI contract PASS (${replacement ? 'actual shadcn Button/NativeSelect source with UI-only FIDO adaptation' : 'production primitives'}): fields/select/checkbox, implicit submit, disabled, Slot link, ref, dialog focus/Tab/Escape/busy/scroll in both themes.`,
   );

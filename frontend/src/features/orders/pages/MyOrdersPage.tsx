@@ -37,11 +37,11 @@ export const MyOrdersPage: React.FC = () => {
         <div className="mx-auto max-w-6xl px-4 py-9 sm:px-6 lg:px-8">
           <div className="flex flex-col justify-between gap-5 md:flex-row md:items-end">
             <div>
-              <p className="text-[10px] font-bold uppercase tracking-[0.22em] text-[#E8C75B]">
+              <p className="text-small font-bold uppercase tracking-[0.22em] text-[#E8C75B]">
                 My FIDO
               </p>
               <h1 className="mt-1 font-serif text-3xl sm:text-4xl">Đơn hàng của tôi</h1>
-              <p className="mt-2 text-sm text-white/60">
+              <p className="mt-2 text-sm text-on-dark-muted">
                 Theo dõi các đơn hàng thuộc tài khoản đang đăng nhập.
               </p>
             </div>
@@ -65,7 +65,7 @@ export const MyOrdersPage: React.FC = () => {
               type="button"
               aria-pressed={status === 'ALL'}
               onClick={() => changeStatus('ALL')}
-              className={`px-4 py-2 text-xs font-bold uppercase tracking-wider transition ${status === 'ALL' ? 'bg-[#0B2419] text-white' : 'bg-white text-[#606863] hover:text-[#0B2419]'}`}
+              className={`px-4 py-2 text-xs font-bold uppercase tracking-wider transition ${status === 'ALL' ? 'action-elevated bg-forest-deep text-white' : 'bg-white text-[#606863] hover:text-[#0B2419]'}`}
             >
               Tất cả
             </Button>
@@ -76,7 +76,7 @@ export const MyOrdersPage: React.FC = () => {
                 type="button"
                 aria-pressed={status === item}
                 onClick={() => changeStatus(item)}
-                className={`px-4 py-2 text-xs font-bold uppercase tracking-wider transition ${status === item ? 'bg-[#0B2419] text-white' : 'bg-white text-[#606863] hover:text-[#0B2419]'}`}
+                className={`px-4 py-2 text-xs font-bold uppercase tracking-wider transition ${status === item ? 'action-elevated bg-forest-deep text-white' : 'bg-white text-[#606863] hover:text-[#0B2419]'}`}
               >
                 {customerOrderLabels[item]}
               </Button>
@@ -122,7 +122,7 @@ export const MyOrdersPage: React.FC = () => {
                   <div className="flex flex-wrap items-center gap-3">
                     <span className="font-mono text-sm font-bold">{order.order_code}</span>
                     <span
-                      className={`px-2.5 py-1 text-[10px] font-bold uppercase tracking-wide ${statusClass[order.order_status]}`}
+                      className={`px-2.5 py-1 text-small font-bold uppercase tracking-wide ${statusClass[order.order_status]}`}
                     >
                       {customerOrderLabels[order.order_status]}
                     </span>
@@ -134,7 +134,7 @@ export const MyOrdersPage: React.FC = () => {
                 <div className="flex flex-col gap-5 px-5 py-5 sm:flex-row sm:items-center sm:justify-between">
                   <div className="grid gap-3 text-sm sm:grid-cols-2 sm:gap-x-10">
                     <div>
-                      <p className="text-[10px] font-bold uppercase tracking-wider text-[#687069]">
+                      <p className="text-small font-bold uppercase tracking-wider text-[#687069]">
                         Thanh toán
                       </p>
                       <p className="mt-1 font-semibold">
@@ -142,7 +142,7 @@ export const MyOrdersPage: React.FC = () => {
                       </p>
                     </div>
                     <div>
-                      <p className="text-[10px] font-bold uppercase tracking-wider text-[#687069]">
+                      <p className="text-small font-bold uppercase tracking-wider text-[#687069]">
                         Giá trị đơn
                       </p>
                       <p className="mt-1 font-serif text-xl font-bold">
@@ -154,7 +154,7 @@ export const MyOrdersPage: React.FC = () => {
                     variant="ghost"
                     type="button"
                     onClick={() => navigate(`/orders/${order.order_id}`)}
-                    className="flex items-center justify-center gap-2 border border-[#0B2419] px-4 py-2.5 text-xs font-bold uppercase tracking-wider transition hover:bg-[#0B2419] hover:text-white"
+                    className="flex items-center justify-center gap-2 border border-[#0B2419] px-4 py-2.5 text-xs font-bold uppercase tracking-wider action-elevated transition hover:bg-forest-deep hover:text-white"
                   >
                     <span>Chi tiết</span>
                     <StorefrontIcon

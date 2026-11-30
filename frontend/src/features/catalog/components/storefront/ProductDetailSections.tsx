@@ -102,7 +102,7 @@ export const ProductSpecsSection: React.FC<{
     <div className="grid grid-cols-2 gap-px overflow-hidden border border-[#E8E9E3] bg-[#E8E9E3] sm:grid-cols-3 lg:grid-cols-4">
       {items.map((item) => (
         <div key={item.label} className="bg-[#FFFDF5] p-4">
-          <p className="text-[9px] font-bold uppercase tracking-[0.18em] text-[#687069]">
+          <p className="text-small font-bold uppercase tracking-[0.18em] text-[#687069]">
             {item.label}
           </p>
           <p className="mt-1 break-words text-sm font-semibold text-[#0B2419]">{item.value}</p>
@@ -139,7 +139,7 @@ export const ProductPurchasePanel: React.FC<{
   return (
     <aside className="flex min-w-0 flex-col gap-6 lg:col-span-5 xl:col-span-4">
       <div className="space-y-4 border-b border-[#E8E9E3] pb-6">
-        <p className="text-[10px] font-bold uppercase tracking-[0.22em] text-[#1B5038]">
+        <p className="text-small font-bold uppercase tracking-[0.22em] text-[#1B5038]">
           FIDO / CATALOG
         </p>
         <h1 className="font-serif text-3xl leading-tight sm:text-4xl">{displayName}</h1>
@@ -206,7 +206,7 @@ export const ProductPurchasePanel: React.FC<{
             </Button>
           </div>
           <Button
-            variant="storefront"
+            variant="filled"
             type="button"
             disabled={!canPurchase}
             onClick={onAddToCart}
@@ -243,7 +243,7 @@ export const ProductRecommendationsSection: React.FC<{
       <div className="mx-auto max-w-7xl px-4 py-12 sm:px-8 lg:px-14">
         <div className="mb-6 flex items-end justify-between gap-4">
           <div>
-            <p className="text-[10px] font-bold uppercase tracking-[0.22em] text-[#1B5038]">
+            <p className="text-small font-bold uppercase tracking-[0.22em] text-[#1B5038]">
               Có thể bạn quan tâm
             </p>
             <h2 className="mt-1 font-serif text-3xl">Sản phẩm khác</h2>

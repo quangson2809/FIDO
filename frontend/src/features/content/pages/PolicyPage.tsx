@@ -61,7 +61,7 @@ export const PolicyPage: React.FC = () => {
             Trang chủ
           </Button>
           <Button
-            variant="storefront"
+            variant="filled"
             type="button"
             onClick={() => navigate('/orders')}
             className="px-4 py-2"

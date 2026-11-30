@@ -125,13 +125,13 @@ main > * {
   animation: fido-visual-enter 420ms var(--ease-emphasized) both;
 }
 
-button[class*='bg-[#0B2419]'],
-a[class*='bg-[#0B2419]'] {
+button.action-elevated,
+a.action-elevated {
   box-shadow: var(--shadow-sm);
 }
 
-button[class*='bg-[#0B2419]']:not(:disabled):hover,
-a[class*='bg-[#0B2419]']:hover {
+button.action-elevated:not(:disabled):hover,
+a.action-elevated:hover {
   box-shadow: var(--shadow-md);
   filter: saturate(1.04) brightness(1.03);
   transform: translateY(-1px);
@@ -447,12 +447,10 @@ a:hover > .material-symbols-outlined {
 .storefront button {
   min-width: 44px;
 }
-.storefront [class*='text-[9px]'],
-.storefront [class*='text-[10px]'],
-.storefront [class*='text-[11px]'] {
+.storefront .text-small {
   font-size: 12px;
 }
-.storefront [class*='text-white/'] {
+.storefront .text-on-dark-muted {
   color: rgb(255 255 255 / 80%);
 }
 .storefront :is(input, select, textarea) {

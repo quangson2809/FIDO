@@ -159,13 +159,13 @@ export const HomePage: React.FC = () => {
         </div>
         <div className="relative mx-auto grid max-w-7xl grid-cols-1 items-center gap-6 px-4 py-8 sm:px-8 lg:grid-cols-[minmax(0,1fr)_minmax(320px,440px)] lg:gap-14 lg:px-14 lg:py-12">
           <div className="max-w-2xl">
-            <span className="text-[10px] font-bold uppercase tracking-[0.28em] text-[#E8C75B]">
+            <span className="text-small font-bold uppercase tracking-[0.28em] text-[#E8C75B]">
               Câu chuyện FIDO
             </span>
             <h2 className="mt-3 font-serif text-3xl leading-tight sm:text-4xl">
               Tối giản trong hình thức. Rõ ràng trong từng lựa chọn.
             </h2>
-            <p className="mt-4 max-w-xl text-sm leading-7 text-white/80">
+            <p className="mt-4 max-w-xl text-sm leading-7 text-on-dark-muted">
               Khám phá những thiết kế FIDO trong một không gian tinh gọn, nơi hình ảnh, phom dáng,
               màu sắc và trải nghiệm lựa chọn sản phẩm được đặt ở trung tâm.
             </p>
@@ -184,7 +184,7 @@ export const HomePage: React.FC = () => {
               alt="Minh họa phối trang phục xanh, trung tính và vàng theo phong cách FIDO"
               className="aspect-[9/6.5] h-auto w-full object-cover"
             />
-            <figcaption className="bg-[#123A29] px-4 py-3 text-[11px] leading-5 text-white/85">
+            <figcaption className="bg-[#123A29] px-4 py-3 text-small leading-5 text-on-dark-muted">
               Minh họa phong cách, không phải hình ảnh sản phẩm đang bán.
             </figcaption>
           </figure>

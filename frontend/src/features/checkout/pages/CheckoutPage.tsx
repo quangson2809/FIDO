@@ -63,17 +63,17 @@ export const CheckoutPage: React.FC = () => {
 
       <section className="border-b border-[#E8E9E3] bg-[#071A12] text-white">
         <div className="mx-auto max-w-7xl px-4 py-8 sm:px-8 lg:px-14">
-          <p className="text-[10px] font-bold uppercase tracking-[0.24em] text-[#E8C75B]">
+          <p className="text-small font-bold uppercase tracking-[0.24em] text-[#E8C75B]">
             Đặt hàng FIDO
           </p>
           <div className="mt-2 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
             <div>
               <h1 className="font-serif text-3xl sm:text-4xl">Xác nhận thông tin nhận hàng</h1>
-              <p className="mt-2 max-w-2xl text-sm leading-6 text-white/65">
+              <p className="mt-2 max-w-2xl text-sm leading-6 text-on-dark-muted">
                 Kiểm tra địa chỉ và tổng tiền trước khi xác nhận đặt hàng.
               </p>
             </div>
-            <div className="flex items-center gap-2 text-[10px] font-bold uppercase tracking-wider text-white/60">
+            <div className="flex items-center gap-2 text-small font-bold uppercase tracking-wider text-on-dark-muted">
               <span className="flex h-7 w-7 items-center justify-center rounded-full bg-[#E8C75B] text-[#071A12]">
                 1
               </span>
@@ -113,7 +113,7 @@ export const CheckoutPage: React.FC = () => {
                 <StorefrontIcon name="price_check" className="h-5 w-5 text-[20px]" />
               </span>
               <div>
-                <p className="text-[10px] font-bold uppercase tracking-wider text-[#687069]">
+                <p className="text-small font-bold uppercase tracking-wider text-[#687069]">
                   Ưu đãi & tổng tiền
                 </p>
                 <h2 className="font-serif text-xl">Ưu đãi cho đơn hàng</h2>
@@ -154,7 +154,7 @@ export const CheckoutPage: React.FC = () => {
               )}
             </div>
             <Button
-              variant="storefront"
+              variant="filled"
               type="button"
               disabled={
                 cartItems.length === 0 ||

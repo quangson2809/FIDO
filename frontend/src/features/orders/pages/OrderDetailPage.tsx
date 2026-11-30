@@ -89,11 +89,11 @@ function OrderDetail({ orderId }: { orderId: string }) {
         <div className="mx-auto max-w-6xl px-4 py-8 sm:px-8">
           <div className="flex flex-col justify-between gap-4 md:flex-row md:items-end">
             <div>
-              <p className="text-[10px] font-bold uppercase tracking-[0.22em] text-[#E8C75B]">
+              <p className="text-small font-bold uppercase tracking-[0.22em] text-[#E8C75B]">
                 Chi tiết đơn
               </p>
               <h1 className="mt-1 font-serif text-3xl sm:text-4xl">{order.order_code}</h1>
-              <p className="mt-2 text-sm text-white/55">
+              <p className="mt-2 text-sm text-on-dark-muted">
                 Tạo lúc {formatVietnamDateTime(order.created_at)}
               </p>
               <p className="mt-2 text-sm font-semibold">
@@ -106,7 +106,7 @@ function OrderDetail({ orderId }: { orderId: string }) {
                 type="button"
                 disabled={cancelling}
                 onClick={() => setCancelOpen(true)}
-                className="border border-white/40 px-4 py-3 text-sm font-semibold disabled:opacity-50"
+                className="border border-white/40 px-4 py-3 text-sm font-semibold normal-case disabled:opacity-50"
               >
                 Hủy đơn hàng
               </Button>
@@ -131,7 +131,7 @@ function OrderDetail({ orderId }: { orderId: string }) {
         <section className="overflow-hidden border border-[#E8E9E3] bg-white shadow-sm">
           <div className="flex items-center justify-between border-b border-[#E8E9E3] bg-[#FAF9F5] px-5 py-4 sm:px-6">
             <div>
-              <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-[#687069]">
+              <p className="text-small font-bold uppercase tracking-[0.18em] text-[#687069]">
                 Sản phẩm
               </p>
               <h2 className="font-serif text-xl">Sản phẩm trong đơn</h2>
@@ -151,7 +151,7 @@ function OrderDetail({ orderId }: { orderId: string }) {
                         className="h-full w-full object-cover"
                       />
                     ) : (
-                      <span className="flex h-full items-center justify-center px-2 text-center text-[10px] text-[#606863]">
+                      <span className="flex h-full items-center justify-center px-2 text-center text-small text-[#606863]">
                         Không có ảnh hiện tại
                       </span>
                     )}
@@ -160,7 +160,7 @@ function OrderDetail({ orderId }: { orderId: string }) {
                     <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-start">
                       <div>
                         <h3 className="font-serif text-lg">{item.product_name}</h3>
-                        <p className="mt-1 text-[10px] font-bold uppercase tracking-wider text-[#687069]">
+                        <p className="mt-1 text-small font-bold uppercase tracking-wider text-[#687069]">
                           SKU {item.sku ?? '—'} · Số lượng {item.quantity}
                         </p>
                       </div>
@@ -183,7 +183,7 @@ function OrderDetail({ orderId }: { orderId: string }) {
           <section className="border border-[#E8E9E3] bg-white p-6 shadow-sm">
             <div className="flex items-center justify-between gap-3 border-b border-[#E8E9E3] pb-4">
               <div>
-                <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-[#687069]">
+                <p className="text-small font-bold uppercase tracking-[0.18em] text-[#687069]">
                   Nhận hàng
                 </p>
                 <h2 className="font-serif text-xl">Thông tin người nhận</h2>
@@ -192,19 +192,19 @@ function OrderDetail({ orderId }: { orderId: string }) {
 
             <dl className="mt-5 grid gap-4 text-sm sm:grid-cols-2">
               <div className="border border-[#E8E9E3] bg-[#FFFDF5] p-4">
-                <dt className="text-[10px] font-bold uppercase tracking-wider text-[#687069]">
+                <dt className="text-small font-bold uppercase tracking-wider text-[#687069]">
                   Điện thoại
                 </dt>
                 <dd className="mt-1 font-semibold">{order.recipient.phone}</dd>
               </div>
               <div className="border border-[#E8E9E3] bg-[#FFFDF5] p-4">
-                <dt className="text-[10px] font-bold uppercase tracking-wider text-[#687069]">
+                <dt className="text-small font-bold uppercase tracking-wider text-[#687069]">
                   Email
                 </dt>
                 <dd className="mt-1 break-all font-semibold">{order.recipient.email ?? '—'}</dd>
               </div>
               <div className="border border-[#E8E9E3] bg-[#FFFDF5] p-4 sm:col-span-2">
-                <dt className="text-[10px] font-bold uppercase tracking-wider text-[#687069]">
+                <dt className="text-small font-bold uppercase tracking-wider text-[#687069]">
                   Địa chỉ
                 </dt>
                 <dd className="mt-1 leading-6 font-semibold">{order.recipient.address}</dd>
@@ -213,11 +213,11 @@ function OrderDetail({ orderId }: { orderId: string }) {
           </section>
 
           <aside className="border border-[#E8E9E3] bg-[#071A12] p-6 text-white shadow-sm">
-            <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-[#E8C75B]">
+            <p className="text-small font-bold uppercase tracking-[0.18em] text-[#E8C75B]">
               Thanh toán COD
             </p>
             <h2 className="mt-1 font-serif text-xl">Thanh toán</h2>
-            <dl className="mt-5 space-y-3 text-sm text-white/75">
+            <dl className="mt-5 space-y-3 text-sm text-on-dark-muted">
               <div className="flex justify-between">
                 <dt>Tạm tính</dt>
                 <dd className="text-white">{order.subtotal.toLocaleString('vi-VN')}₫</dd>
@@ -263,11 +263,11 @@ function OrderDetail({ orderId }: { orderId: string }) {
                 Giữ đơn hàng
               </Button>
               <Button
-                variant="ghost"
+                variant="filled"
                 type="button"
                 disabled={cancelling}
                 onClick={() => void cancelOrder()}
-                className="bg-[#0B2419] px-4 py-3 text-sm font-semibold text-white disabled:opacity-50"
+                className="px-4 py-3 text-sm font-semibold normal-case disabled:opacity-50"
               >
                 {cancelling ? 'Đang hủy...' : 'Xác nhận hủy'}
               </Button>

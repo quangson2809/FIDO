@@ -172,7 +172,7 @@ export const AdminContentPage: React.FC<{
                   onClick={() => {
                     if (!saving && canDiscard()) selectPage(page);
                   }}
-                  className={`w-full px-3 py-2 text-left text-sm ${selectedId === page.page_id ? 'bg-[#0B2419] text-white' : 'hover:bg-[#F5F6F2]'}`}
+                  className={`w-full px-3 py-2 text-left text-sm ${selectedId === page.page_id ? 'action-elevated bg-forest-deep text-white' : 'hover:bg-[#F5F6F2]'}`}
                 >
                   <span className="block font-semibold">{page.title}</span>
                   <span className="block font-mono text-[10px] opacity-70">{page.page_code}</span>

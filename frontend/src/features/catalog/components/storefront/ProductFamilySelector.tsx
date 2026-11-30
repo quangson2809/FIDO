@@ -23,7 +23,7 @@ export const ProductFamilySelector: React.FC<{
       aria-label="Lựa chọn màu sắc và kích thước"
       className="space-y-4 border-y border-[#E8E9E3] py-5"
     >
-      <h2 className="text-[11px] font-bold uppercase tracking-[0.16em]">Chọn mẫu sản phẩm</h2>
+      <h2 className="text-small font-bold uppercase tracking-[0.16em]">Chọn mẫu sản phẩm</h2>
       {axes.map((axis) => (
         <fieldset key={axis.attribute_id} className="space-y-2">
           <legend className="text-xs font-bold uppercase tracking-[0.12em]">{axis.name}</legend>
@@ -47,7 +47,7 @@ export const ProductFamilySelector: React.FC<{
                   className={
                     'min-h-11 border px-4 py-2 text-sm font-medium transition disabled:cursor-not-allowed disabled:opacity-40 ' +
                     (selection[axis.attribute_id] === option.attribute_value_id
-                      ? 'border-[#0B2419] bg-[#0B2419] text-white'
+                      ? 'action-elevated border-forest-deep bg-forest-deep text-white'
                       : 'border-[#D9DDD6] bg-white hover:border-[#0B2419]')
                   }
                 >

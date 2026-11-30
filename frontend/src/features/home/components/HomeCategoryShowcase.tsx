@@ -41,7 +41,7 @@ export function HomeCategoryShowcase({ category, index, onOpenProduct }: Showcas
     >
       <Link
         to={categoryUrl}
-        className={`group flex min-w-0 flex-col overflow-hidden rounded-xl border border-[#DFE3DA] sm:min-h-52 sm:flex-row ${dark ? 'bg-[#0B2419] text-white sm:flex-row-reverse' : 'bg-[#F2F1E9] text-[#0B2419]'}`}
+        className={`group flex min-w-0 flex-col overflow-hidden rounded-xl border border-[#DFE3DA] sm:min-h-52 sm:flex-row ${dark ? 'bg-forest-deep text-white sm:flex-row-reverse' : 'bg-[#F2F1E9] text-[#0B2419]'}`}
       >
         <div
           className={`flex min-w-0 flex-1 flex-col justify-center gap-3 px-5 py-6 sm:px-8 lg:px-10 ${dark ? 'sm:text-right' : ''}`}
@@ -53,7 +53,7 @@ export function HomeCategoryShowcase({ category, index, onOpenProduct }: Showcas
           </span>
           <h3 className="font-serif text-3xl leading-tight sm:text-4xl">{category.name}</h3>
           <p
-            className={`max-w-lg text-sm leading-6 ${dark ? 'text-white/80 sm:ml-auto' : 'text-[#4C5950]'}`}
+            className={`max-w-lg text-sm leading-6 ${dark ? 'text-on-dark-muted sm:ml-auto' : 'text-[#4C5950]'}`}
           >
             Khám phá trang phục thuộc danh mục {category.name}.
           </p>
