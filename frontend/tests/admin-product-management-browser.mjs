@@ -544,6 +544,23 @@ try {
   await page.getByText('250.000₫', { exact: true }).waitFor();
   assert.deepEqual(requests.filter((item) => item.method === 'PATCH' && item.path === '/admin/products/101').at(-1)?.body, { selling_price: 250000 });
 
+  const legacyDescription = '<section class="product-info-new"><h4>Vải <strong>bền</strong></h4>'
+    + '<figure><img src="/images/about/palette.svg" alt="Ảnh cũ"><figcaption>Mẫu vải</figcaption></figure>'
+    + '<p><small>Chi tiết cũ</small><br>Dòng tiếp theo</p></section>';
+  products.get(101).description = legacyDescription;
+  await page.goto('http://localhost:5182/admin/products/101?edit=1');
+  await descriptionEditor.locator('section.product-info-new figure img[src]').waitFor({ state: 'attached' });
+  await descriptionEditor.press('Control+End');
+  await page.keyboard.insertText(' thêm');
+  await descriptionEditor.getByText(/Dòng tiếp theo thêm/).waitFor();
+  await page.getByRole('button', { name: 'Hoàn tác', exact: true }).click();
+  await descriptionEditor.getByText(/Dòng tiếp theo thêm/).waitFor({ state: 'detached' });
+  await page.getByLabel('Giá bán (VND)').fill('251000');
+  await page.getByRole('button', { name: 'Lưu', exact: true }).click();
+  await page.getByText('251.000₫', { exact: true }).waitFor();
+  assert.deepEqual(requests.filter((item) => item.method === 'PATCH' && item.path === '/admin/products/101').at(-1)?.body, { selling_price: 251000 });
+  assert.equal(products.get(101).description, legacyDescription);
+
   await page.getByRole('button', { name: 'Chỉnh sửa', exact: true }).click();
   await page.getByLabel('Giá trị thuộc tính MATERIAL').selectOption('122');
   await page.getByRole('button', { name: 'Lưu', exact: true }).click();

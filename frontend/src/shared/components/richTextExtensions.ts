@@ -78,6 +78,8 @@ const legacyImage = Node.create({
 export const richTextExtensions = [
   StarterKit.configure({
     heading: { levels: [2, 3, 4, 5] },
+    // A synthetic trailing paragraph would mark a legacy block as changed on undo.
+    trailingNode: false,
     link: {
       autolink: false,
       linkOnPaste: false,
