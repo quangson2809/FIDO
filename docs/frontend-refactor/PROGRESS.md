@@ -159,3 +159,24 @@ Baseline của đợt này là `12ac518e`. [Frontend verification #606](https://
 - Visual production tại 375, 768 và 1440 px cho ba route tạo, đọc admin và đọc storefront. Sáu cặp ở hai trang đọc trùng pixel. Ba cặp form tạo thay đổi theo chiều cao và vùng điều khiển của editor. Cả chín capture giữ chiều rộng viewport. Ảnh và kết quả nằm tại `editor-baseline/`, `editor-candidate/` và `visual-comparison.log`. Bài browser có ảnh editor đã định dạng và kiểm tra trên mobile.
 - Mốc visual `fb10dfdc` ghi nhận vùng editor mới đã xem trên ba viewport và bộ ảnh trang chủ được duyệt ở đợt trước. Workflow vẫn đối chiếu đủ route, state và viewport. CI backend chạy trên nhánh này để thực thi kiểm thử POST/PATCH thật qua MySQL.
 - Ca rà soát HTML cũ cho thấy Tiptap thêm đoạn rỗng sau một `section` ở cuối tài liệu. Đã tắt `TrailingNode`. Bài browser lưu giá sau khi sửa rồi undo mô tả chứa ảnh và chú thích. PATCH bỏ qua trường mô tả và dữ liệu gốc giữ nguyên. Form tạo khớp từng pixel với mốc editor ở cả ba viewport sau bản sửa. Xem `undo-regression.log`, `legacy-editor.log` và `after-undo-fix/comparison.json` trong thư mục bằng chứng.
+- Bài kiểm tra toolbar bổ sung xác nhận trạng thái nút, đánh dấu và bỏ định dạng, kiểu đoạn, hai loại danh sách, trích dẫn, mã, bốn kiểu căn lề, thụt lề, màu chữ, nền và phông. Xem `editor-toolbar.log`. Bài thay editor kiểm tra dấu hiệu DOM của implementation thay thế trên cả hai form và xác nhận payload HTML đi qua ranh giới component.
+
+#### Thời gian tải đo trên trình duyệt
+
+Chromium 156 ở viewport 390 px, cache lạnh, mạng mô phỏng 1,6 Mbit/s và độ trễ 60 ms. Build production `d4e34733` và `d60ec9e7` dùng cùng fixture HTTP, chạy luân phiên bảy lượt mỗi route và mỗi bản. Số liệu là trung vị. Mốc sẵn sàng nhập được ghi khi trường xuất hiện trong DOM. Đây là phép đo local với fixture, thời gian thực tế phụ thuộc thiết bị, mạng và dữ liệu.
+
+| Mốc | Trước | Sau |
+|---|---:|---:|
+| Trang chi tiết storefront hiện mô tả | 1.460 ms | 1.453 ms |
+| Trang chi tiết quản trị hiện tiêu đề | 1.538 ms | 1.646 ms |
+| Từ bấm Chỉnh sửa đến khi trường mô tả hiện | 7 ms | 811 ms |
+| Từ mở trang tạo đến khi trường mô tả hiện | 1.506 ms | 2.392 ms |
+
+Trong cả bảy lượt, storefront và chế độ đọc chi tiết quản trị chỉ tải các chunk cần cho phần đọc. Chunk editor tải khi mở form tạo hoặc bấm Chỉnh sửa. Xem `load-performance.json` để kiểm tra từng lượt, khoảng dao động và số byte tải thực tế.
+
+#### CI và phạm vi kiểm chứng
+
+- [Frontend verification #612](https://github.com/quangson2809/FIDO/actions/runs/46394363509) **PASS** trên `d60ec9e75adc75fa72873b04969347ef1d9a18b3`. Ba job thành công, gồm lint/typecheck/build, smoke tests, Playwright theo `[product-create-focus]`, UI contract/replacement, ca lỗi của bộ so sánh và đối chiếu đủ 129 cặp visual production.
+- [Backend verification #1004](https://github.com/quangson2809/FIDO/actions/runs/46394363572) **PASS** trên cùng SHA. Job Backend MySQL chạy nhóm test kiến trúc, tạo sản phẩm, tồn đầu kỳ và HTTP POST/PATCH mô tả. Job `backend-runtime` có điều kiện dành cho nhánh khác và được GitHub đánh dấu bỏ qua.
+- [Ảnh kiểm thử browser](https://github.com/quangson2809/FIDO/actions/runs/46394363509/artifacts/15364689272) gồm `admin-rich-text-editor.png`. [Artifact UI và visual](https://github.com/quangson2809/FIDO/actions/runs/46394363509/artifacts/15365609537) gồm ảnh, manifest và báo cáo so sánh cho route/state. `ci-verification.json` lưu lần xác nhận SHA và trạng thái từ GitHub.
+- Phạm vi dữ liệu cũ được kiểm chứng bằng fixture văn bản thuần, HTML lồng nhau và HTML chứa ảnh/chú thích. Renderer HTML chạy trong trình duyệt của SPA. Kiểm thử render Node xác nhận văn bản thuần và khung nội dung HTML. Commit ghi nhận kết quả này chỉ thay đổi `PROGRESS.md`, với source và workflow cùng nội dung tại SHA đã qua CI.
