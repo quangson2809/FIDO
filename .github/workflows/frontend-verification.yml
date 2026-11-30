@@ -192,13 +192,16 @@ jobs:
         run: |
           npm run test:ui
           npm run test:ui-replacement
-      - name: Capture baseline routes and states
+      - name: Capture baseline routes
         working-directory: frontend
         env:
           VISUAL_APP_ROOT: ${{ github.workspace }}/.visual-baseline/frontend
-        run: |
-          VISUAL_PHASE=baseline-routes npm run test:visual
-          VISUAL_PHASE=baseline-states npm run test:visual -- --states
+        run: VISUAL_PHASE=baseline-routes npm run test:visual
+      - name: Capture baseline states
+        working-directory: frontend
+        env:
+          VISUAL_APP_ROOT: ${{ github.workspace }}/.visual-baseline/frontend
+        run: VISUAL_PHASE=baseline-states npm run test:visual -- --states
       - name: Capture candidate routes and states
         working-directory: frontend
         run: |

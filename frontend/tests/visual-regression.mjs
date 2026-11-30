@@ -1,7 +1,9 @@
 import assert from 'node:assert/strict';
-import { mkdir, rm, writeFile } from 'node:fs/promises';
+import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
 import path from 'node:path';
-import { createServer } from 'vite';
+import { isDeepStrictEqual } from 'node:util';
+import { build, preview } from 'vite';
 import { chromium } from 'playwright';
 import { storefrontFixture } from './helpers/storefrontFixture.mjs';
 import { adminVisualFixture } from './helpers/adminVisualFixture.mjs';
@@ -35,23 +37,30 @@ const scenarios = getVisualScenarios({
   routes: selectedRoutes ? JSON.parse(selectedRoutes) : undefined,
 });
 
-const server = await createServer({
+const outDir = await mkdtemp(path.join(tmpdir(), 'fido-visual-'));
+const config = {
   root: process.env.VISUAL_APP_ROOT,
-  server: { port: 0, strictPort: true },
-});
-await server.listen();
-const origin = server.resolvedUrls.local[0];
-
-const browser = await chromium.launch({
-  executablePath: process.env.CHROMIUM_EXECUTABLE_PATH,
-  args: ['--no-sandbox', '--disable-dev-shm-usage'],
-});
-
+  build: { outDir, emptyOutDir: false },
+  logLevel: 'warn',
+};
 const records = [];
+let activeCapture = 'initialization';
+let server;
+let browser;
 try {
+  await build(config);
+  server = await preview({ ...config, preview: { port: 0, strictPort: true } });
+  const origin = server.resolvedUrls.local[0];
+  browser = await chromium.launch({
+    executablePath: process.env.CHROMIUM_EXECUTABLE_PATH,
+    args: ['--no-sandbox', '--disable-dev-shm-usage'],
+  });
+
   for (const width of visualWidths) {
     for (const scenario of scenarios) {
       const routePath = scenario.route;
+      const name = `${scenario.name}-${width}`;
+      activeCapture = name;
       const page = await browser.newPage({
         viewport: { width, height: 1000 },
         reducedMotion: 'reduce',
@@ -125,16 +134,6 @@ try {
       await scenario.interact?.(page, width);
 
       await page.evaluate(() => document.fonts.ready);
-      await page.evaluate(
-        () => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))),
-      );
-      assert.deepEqual(errors, [], `application errors at ${routePath}, ${width}`);
-      assert.equal(
-        new URL(page.url()).pathname,
-        routePath,
-        'capture the requested page rather than a redirect fallback',
-      );
-      const name = `${scenario.name}-${width}`;
       const measure = async () =>
         page.evaluate(() => {
           const selectors = [
@@ -178,13 +177,34 @@ try {
             controls,
           };
         });
-      const metrics = await measure();
-      await page.screenshot({
-        path: path.join(output, `${name}.png`),
-        fullPage: !scenario.interact,
-        animations: 'disabled',
-      });
-      assert.deepEqual(await measure(), metrics, `Layout changed while capturing ${name}`);
+      const imagePath = path.join(output, `${name}.png`);
+      let metrics;
+      // A late stylesheet or font can settle while Chromium takes its first image.
+      // Save a capture only when its measurements agree on both sides of the image.
+      for (let attempt = 1; attempt <= 3; attempt++) {
+        await page.evaluate(
+          () =>
+            new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))),
+        );
+        const before = await measure();
+        await page.screenshot({
+          path: imagePath,
+          fullPage: !scenario.interact,
+          animations: 'disabled',
+        });
+        if (isDeepStrictEqual(await measure(), before)) {
+          metrics = before;
+          break;
+        }
+        console.warn(`Unstable visual capture ${name} (attempt ${attempt})`);
+      }
+      assert.ok(metrics, `Layout changed while capturing ${name}`);
+      assert.deepEqual(errors, [], `application errors at ${routePath}, ${width}`);
+      assert.equal(
+        new URL(page.url()).pathname,
+        routePath,
+        'capture the requested page rather than a redirect fallback',
+      );
       await writeFile(path.join(output, `${name}.json`), JSON.stringify(metrics, null, 2));
       records.push({
         route: routePath,
@@ -213,7 +233,16 @@ try {
   console.log(
     `Visual ${phase}: ${records.length} route/viewport captures with actual FIDO fonts, fixed clock, HTTP fixtures and computed geometry.`,
   );
+} catch (failure) {
+  if (process.env.GITHUB_ACTIONS) {
+    const reason = (failure instanceof Error ? failure.message : String(failure)).split('\n')[0];
+    console.error(
+      `::error title=Visual capture failed::${phase} at ${activeCapture} after ${records.length} captures. ${reason}`,
+    );
+  }
+  throw failure;
 } finally {
-  await browser.close();
-  await server.close();
+  await browser?.close();
+  await server?.close();
+  await rm(outDir, { recursive: true, force: true });
 }
