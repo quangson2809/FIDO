@@ -1,6 +1,6 @@
 import type { AccountDto, AddressDto, PermissionDto, RoleDto } from '../auth/types';
 import type { OrderSummaryDto } from '../orders/types';
-import type { PaginationMeta } from '../../types/api';
+import type { PaginationMeta } from '../../shared/api/types';
 
 export interface CustomerSummaryDto {
   account_id: number;
@@ -98,4 +98,12 @@ export interface AuditQuery {
   to?: string;
   page?: number;
   page_size?: number;
+}
+
+export interface AccessPanelOptions {
+  access: AccessControlDto;
+  busy: boolean;
+  onBusyChange: (busy: boolean) => void;
+  refreshAccess: () => Promise<void>;
+  showToast: (message: string) => void;
 }

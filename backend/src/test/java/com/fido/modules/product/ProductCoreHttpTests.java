@@ -46,6 +46,86 @@ class ProductCoreHttpTests extends CatalogHttpSupport {
     }
 
     @Test
+    void descriptionIsSanitizedOnDirectCreateAndPatchWithoutRewritingUntouchedLegacyText()
+            throws Exception {
+        Employee writer = catalogWriter();
+        String description =
+                "<section class='features arbitrary'><h3>Thông tin</h3>"
+                        + "<p style='position:fixed' onclick='' data-align='center' data-indent='2'>"
+                        + "<strong>Vải</strong><sup>2</sup><sub>1</sub>"
+                        + "<span data-color='forest' data-highlight='sage' data-font='serif'>Mềm</span>"
+                        + "<span data-font='unlisted'>Nhẹ</span>"
+                        + "<a href='/products'>Xem</a><a href='data:text/plain,marker'>Khác</a></p>"
+                        + "<iframe title='omitted'></iframe><script>discarded marker</script></section>";
+        Result created =
+                call(
+                        "POST",
+                        "/api/v1/admin/products",
+                        writer.token(),
+                        Map.of(
+                                "sku",
+                                "RICH-" + UUID.randomUUID(),
+                                "status",
+                                "DRAFT",
+                                "selling_price",
+                                100_000,
+                                "description",
+                                description));
+        assertEquals(201, created.status(), created.body());
+        var createdData = created.data().get("data");
+        long productId = createdData.get("product_id").asLong();
+        products.add(productId);
+        String stored =
+                db.queryForObject(
+                        "SELECT description FROM products WHERE id = ?", String.class, productId);
+        assertEquals(stored, createdData.get("description").asText());
+        var clean = org.jsoup.Jsoup.parseBodyFragment(stored);
+        assertEquals("features", clean.selectFirst("section").className());
+        assertEquals("2", clean.selectFirst("p").attr("data-indent"));
+        assertEquals("Vải", clean.selectFirst("strong").text());
+        assertEquals(2, clean.select("sup, sub").size());
+        assertEquals(
+                1,
+                clean.select("[data-color=forest][data-highlight=sage][data-font=serif]").size());
+        assertEquals(1, clean.select("a[href=/products]").size());
+        assertEquals(
+                0,
+                clean.select("iframe,script,[style],[onclick],[data-font=unlisted],a[href^=data:]")
+                        .size());
+        assertTrue(!stored.contains("discarded marker"));
+
+        String legacy = "  Giữ khoảng trắng\nThông số < 2 mm  ";
+        db.update("UPDATE products SET description = ? WHERE id = ?", legacy, productId);
+        String path = "/api/v1/admin/products/" + productId;
+        Result unrelated = call("PATCH", path, writer.token(), Map.of("selling_price", 120_000));
+        assertEquals(200, unrelated.status(), unrelated.body());
+        assertEquals(legacy, unrelated.data().get("data").get("description").asText());
+
+        Result updated =
+                call(
+                        "PATCH",
+                        path,
+                        writer.token(),
+                        Map.of(
+                                "description",
+                                "<p style='display:none'><u>Đã sửa</u><img src='data:text/plain,marker'></p>"));
+        assertEquals(200, updated.status(), updated.body());
+        assertEquals(
+                "<p><u>Đã sửa</u></p>", updated.data().get("data").get("description").asText());
+        Result cleared =
+                call(
+                        "PATCH",
+                        path,
+                        writer.token(),
+                        java.util.Collections.singletonMap("description", null));
+        assertEquals(200, cleared.status(), cleared.body());
+        assertEquals(
+                null,
+                db.queryForObject(
+                        "SELECT description FROM products WHERE id = ?", String.class, productId));
+    }
+
+    @Test
     void productsOwnTheirSkuAndIntegerVndPriceAndHierarchyStopsAtOneLevel() throws Exception {
         Employee writer = catalogWriter();
         String suffix = UUID.randomUUID().toString().replace("-", "");

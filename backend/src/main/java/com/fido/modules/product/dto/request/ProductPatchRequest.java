@@ -131,7 +131,7 @@ public class ProductPatchRequest {
     }
 
     @JsonSetter(value = "selling_price", nulls = Nulls.FAIL)
-    @JsonDeserialize(using = IntegerVndDeserializer.class)
+    @JsonDeserialize(using = IntegerNumberDeserializer.class)
     public void setSellingPrice(Long value) {
         sellingPrice = value;
         sellingPricePresent = true;
@@ -142,7 +142,7 @@ public class ProductPatchRequest {
     }
 
     @JsonSetter(value = "cost_price", nulls = Nulls.SET)
-    @JsonDeserialize(using = IntegerVndDeserializer.class)
+    @JsonDeserialize(using = IntegerNumberDeserializer.class)
     public void setCostPrice(Long value) {
         costPrice = value;
         costPricePresent = true;

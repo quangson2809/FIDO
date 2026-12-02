@@ -1,8 +1,8 @@
 import { useCallback, useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { catalogService } from '../api/service';
+import { catalogService } from '../api/catalogApi';
 import { useRemoteQuery } from '../../../shared/hooks/useRemoteQuery';
-import { getStorefrontErrorMessage } from '../../../services/http/storefrontError';
+import { getStorefrontErrorMessage } from '../../../shared/api/storefrontError';
 import type { CatalogMetaDto, CatalogProductQuery } from '../types';
 import {
   catalogQueryParams,
@@ -62,8 +62,7 @@ export const useCatalogBrowse = (meta: CatalogMetaDto | null, categoryId?: numbe
     setDraft((current) => ({ ...current, filters: { ...current.filters, [key]: value } }));
   const applyFilters = (): boolean => {
     const validPrice = (value: string) =>
-      !value.trim() ||
-      (/^\d+$/.test(value.trim()) && Number.isSafeInteger(Number(value)));
+      !value.trim() || (/^\d+$/.test(value.trim()) && Number.isSafeInteger(Number(value)));
     if (
       !validPrice(draft.min) ||
       !validPrice(draft.max) ||

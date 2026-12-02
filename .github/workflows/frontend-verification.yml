@@ -20,6 +20,9 @@ permissions:
   contents: read
 
 env:
+  PRODUCT_CREATE_FOCUSED: ${{ contains(github.event.head_commit.message, '[product-create-focus]') || contains(github.event.pull_request.title, '[product-create-focus]') }}
+  OTP_FOCUSED: ${{ contains(github.event.head_commit.message, '[otp-focus]') || contains(github.event.pull_request.title, '[otp-focus]') }}
+  VIETNAMESE_ERRORS_FOCUSED: ${{ contains(github.event.head_commit.message, '[vietnamese-errors-focus]') || contains(github.event.pull_request.title, '[vietnamese-errors-focus]') }}
   ORDER_MODEL_FOCUSED: ${{ github.ref == 'refs/heads/refactor/domain-entity-behaviors' || github.head_ref == 'refactor/domain-entity-behaviors' }}
   CUSTOMER_CANCEL_FOCUSED: ${{ contains(github.event.head_commit.message, '[customer-cancel-focus]') || contains(github.event.pull_request.title, '[customer-cancel-focus]') }}
   IMAGE_FOCUSED: ${{ contains(github.event.head_commit.message, '[product-images-focus]') || contains(github.event.pull_request.title, '[product-images-focus]') }}
@@ -91,7 +94,7 @@ jobs:
         run: npm run test:architecture
 
       - name: Product color and size selection
-        if: env.REPORT_FOCUSED != 'true' && env.IMAGE_FOCUSED != 'true' && env.CUSTOMER_CANCEL_FOCUSED != 'true' && env.ORDER_MODEL_FOCUSED != 'true'
+        if: env.OTP_FOCUSED != 'true' && env.REPORT_FOCUSED != 'true' && env.IMAGE_FOCUSED != 'true' && env.CUSTOMER_CANCEL_FOCUSED != 'true' && env.ORDER_MODEL_FOCUSED != 'true'
         working-directory: frontend
         run: npm run test:selection
 
@@ -100,8 +103,7 @@ jobs:
         working-directory: frontend
         run: npm run test:render
 
-      - name: Focused report calculations and contracts
-        if: env.REPORT_FOCUSED == 'true'
+      - name: Report calculations and contracts
         working-directory: frontend
         run: npm run test:reports
 
@@ -112,7 +114,25 @@ jobs:
       - name: Customer browser journeys and responsive checks
         working-directory: frontend
         run: |
-          if [ "$ORDER_MODEL_FOCUSED" = "true" ]; then
+          if [ "$OTP_FOCUSED" = "true" ]; then
+            node tests/operational-completion-browser.mjs --password-only
+          elif [ "$PRODUCT_CREATE_FOCUSED" = "true" ]; then
+            node tests/admin-product-management-browser.mjs
+            node tests/admin-product-management-browser.mjs --editor-replacement
+            node tests/admin-ux.mjs
+            node tests/product-detail-cart-contract.mjs
+            node tests/operational-completion-browser.mjs
+          elif [ "$VIETNAMESE_ERRORS_FOCUSED" = "true" ]; then
+            node tests/operational-completion-browser.mjs
+            node tests/admin-product-management-browser.mjs
+            node tests/admin-attributes-browser.mjs
+            node tests/admin-ux.mjs
+            node tests/catalog-browser.mjs
+            node tests/storefront-browser.mjs
+            node tests/header-mega-menu-browser.mjs
+            node tests/about-browser-smoke.mjs
+            node tests/checkout-flow.mjs
+          elif [ "$ORDER_MODEL_FOCUSED" = "true" ]; then
             node tests/customer-order-cancel-browser.mjs
             node tests/checkout-flow.mjs
             node tests/storefront-browser.mjs
@@ -132,6 +152,76 @@ jobs:
         with:
           name: storefront-browser-evidence
           path: frontend/.browser-evidence
+          include-hidden-files: true
+          if-no-files-found: warn
+
+  ui:
+    name: UI contracts and visual coverage
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      VISUAL_EVIDENCE: ${{ github.workspace }}/frontend/.browser-evidence/frontend-refactor
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Check out the accepted frontend baseline
+        uses: actions/checkout@v4
+        with:
+          ref: fb10dfdc2430dfa6ec4858d1446093c2e6f9bde4
+          path: .visual-baseline
+      - name: Set up Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: |
+            frontend/package-lock.json
+            .visual-baseline/frontend/package-lock.json
+      - name: Install dependencies
+        working-directory: frontend
+        run: npm ci
+      - name: Install baseline dependencies
+        working-directory: .visual-baseline/frontend
+        run: npm ci
+      - name: Test visual comparison failure cases
+        working-directory: frontend
+        run: node --test tests/compare-visual.test.mjs
+      - name: Install Chromium for UI verification
+        working-directory: frontend
+        run: npx playwright install --with-deps chromium
+      - name: Test production UI contracts and shadcn replacements
+        working-directory: frontend
+        run: |
+          npm run test:ui
+          npm run test:ui-replacement
+      - name: Capture baseline routes
+        working-directory: frontend
+        env:
+          VISUAL_APP_ROOT: ${{ github.workspace }}/.visual-baseline/frontend
+        run: VISUAL_PHASE=baseline-routes npm run test:visual
+      - name: Capture baseline states
+        working-directory: frontend
+        env:
+          VISUAL_APP_ROOT: ${{ github.workspace }}/.visual-baseline/frontend
+        run: VISUAL_PHASE=baseline-states npm run test:visual -- --states
+      - name: Capture candidate routes and states
+        working-directory: frontend
+        run: |
+          VISUAL_PHASE=candidate-routes npm run test:visual
+          VISUAL_PHASE=candidate-states npm run test:visual -- --states
+      - name: Verify complete visual coverage and geometry
+        working-directory: frontend
+        run: |
+          node tests/compare-visual.mjs "$VISUAL_EVIDENCE/baseline-routes" "$VISUAL_EVIDENCE/candidate-routes"
+          node tests/compare-visual.mjs "$VISUAL_EVIDENCE/baseline-states" "$VISUAL_EVIDENCE/candidate-states" --states
+      - name: Keep UI and visual evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: frontend-ui-and-visual-evidence
+          path: |
+            frontend/.browser-evidence/frontend-refactor
+            frontend/.browser-evidence/ui-replacement
           include-hidden-files: true
           if-no-files-found: warn
 

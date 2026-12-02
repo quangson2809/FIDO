@@ -16,6 +16,9 @@ export interface ProductCreateForm {
   parentProductId: string;
   sellingPrice: string;
   costPrice: string;
+  stockQuantity: string;
+  supplierId: string;
+  receiptUnitCost: string;
   description: string;
   status: ProductStatus;
 }
@@ -28,6 +31,9 @@ export const emptyProductCreateForm: ProductCreateForm = {
   parentProductId: '',
   sellingPrice: '',
   costPrice: '',
+  stockQuantity: '',
+  supplierId: '',
+  receiptUnitCost: '',
   description: '',
   status: 'DRAFT',
 };
@@ -50,8 +56,21 @@ export const buildProductCreate = (
     errors.sellingPrice = 'Nhập giá bán VND nguyên, không âm (bắt buộc cả khi lưu nháp).';
   if (cost !== null && (!Number.isSafeInteger(cost) || cost < 0))
     errors.costPrice = 'Giá vốn phải là số VND nguyên, không âm.';
+  const quantity = Number(form.stockQuantity);
+  const supplier = Number(form.supplierId);
+  const unitCost = Number(form.receiptUnitCost);
+  if (!/^\d*$/.test(form.stockQuantity.trim()) || quantity > 2_147_483_647)
+    errors.stockQuantity = 'Nhập số lượng nguyên từ 0 đến 2.147.483.647.';
+  if (quantity > 0) {
+    if (!Number.isSafeInteger(supplier) || supplier <= 0)
+      errors.supplierId = 'Chọn nhà cung cấp đang hoạt động.';
+    if (!/^\d+$/.test(form.receiptUnitCost.trim()) || !Number.isSafeInteger(unitCost))
+      errors.receiptUnitCost = 'Nhập đơn giá VND nguyên, không âm.';
+    if (form.status !== 'DRAFT' && form.status !== 'ACTIVE')
+      errors.stockQuantity = 'Chọn lưu nháp hoặc tạo và kích hoạt để nhập tồn đầu kỳ.';
+  }
   if (form.name.length > 255) errors.name = 'Tên tối đa 255 ký tự.';
-  if (form.slug.length > 200) errors.slug = 'Slug tối đa 200 ký tự.';
+  if (form.slug.length > 200) errors.slug = 'Đường dẫn tối đa 200 ký tự.';
   const id = (key: 'categoryId' | 'brandId' | 'parentProductId'): number | null => {
     if (!form[key].trim()) return null;
     const value = Number(form[key]);
@@ -109,12 +128,22 @@ export const buildProductCreate = (
           brand_id: brand,
           status: form.status,
           attribute_value_ids: checked.attributeValueIds,
+          ...(quantity > 0
+            ? { initial_stock: { quantity, supplier_id: supplier, unit_cost: unitCost } }
+            : {}),
         },
   };
 };
 
 export const productCreateServerError = (code: string | undefined): [string, string] | null => {
   switch (code) {
+    case 'GOODS_RECEIPT_SUPPLIER_REQUIRED':
+      return ['supplierId', 'Chọn nhà cung cấp cho phiếu nhập.'];
+    case 'GOODS_RECEIPT_SUPPLIER_NOT_FOUND':
+    case 'GOODS_RECEIPT_SUPPLIER_INACTIVE':
+      return ['supplierId', 'Nhà cung cấp không còn khả dụng. Tải lại danh sách và chọn lại.'];
+    case 'GOODS_RECEIPT_UNIT_COST_REQUIRED':
+      return ['receiptUnitCost', 'Nhập đơn giá nhập cho phiếu.'];
     case 'PRODUCT_SKU_ALREADY_EXISTS':
       return ['sku', 'SKU đã tồn tại. Chọn SKU khác hoặc mở sản phẩm đang có.'];
     case 'PRODUCT_PARENT_INVALID':
@@ -157,3 +186,12 @@ export const validateProductImageFiles = (
     return 'Tổng dung lượng ảnh vượt giới hạn một lần tải. Bỏ bớt ảnh để tiếp tục.';
   return null;
 };
+
+export const productCreateSections = {
+  basics: 'Thông tin cơ bản',
+  relationships: 'Loại và quan hệ',
+  gallery: 'Ảnh và gallery',
+  pricing: 'Giá và tồn kho',
+  attributes: 'Thuộc tính',
+} as const;
+export type ProductCreateSection = keyof typeof productCreateSections;

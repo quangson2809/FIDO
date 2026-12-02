@@ -1,20 +1,23 @@
-import { adminAccessService } from '../src/features/adminAccess/api/service';
-import { adminOrderService } from '../src/features/orders/api/adminService';
-import { adminCatalogMetaService } from '../src/features/catalog/api/adminCatalogMetaService';
+import { accessControlApi } from '../src/features/adminAccess/api/accessControlApi';
+import { staffAdminApi } from '../src/features/adminAccess/api/staffAdminApi';
+import { auditApi } from '../src/features/adminAccess/api/auditApi';
+import { adminOrderService } from '../src/features/orders/api/adminOrderApi';
+import { adminCatalogMetaService } from '../src/features/catalog/api/adminCatalogMetaApi';
 import assert from 'node:assert/strict';
 import { createServer, type IncomingMessage, type ServerResponse } from 'node:http';
-import { authService } from '../src/features/auth/api/service';
-import { profileService } from '../src/features/auth/api/profileService';
-import { cartService } from '../src/features/cart/api/service';
-import { catalogService } from '../src/features/catalog/api/service';
-import { contentService } from '../src/features/content/api/service';
-import { orderService } from '../src/features/orders/api/service';
-import { checkoutService } from '../src/features/orders/api/checkoutService';
-import { voucherService } from '../src/features/promotion/api/service';
+import { authService } from '../src/features/auth/api/authApi';
+import { profileService } from '../src/features/auth/api/profileApi';
+import { securityService } from '../src/features/auth/api/securityApi';
+import { cartService } from '../src/features/cart/api/cartApi';
+import { catalogService } from '../src/features/catalog/api/catalogApi';
+import { contentService } from '../src/features/content/api/contentApi';
+import { orderService } from '../src/features/orders/api/orderApi';
+import { checkoutService } from '../src/features/checkout/api/checkoutApi';
+import { voucherService } from '../src/features/promotion/api/voucherApi';
 import { voucherSubmission } from '../src/features/promotion/model/voucherFormModel';
 import type { VoucherInput } from '../src/features/promotion/types';
-import { reportService } from '../src/features/report/api/service';
-import { apiClient, hasApiAccessToken } from '../src/services/http/apiClient';
+import { reportService } from '../src/features/report/api/reportApi';
+import { apiClient, hasApiAccessToken } from '../src/shared/api/apiClient';
 
 const account = {
   id: 900001,
@@ -42,6 +45,7 @@ const requireBearer = (request: IncomingMessage): void => {
 
 let capturedRegistrationBody: unknown;
 let capturedLoginBody: unknown;
+const passwordRequests: { path: string; body: unknown }[] = [];
 let capturedAttributeCreateBody: unknown;
 let capturedAttributePatchBody: unknown;
 let capturedOptionCreateBody: unknown;
@@ -64,6 +68,22 @@ const contentDetail = { ...contentSummary, content: 'Saved draft text', updated_
 const adminWrites: { path: string; method: string; body: unknown }[] = [];
 const server = createServer((request, response) => {
   const url = new URL(request.url ?? '/', 'http://localhost');
+
+  if (request.method === 'POST' && ['/api/v1/email/send-otp', '/api/v1/auth/email/verify-otp', '/api/v1/auth/password-reset/confirm'].includes(url.pathname)) {
+    assert.equal(request.headers.authorization, undefined);
+    let raw = '';
+    request.on('data', (chunk: Buffer) => { raw += chunk.toString(); });
+    request.on('end', () => {
+      passwordRequests.push({ path: url.pathname, body: JSON.parse(raw) });
+      if (url.pathname.endsWith('/verify-otp')) {
+        writeJson(response, 200, { data: { reset_token: 'reset-smoke-token', expires_in: 120 } });
+      } else {
+        response.writeHead(url.pathname.endsWith('/send-otp') ? 202 : 204);
+        response.end();
+      }
+    });
+    return;
+  }
 
   if (url.pathname === '/api/v1/admin/access-control') {
     requireBearer(request); writeJson(response, 200, { data: { roles: [adminRole], permissions: [adminPermission] } }); return;
@@ -569,6 +589,16 @@ try {
     password: 'Fido@123',
   });
 
+  await securityService.sendOtp(account.email);
+  const resetGrant = await securityService.verifyOtp(account.email, '012345');
+  assert.deepEqual(resetGrant, { reset_token: 'reset-smoke-token', expires_in: 120 });
+  await securityService.reset(resetGrant.reset_token, 'Reset-password-123', 'Reset-password-123');
+  assert.deepEqual(passwordRequests, [
+    { path: '/api/v1/email/send-otp', body: { email: account.email } },
+    { path: '/api/v1/auth/email/verify-otp', body: { email: account.email, otp: '012345' } },
+    { path: '/api/v1/auth/password-reset/confirm', body: { reset_token: 'reset-smoke-token', password: 'Reset-password-123', confirm_password: 'Reset-password-123' } },
+  ]);
+
   const optionOnlyMeta = await adminCatalogMetaService.getMeta();
   assert.equal('attribute_types' in optionOnlyMeta, false);
   const attributeInput = {
@@ -608,27 +638,27 @@ try {
   assert.deepEqual(capturedVoucherBody, { ...voucherPolicy, status: 'INACTIVE' },
     'PATCH sends only canonical fields, never id or usage_count');
 
-  const access = await adminAccessService.getAccessControl();
+  const access = await accessControlApi.getAccessControl();
   assert.equal(access.roles[0].role_id, 8);
   assert.equal(access.roles[0].permissions[0].permission_id, 17);
   assert.equal(access.permissions[0].permission_id, 17);
-  assert.equal((await adminAccessService.getPermissions())[0].permission_id, 17);
-  assert.equal((await adminAccessService.getStaff()).data[0].roles[0].role_id, 8);
-  assert.equal((await adminAccessService.getStaffDetail(account.id)).permissions[0].permission_id, 17);
+  assert.equal((await accessControlApi.getPermissions())[0].permission_id, 17);
+  assert.equal((await staffAdminApi.getStaff()).data[0].roles[0].role_id, 8);
+  assert.equal((await staffAdminApi.getStaffDetail(account.id)).permissions[0].permission_id, 17);
   const staffInput = { full_name: account.full_name, phone: account.phone, email: null, password: 'Test-password-123', role_ids: [8] };
-  assert.equal((await adminAccessService.createStaff(staffInput)).roles[0].role_id, 8);
+  assert.equal((await staffAdminApi.createStaff(staffInput)).roles[0].role_id, 8);
   assert.deepEqual(adminWrites.at(-1)?.body, staffInput);
-  assert.equal((await adminAccessService.updateStaff(account.id, { role_ids: [8] })).roles[0].role_id, 8);
-  assert.equal((await adminAccessService.createRole({ code: 'EDITOR', name: 'Editor', permission_ids: [17] })).role_id, 8);
-  assert.equal((await adminAccessService.updateRole(8, { permission_ids: [17] })).permissions[0].permission_id, 17);
-  assert.equal((await adminAccessService.createPermission({ code: 'CONTENT_READ', name: 'Read content' })).permission_id, 17);
-  assert.equal((await adminAccessService.updatePermission(17, { name: 'Read content' })).permission_id, 17);
+  assert.equal((await staffAdminApi.updateStaff(account.id, { role_ids: [8] })).roles[0].role_id, 8);
+  assert.equal((await accessControlApi.createRole({ code: 'EDITOR', name: 'Editor', permission_ids: [17] })).role_id, 8);
+  assert.equal((await accessControlApi.updateRole(8, { permission_ids: [17] })).permissions[0].permission_id, 17);
+  assert.equal((await accessControlApi.createPermission({ code: 'CONTENT_READ', name: 'Read content' })).permission_id, 17);
+  assert.equal((await accessControlApi.updatePermission(17, { name: 'Read content' })).permission_id, 17);
   assert.deepEqual(adminWrites.at(-1), { path: '/api/v1/admin/permissions/17', method: 'PATCH', body: { name: 'Read content' } });
   assert.equal((await contentService.getAdminPages())[0].page_id, 31);
   assert.equal((await contentService.getAdminPage(31)).content, 'Saved draft text');
   await contentService.updatePage(31, { title: 'Updated' });
   assert.deepEqual(adminWrites.at(-1)?.body, { title: 'Updated' });
-  assert.equal((await adminAccessService.getAuditLogs({ entity_type: 'CONTENT_PAGE' })).data[0].entity_id, '31');
+  assert.equal((await auditApi.getAuditLogs({ entity_type: 'CONTENT_PAGE' })).data[0].entity_id, '31');
   const paid = await adminOrderService.paymentAction(42, 'COMPLETE_DELIVERY_AND_COLLECT_COD');
   assert.equal(paid.order_status, 'COMPLETED');
   assert.equal(paid.payment.payment_status, 'PAID');
@@ -699,7 +729,7 @@ try {
   malformedLoginResponse = true;
   await assert.rejects(
     () => authService.login('0909000001', 'Fido@123'),
-    /Invalid API response from POST \/auth\/login: data\.access_token must be/,
+    /Phản hồi từ POST \/auth\/login không hợp lệ\. Trường data\.access_token phải là/,
   );
   assert.equal(
     hasApiAccessToken(),
@@ -712,12 +742,12 @@ try {
   malformedMeResponse = true;
   await assert.rejects(
     () => profileService.getMe(),
-    /Invalid API response from GET \/me: data\.permissions\[0\]\.code must be/,
+    /Phản hồi từ GET \/me không hợp lệ\. Trường data\.permissions\[0\]\.code phải là/,
   );
   malformedMeResponse = false;
 
   assert.ok(bearerRequestCount >= 6, 'Authenticated requests must include the bearer token');
-  process.stdout.write('API integration smoke: PASS\n');
+  process.stdout.write('Đã kiểm tra tích hợp API\n');
 } finally {
   authService.logout();
   await new Promise<void>((resolve, reject) => {

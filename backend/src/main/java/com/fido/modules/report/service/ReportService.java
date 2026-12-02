@@ -103,8 +103,7 @@ public class ReportService {
     public ProductPerformanceDto productPerformance(LocalDate from, LocalDate to, int limit) {
         var range = ReportRange.of(from, to);
         if (limit < 1 || limit > 100) {
-            throw new ResponseStatusException(
-                    HttpStatus.BAD_REQUEST, "Limit must be between 1 and 100");
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "REPORT_LIMIT_INVALID");
         }
         return new ProductPerformanceDto(
                 from, to, limit, reports.topProducts(range.startUtc(), range.endUtc(), limit));
@@ -114,13 +113,13 @@ public class ReportService {
         try {
             long net = Math.subtractExact(completed, returned);
             if (net < 0) {
-                throw new ArithmeticException("Returned adjustment exceeds completed sales");
+                throw new ArithmeticException("Điều chỉnh hàng trả vượt doanh số đã hoàn tất");
             }
             return net;
         } catch (ArithmeticException exception) {
             throw new ResponseStatusException(
                     HttpStatus.INTERNAL_SERVER_ERROR,
-                    "Report totals are inconsistent or exceed the supported integer VND range",
+                    "Tổng báo cáo không khớp hoặc vượt giới hạn số nguyên đồng",
                     exception);
         }
     }
@@ -131,7 +130,7 @@ public class ReportService {
         } catch (ArithmeticException exception) {
             throw new ResponseStatusException(
                     HttpStatus.INTERNAL_SERVER_ERROR,
-                    "Report totals exceed the supported integer VND range",
+                    "Tổng báo cáo vượt giới hạn số nguyên đồng",
                     exception);
         }
     }
@@ -156,7 +155,7 @@ public class ReportService {
     private static <T> Map<LocalDate, T> periods(
             ReportRange range, ReportGranularity granularity, T initial) {
         if (granularity == null) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Granularity is required");
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "REPORT_PERIOD_REQUIRED");
         }
         Map<LocalDate, T> periods = new LinkedHashMap<>();
         LocalDate last = granularity.periodStart(range.to());

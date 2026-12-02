@@ -38,6 +38,8 @@ const product = {
   name: 'Áo FIDO',
   slug: 'ao-fido',
   description: '<h3>MÔ TẢ SẢN PHẨM</h3><p>Áo thun mềm mại, dễ phối đồ.</p>'
+    + '<p data-align="center"><u>Giữ phom</u><s>cũ</s><sup>2</sup><sub>1</sub>'
+    + '<span data-color="forest" data-font="serif" data-highlight="sage">Vải đẹp</span></p>'
     + '<img src="/images/about/details.svg" onerror="window.__unsafe = true">'
     + '<script>window.__unsafe = true</script>',
   category,
@@ -93,7 +95,7 @@ blackM.images.push({
 });
 const blackL = child(3, 'FIDO-TEE-BLACK-L', 'Áo FIDO Đen L', 239000,
   colorValue(201, 'BLACK', 'Đen'), sizeValue(302, 'L'), 'black-l');
-blackL.images = []; // This Product still displays the complete family gallery.
+blackL.images = []; // This sản phẩm still displays the complete family gallery.
 const whiteL = child(4, 'FIDO-TEE-WHITE-L', 'Áo FIDO Trắng L', 229000,
   colorValue(202, 'WHITE', 'Trắng'), sizeValue(302, 'L'), 'white-l');
 const whiteLAlt = child(5, 'FIDO-TEE-WHITE-L-ALT', 'Áo FIDO Trắng L kiểu khác', 249000,
@@ -229,7 +231,7 @@ await page.route('**/api/v1/**', async (route) => {
     const body = request.postDataJSON();
     cartRequests.push(body);
     assert.deepEqual(Object.keys(body).sort(), ['product_id', 'quantity']);
-    assert.ok(detailed.has(body.product_id), 'Cart requires an existing Product ID');
+    assert.ok(detailed.has(body.product_id), 'Cart requires an existing mã sản phẩm');
     cartQuantities.set(body.product_id,
       (cartQuantities.get(body.product_id) ?? 0) + body.quantity);
     return send({ data: cartResult() });
@@ -246,6 +248,12 @@ try {
   await page.getByText('Cotton', { exact: true }).waitFor();
   await page.locator('h3').filter({ hasText: 'MÔ TẢ SẢN PHẨM' }).waitFor();
   await page.getByText('Áo thun mềm mại, dễ phối đồ.').waitFor();
+  const richDescription = page.getByRole('region', { name: 'Mô tả chi tiết sản phẩm' });
+  await richDescription.locator('p[data-align=center] u').waitFor();
+  assert.equal(await richDescription.locator('p[data-align=center]').evaluate(
+    (element) => getComputedStyle(element).textAlign,
+  ), 'center');
+  assert.equal(await richDescription.locator('[data-font=serif][data-highlight=sage][data-color=forest]').textContent(), 'Vải đẹp');
   assert.equal(await page.locator('img[onerror]').count(), 0,
     'HTML description cannot inject event handlers');
   assert.equal(await page.evaluate(() => window.__unsafe), undefined,
@@ -288,7 +296,7 @@ try {
 
   await page.getByRole('button', { name: 'Thêm vào giỏ hàng', exact: true }).click();
   assert.deepEqual(cartRequests.at(-1), { product_id: 2, quantity: 1 },
-    'Cart must use the selected child Product ID');
+    'Cart must use the selected child mã sản phẩm');
   await page.getByRole('dialog', { name: 'Giỏ hàng của bạn' })
     .getByRole('button', { name: 'Đóng giỏ hàng' }).click();
 
@@ -310,10 +318,10 @@ try {
   await page.goto('http://localhost:5184/products/3');
   await page.getByText('SKU: FIDO-TEE-BLACK-L', { exact: true }).waitFor();
   await assertFamilyGallery();
-  assert.equal(await page.getByText('Gallery tham khảo từ Product gốc', { exact: false }).count(), 0);
+  assert.equal(await page.getByText('Gallery tham khảo từ sản phẩm gốc', { exact: false }).count(), 0);
   await page.locator('img.object-contain[src*="palette.svg"]').waitFor({ state: 'attached' });
   assert.equal(await page.getByRole('button', { name: 'Hết hàng', exact: true }).isDisabled(),
-    true, 'sold-out Product is viewable but cannot be added to Cart');
+    true, 'sold-out sản phẩm is viewable but cannot be added to Cart');
 
   for (const width of [375, 768, 1280]) {
     await page.setViewportSize({ width, height: 900 });
@@ -386,7 +394,7 @@ try {
   assert.deepEqual(cartRequests.at(-1), { product_id: 11, quantity: 1 });
   assert.deepEqual(errors, [], 'no browser runtime errors');
   console.log(
-    'Product family browser: shared deduplicated gallery, stable photo across SKU changes, independent-family reset, zoom/keyboard/responsive/empty gallery, COLOR/SIZE and exact Cart product_id guard: PASS.',
+    'Đã kiểm tra album ảnh theo nhóm, chọn màu và kích cỡ, thu phóng, bàn phím và đúng mã sản phẩm khi thêm giỏ.',
   );
 } finally {
   await browser.close();

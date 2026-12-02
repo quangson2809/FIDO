@@ -1,5 +1,7 @@
 # 04 — Target HTTP API Contract (ERD v2)
 
+> **2026-11-23/24 operational owner amendment:** [operational contract](operations/operational-api.md) supersedes earlier exclusions/rules for the explicitly requested operational features, including physical receipts, stocktakes, linked corrections, price consent, verified-email recovery, customer status and report metrics. Base V1 remains unchanged; additive V2–V4 migrations extend it to 36 business tables. See [schema extension](operations/operational-schema.mmd).
+
 ## 1. Contract boundary
 
 This file defines the target HTTP surface for the approved ERD v2. It is not a copy of the repository's former route/DTO inventory. Current controllers and the P1 mapping files are implementation evidence only; they do not keep a route in the target contract when its persistence concept is no longer part of the approved model.
@@ -22,7 +24,7 @@ Global rules:
 | Method | Route | Access | Target request/response contract |
 |---|---|---|---|
 | POST | `/auth/register` | Public | `phone, full_name, password (8–128 characters, not trimmed), email?`; normalize phone before uniqueness checks. Create Account as `ACTIVE`, atomically assign the seeded `CUSTOMER` Role, and return `AuthResponseDto(access_token, account)`; client cannot submit role IDs, and no email/OTP verification is required in this phone-login flow. |
-| POST | `/auth/login` | Public | `phone, password`; successful `ACTIVE` Account returns `AuthResponseDto(access_token, account)`. Wrong credentials return generic `401 INVALID_CREDENTIALS`; valid credentials for non-ACTIVE Accounts return typed `403` without a token. |
+| POST | `/auth/login` | Public | `phone, password`; successful `ACTIVE` Account returns `AuthResponseDto(access_token, account)`. Wrong credentials return generic `401 INVALID_CREDENTIALS`; non-ACTIVE Accounts also return generic `401 INVALID_CREDENTIALS` without a token. |
 | GET | `/me` | JWT | Returns `MeDto(account, addresses[], roles[], permissions[])`; scope is derived from the authenticated principal. |
 | PATCH | `/me` | JWT | Patch `full_name?` and `email?` only. Do not accept `account_id`, `id`, `status`, role/grant fields, timestamps, `password_hash` or `phone` without an approved phone-change/verification flow. |
 | POST | `/me/addresses` | JWT | Create a saved address owned by the principal; `account_id` is server-derived. Address field lengths/nullability follow the target Data Dictionary. |
@@ -35,8 +37,8 @@ Account contract rules:
 
 - Phone is the login identity and is canonicalized before lookup/uniqueness: accept Vietnam format `0` + 9 digits or `+84` + 9 digits, allow whitespace and `-()` separators, normalize to `+84` + 9 digits, and reject other characters/lengths. Store/compare only canonical values; uniqueness applies to non-soft-deleted Accounts, and reuse is allowed only after soft deletion.
 - `full_name` is required and limited to 150 characters. `email` is optional, limited to 254 characters, and is not unique under the target schema.
-- `password_hash`, Account status, actor identity, grants and server timestamps are server-owned. New customer registration creates an `ACTIVE` Account and assigns the seeded `CUSTOMER` Role atomically; new staff Accounts start `ACTIVE`; only ACTIVE may authenticate or call protected endpoints. `PENDING_APPROVAL`, `LOCKED` and `SUSPENDED` receive no token and all use `403 ACCOUNT_NOT_ACTIVE` after valid credentials; protected requests re-check current Account status. Never return/log/audit plaintext passwords or password hashes.
-- Account status is server-managed: register/staff-create sets `ACTIVE`; only an ACTIVE Account can receive a token. Wrong credentials return generic `401 INVALID_CREDENTIALS`; valid credentials for any non-ACTIVE Account return the same `403 ACCOUNT_NOT_ACTIVE`, without revealing the exact state. Protected requests reject Accounts changed from ACTIVE.
+- `password_hash`, Account status, actor identity, grants and server timestamps are server-owned. New customer registration creates an `ACTIVE` Account and assigns the seeded `CUSTOMER` Role atomically; new staff Accounts start `ACTIVE`; only ACTIVE may authenticate or call protected endpoints. `PENDING_APPROVAL`, `LOCKED` and `SUSPENDED` receive no token and all use generic `401 INVALID_CREDENTIALS`; protected requests re-check current Account status. Never return/log/audit plaintext passwords or password hashes.
+- Account status is server-managed: register/staff-create sets `ACTIVE`; only an ACTIVE Account can receive a token. Wrong credentials return generic `401 INVALID_CREDENTIALS`; non-ACTIVE Accounts also return generic `401 INVALID_CREDENTIALS`, without revealing account status. Protected requests reject Accounts changed from ACTIVE.
 - Saved `ADDRESSES` are mutable Account-owned records. `ORDER_ADDRESSES` is a separate immutable order-time snapshot; editing/deleting a saved address must not rewrite an Order. If an Account has saved addresses, exactly one is default. The first address is default automatically; switching/deleting/unsetting the current default promotes the most recently updated remaining address atomically (tie-break descending ID); deleting the last address leaves none.
 
 ### Public catalog and authenticated Cart/checkout
@@ -78,6 +80,8 @@ Money reconciliation is fixed: `subtotal = Σ(unit_price × quantity)`, `discoun
 | POST, PATCH, DELETE | `/admin/brands`, `/admin/brands/{brandId}` | JWT + `CATALOG_WRITE` |
 
 Product create/update uses Product fields such as `parent_product_id`, `category_id`, `brand_id`, `name`, `slug`, `sku`, `selling_price`, `status`, descriptive attribute values and images according to the target DTO contract. A child is created/edited as a Product resource with its own Product ID, SKU, required selling price and inventory.
+
+For `POST /admin/products`, optional `initial_stock` accepts `quantity`, `supplier_id`, and `unit_cost`. A positive quantity requires `INVENTORY_WRITE`, an active supplier and a whole nonnegative VND unit cost. `DRAFT` opens a draft goods receipt. `ACTIVE` creates and confirms the receipt within the product transaction. Zero or omitted quantity creates the product without a receipt. Subsequent receipt confirmation uses the usual endpoint and leaves the product status as saved.
 
 The target contract does not contain variant-creation/update routes or separate size-system/color-master routes. Do not add these routes or tables as a compatibility shortcut. Metadata read routes do not define Attribute/Option write APIs; those operations require a separately specified and approved API contract before implementation.
 

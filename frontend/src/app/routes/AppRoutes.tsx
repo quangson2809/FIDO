@@ -1,211 +1,155 @@
-import { DirtyFormProvider } from '../../shared/admin/DirtyFormProvider';
-import React, { Suspense, lazy, type ReactNode } from 'react';
-import { Navigate, Outlet, Route, Routes, useLocation } from 'react-router-dom';
-import { Footer } from '../../components/Footer';
-import { Header } from '../../components/Header';
-import { useAuthSession } from '../../features/auth/session/useAuthSession';
-import { QueryFeedback } from '../../shared/ui/storefront/QueryFeedback';
-import { ADMIN_DETAIL_PATHS, ADMIN_PATHS, APP_PATHS, toAdminChildPath } from '../../routes/paths';
+import React, { Suspense, lazy } from 'react';
+import { Navigate, Route, Routes } from 'react-router-dom';
+import { DirtyFormProvider } from '../../shared/forms/DirtyFormProvider';
+import {
+  ADMIN_DETAIL_PATHS,
+  ADMIN_PATHS,
+  ADMIN_PRODUCT_CREATE_PATH,
+  APP_PATHS,
+  toAdminChildPath,
+} from '../../shared/navigation/paths';
+import { StorefrontLayout } from '../layouts/storefront/StorefrontLayout';
+import { RouteFallback } from './RouteFallback';
+import { RequireAdmin, RequireAuthenticated } from './RouteGuards';
 
-const HomeScreen = lazy(() =>
-  import('../../screens/HomeScreen').then((module) => ({ default: module.HomeScreen })),
-);
-const CatalogScreen = lazy(() =>
-  import('../../screens/CatalogScreen').then((module) => ({ default: module.CatalogScreen })),
-);
-const CategoryProductsScreen = lazy(() =>
-  import('../../screens/CategoryProductsScreen').then((module) => ({
-    default: module.CategoryProductsScreen,
+const AccountRecoveryPage = lazy(() =>
+  import('../../features/auth/pages/AccountRecoveryPage').then((module) => ({
+    default: module.AccountRecoveryPage,
   })),
 );
-const ProductDetailScreen = lazy(() =>
-  import('../../screens/ProductDetailScreen').then((module) => ({
-    default: module.ProductDetailScreen,
+
+const HomePage = lazy(() =>
+  import('../../features/home/pages/HomePage').then((module) => ({ default: module.HomePage })),
+);
+const CatalogPage = lazy(() =>
+  import('../../features/catalog/pages/CatalogPage').then((module) => ({
+    default: module.CatalogPage,
   })),
 );
-const CheckoutScreen = lazy(() =>
-  import('../../screens/CheckoutScreen').then((module) => ({ default: module.CheckoutScreen })),
-);
-const OrderSuccessScreen = lazy(() =>
-  import('../../screens/OrderSuccessScreen').then((module) => ({
-    default: module.OrderSuccessScreen,
+const CategoryProductsPage = lazy(() =>
+  import('../../features/catalog/pages/CategoryProductsPage').then((module) => ({
+    default: module.CategoryProductsPage,
   })),
 );
-const OrderDetailScreen = lazy(() =>
-  import('../../screens/OrderDetailScreen').then((module) => ({
-    default: module.OrderDetailScreen,
+const ProductDetailPage = lazy(() =>
+  import('../../features/catalog/pages/ProductDetailPage').then((module) => ({
+    default: module.ProductDetailPage,
   })),
 );
-const MyOrdersScreen = lazy(() =>
-  import('../../screens/MyOrdersScreen').then((module) => ({ default: module.MyOrdersScreen })),
+const CheckoutPage = lazy(() =>
+  import('../../features/checkout/pages/CheckoutPage').then((module) => ({
+    default: module.CheckoutPage,
+  })),
 );
-const AboutScreen = lazy(() =>
-  import('../../screens/AboutScreen').then((module) => ({ default: module.AboutScreen })),
+const OrderSuccessPage = lazy(() =>
+  import('../../features/checkout/pages/OrderSuccessPage').then((module) => ({
+    default: module.OrderSuccessPage,
+  })),
 );
-const PolicyScreen = lazy(() =>
-  import('../../screens/PolicyScreen').then((module) => ({ default: module.PolicyScreen })),
+const OrderDetailPage = lazy(() =>
+  import('../../features/orders/pages/OrderDetailPage').then((module) => ({
+    default: module.OrderDetailPage,
+  })),
 );
-const AuthScreen = lazy(() =>
-  import('../../screens/AuthScreen').then((module) => ({ default: module.AuthScreen })),
+const MyOrdersPage = lazy(() =>
+  import('../../features/orders/pages/MyOrdersPage').then((module) => ({
+    default: module.MyOrdersPage,
+  })),
 );
-const ProfileScreen = lazy(() =>
-  import('../../screens/ProfileScreen').then((module) => ({ default: module.ProfileScreen })),
+const AboutPage = lazy(() =>
+  import('../../features/content/pages/AboutPage').then((module) => ({
+    default: module.AboutPage,
+  })),
 );
-const CartDrawer = lazy(() =>
-  import('../../screens/CartDrawer').then((module) => ({ default: module.CartDrawer })),
+const PolicyPage = lazy(() =>
+  import('../../features/content/pages/PolicyPage').then((module) => ({
+    default: module.PolicyPage,
+  })),
 );
-const AdminScreen = lazy(() =>
-  import('../../screens/AdminScreen').then((module) => ({ default: module.AdminScreen })),
+const AuthPage = lazy(() =>
+  import('../../features/auth/pages/AuthPage').then((module) => ({ default: module.AuthPage })),
+);
+const ProfilePage = lazy(() =>
+  import('../../features/auth/pages/ProfilePage').then((module) => ({
+    default: module.ProfilePage,
+  })),
+);
+const AdminLayout = lazy(() =>
+  import('../layouts/admin/AdminLayout').then((module) => ({ default: module.AdminLayout })),
 );
 
 const AdminDashboardRoute = lazy(() =>
-  import('./AdminRouteElements').then((module) => ({ default: module.AdminDashboardRoute })),
+  import('./AdminRoutes').then((module) => ({ default: module.AdminDashboardRoute })),
 );
 const AdminProductsRoute = lazy(() =>
-  import('./AdminRouteElements').then((module) => ({ default: module.AdminProductsRoute })),
+  import('./AdminRoutes').then((module) => ({ default: module.AdminProductsRoute })),
+);
+const AdminProductCreateRoute = lazy(() =>
+  import('./AdminRoutes').then((module) => ({ default: module.AdminProductCreateRoute })),
 );
 const AdminProductDetailRoute = lazy(() =>
-  import('./AdminRouteElements').then((module) => ({ default: module.AdminProductDetailRoute })),
+  import('./AdminRoutes').then((module) => ({ default: module.AdminProductDetailRoute })),
 );
 const AdminCategoriesRoute = lazy(() =>
-  import('./AdminRouteElements').then((module) => ({ default: module.AdminCategoriesRoute })),
+  import('./AdminRoutes').then((module) => ({ default: module.AdminCategoriesRoute })),
 );
 const AdminBrandsRoute = lazy(() =>
-  import('./AdminRouteElements').then((module) => ({ default: module.AdminBrandsRoute })),
+  import('./AdminRoutes').then((module) => ({ default: module.AdminBrandsRoute })),
 );
 const AdminAttributesRoute = lazy(() =>
-  import('./AdminRouteElements').then((module) => ({ default: module.AdminAttributesRoute })),
+  import('./AdminRoutes').then((module) => ({ default: module.AdminAttributesRoute })),
 );
 const AdminOrdersRoute = lazy(() =>
-  import('./AdminRouteElements').then((module) => ({ default: module.AdminOrdersRoute })),
+  import('./AdminRoutes').then((module) => ({ default: module.AdminOrdersRoute })),
 );
 const AdminOrderDetailRoute = lazy(() =>
-  import('./AdminRouteElements').then((module) => ({ default: module.AdminOrderDetailRoute })),
+  import('./AdminRoutes').then((module) => ({ default: module.AdminOrderDetailRoute })),
 );
 const AdminInwardRoute = lazy(() =>
-  import('./AdminRouteElements').then((module) => ({ default: module.AdminInwardRoute })),
+  import('./AdminRoutes').then((module) => ({ default: module.AdminInwardRoute })),
 );
 const AdminInventoryRoute = lazy(() =>
-  import('./AdminRouteElements').then((module) => ({ default: module.AdminInventoryRoute })),
+  import('./AdminRoutes').then((module) => ({ default: module.AdminInventoryRoute })),
 );
 const AdminVouchersRoute = lazy(() =>
-  import('./AdminRouteElements').then((module) => ({ default: module.AdminVouchersRoute })),
+  import('./AdminRoutes').then((module) => ({ default: module.AdminVouchersRoute })),
 );
 const AdminSuppliersRoute = lazy(() =>
-  import('./AdminRouteElements').then((module) => ({ default: module.AdminSuppliersRoute })),
+  import('./AdminRoutes').then((module) => ({ default: module.AdminSuppliersRoute })),
 );
 const AdminCustomersRoute = lazy(() =>
-  import('./AdminRouteElements').then((module) => ({ default: module.AdminCustomersRoute })),
+  import('./AdminRoutes').then((module) => ({ default: module.AdminCustomersRoute })),
 );
 const AdminCustomerDetailRoute = lazy(() =>
-  import('./AdminRouteElements').then((module) => ({ default: module.AdminCustomerDetailRoute })),
+  import('./AdminRoutes').then((module) => ({ default: module.AdminCustomerDetailRoute })),
 );
 const AdminStaffRoute = lazy(() =>
-  import('./AdminRouteElements').then((module) => ({ default: module.AdminStaffRoute })),
+  import('./AdminRoutes').then((module) => ({ default: module.AdminStaffRoute })),
 );
 const AdminRolesRoute = lazy(() =>
-  import('./AdminRouteElements').then((module) => ({ default: module.AdminRolesRoute })),
+  import('./AdminRoutes').then((module) => ({ default: module.AdminRolesRoute })),
 );
 const AdminAuditRoute = lazy(() =>
-  import('./AdminRouteElements').then((module) => ({ default: module.AdminAuditRoute })),
+  import('./AdminRoutes').then((module) => ({ default: module.AdminAuditRoute })),
 );
 const AdminReportsRoute = lazy(() =>
-  import('./AdminRouteElements').then((module) => ({ default: module.AdminReportsRoute })),
+  import('./AdminRoutes').then((module) => ({ default: module.AdminReportsRoute })),
 );
 const AdminContentRoute = lazy(() =>
-  import('./AdminRouteElements').then((module) => ({ default: module.AdminContentRoute })),
+  import('./AdminRoutes').then((module) => ({ default: module.AdminContentRoute })),
 );
-
-export const RouteFallback = () => (
-  <div className="flex min-h-[40vh] items-center justify-center bg-[#FAF9F5] text-sm text-[#687069]">
-    Đang tải giao diện...
-  </div>
-);
-
-const StorefrontLayout: React.FC = () => (
-  <div className="storefront flex min-h-screen flex-col bg-[#FAF9F5] text-[#0B2419]">
-    <a href="#storefront-main" className="sr-only focus:not-sr-only focus:bg-white focus:p-4">
-      Đến nội dung chính
-    </a>
-    <Header />
-    <main id="storefront-main" tabIndex={-1} className="flex-1 pb-8">
-      <Outlet />
-    </main>
-    <CartDrawer />
-    <Footer />
-  </div>
-);
-
-const RequireAuthenticated: React.FC<{ children: ReactNode }> = ({ children }) => {
-  const { status, sessionError, refreshProfile, isAuthenticated } = useAuthSession();
-  const location = useLocation();
-
-  if (status === 'checking')
-    return sessionError ? (
-      <div className="mx-auto max-w-xl p-6">
-        <QueryFeedback
-          error={sessionError}
-          onRetry={() => {
-            void refreshProfile().catch(() => undefined);
-          }}
-        />
-      </div>
-    ) : (
-      <RouteFallback />
-    );
-
-  if (!isAuthenticated) {
-    return (
-      <Navigate
-        to={APP_PATHS.auth}
-        replace
-        state={{ from: `${location.pathname}${location.search}` }}
-      />
-    );
-  }
-
-  return <>{children}</>;
-};
-
-const RequireAdmin: React.FC<{ children: ReactNode }> = ({ children }) => {
-  const { status, sessionError, refreshProfile, isAuthenticated, isAdmin } = useAuthSession();
-
-  if (status === 'checking') {
-    if (sessionError)
-      return (
-        <div className="mx-auto max-w-xl p-6">
-          <QueryFeedback
-            error={sessionError}
-            onRetry={() => {
-              void refreshProfile().catch(() => undefined);
-            }}
-          />
-        </div>
-      );
-    return (
-      <div className="flex min-h-screen items-center justify-center bg-[#071A12] text-sm text-white/70">
-        Đang kiểm tra quyền quản trị...
-      </div>
-    );
-  }
-
-  if (!isAuthenticated) return <Navigate to={APP_PATHS.adminLogin} replace />;
-  if (!isAdmin) return <Navigate to={APP_PATHS.profile} replace />;
-
-  return <>{children}</>;
-};
 
 const AdminRoute: React.FC = () => (
   <div className="min-h-screen bg-[#071911] text-[#0B2419]">
     <DirtyFormProvider>
-      <AdminScreen />
+      <AdminLayout />
     </DirtyFormProvider>
   </div>
 );
 
 const AdminLoginRoute: React.FC = () => (
   <div className="min-h-screen bg-[#071A12]">
-    <AuthScreen adminOnly />
+    <AuthPage adminOnly />
   </div>
 );
 
@@ -213,19 +157,20 @@ export const AppRoutes: React.FC = () => (
   <Suspense fallback={<RouteFallback />}>
     <Routes>
       <Route element={<StorefrontLayout />}>
-        <Route path={APP_PATHS.home} element={<HomeScreen />} />
-        <Route path={APP_PATHS.catalog} element={<CatalogScreen />} />
-        <Route path={APP_PATHS.categoryProducts} element={<CategoryProductsScreen />} />
-        <Route path={APP_PATHS.productDetail} element={<ProductDetailScreen />} />
-        <Route path={APP_PATHS.about} element={<AboutScreen />} />
-        <Route path={APP_PATHS.policy} element={<PolicyScreen />} />
-        <Route path={APP_PATHS.auth} element={<AuthScreen />} />
+        <Route path={APP_PATHS.home} element={<HomePage />} />
+        <Route path={APP_PATHS.catalog} element={<CatalogPage />} />
+        <Route path={APP_PATHS.categoryProducts} element={<CategoryProductsPage />} />
+        <Route path={APP_PATHS.productDetail} element={<ProductDetailPage />} />
+        <Route path={APP_PATHS.about} element={<AboutPage />} />
+        <Route path={APP_PATHS.policy} element={<PolicyPage />} />
+        <Route path={APP_PATHS.auth} element={<AuthPage />} />
+        <Route path="/account-recovery" element={<AccountRecoveryPage />} />
 
         <Route
           path={APP_PATHS.checkout}
           element={
             <RequireAuthenticated>
-              <CheckoutScreen />
+              <CheckoutPage />
             </RequireAuthenticated>
           }
         />
@@ -233,7 +178,7 @@ export const AppRoutes: React.FC = () => (
           path={APP_PATHS.checkoutSuccessDetail}
           element={
             <RequireAuthenticated>
-              <OrderSuccessScreen />
+              <OrderSuccessPage />
             </RequireAuthenticated>
           }
         />
@@ -245,7 +190,7 @@ export const AppRoutes: React.FC = () => (
           path={APP_PATHS.myOrders}
           element={
             <RequireAuthenticated>
-              <MyOrdersScreen />
+              <MyOrdersPage />
             </RequireAuthenticated>
           }
         />
@@ -253,7 +198,7 @@ export const AppRoutes: React.FC = () => (
           path={APP_PATHS.orderDetail}
           element={
             <RequireAuthenticated>
-              <OrderDetailScreen />
+              <OrderDetailPage />
             </RequireAuthenticated>
           }
         />
@@ -261,7 +206,7 @@ export const AppRoutes: React.FC = () => (
           path={APP_PATHS.profile}
           element={
             <RequireAuthenticated>
-              <ProfileScreen />
+              <ProfilePage />
             </RequireAuthenticated>
           }
         />
@@ -282,15 +227,16 @@ export const AppRoutes: React.FC = () => (
         <Route path={toAdminChildPath(ADMIN_PATHS.dashboard)} element={<AdminDashboardRoute />} />
         <Route path={toAdminChildPath(ADMIN_PATHS.products)} element={<AdminProductsRoute />} />
         <Route
+          path={toAdminChildPath(ADMIN_PRODUCT_CREATE_PATH)}
+          element={<AdminProductCreateRoute />}
+        />
+        <Route
           path={toAdminChildPath(ADMIN_DETAIL_PATHS.product)}
           element={<AdminProductDetailRoute />}
         />
         <Route path={toAdminChildPath(ADMIN_PATHS.categories)} element={<AdminCategoriesRoute />} />
         <Route path={toAdminChildPath(ADMIN_PATHS.brands)} element={<AdminBrandsRoute />} />
-        <Route
-          path={toAdminChildPath(ADMIN_PATHS.attributes)}
-          element={<AdminAttributesRoute />}
-        />
+        <Route path={toAdminChildPath(ADMIN_PATHS.attributes)} element={<AdminAttributesRoute />} />
         <Route
           path={toAdminChildPath(ADMIN_PATHS.sizes)}
           element={<Navigate to={ADMIN_PATHS.attributes} replace />}

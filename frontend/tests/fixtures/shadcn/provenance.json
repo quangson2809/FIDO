@@ -1,0 +1,8 @@
+{
+  "source": "https://github.com/shadcn-ui/ui/tree/main/apps/v4/registry/new-york-v4/ui",
+  "retrieved": "2026-11-29",
+  "files": {
+    "button.tsx.txt": "79dd6f75f8136394442202d6b8b922fb269eaad0a5dba579397c9d5b41f893bb",
+    "native-select.tsx.txt": "4bdbce5575dce610fed747df4547a3d494713f4df8d28e09b3ccee62e4d72f93"
+  }
+}

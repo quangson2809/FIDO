@@ -81,7 +81,8 @@ public class PublicCatalogQueryService {
                         filter.categoryId() == null
                                 ? List.of()
                                 : references.categoryIdsIncludingDescendants(filter.categoryId()),
-                        selectedOptions);
+                        selectedOptions,
+                        references.visibility());
         var page = products.findAll(specification, pagination.toPageable());
         List<Product> roots = page.getContent();
         List<Long> ids = roots.stream().map(Product::getProductId).toList();
@@ -105,6 +106,38 @@ public class PublicCatalogQueryService {
                                                         ? null
                                                         : brandsById.get(product.getBrandId())))
                         .toList();
+        if (!ids.isEmpty()
+                && (!selectedOptions.isEmpty()
+                        || filter.minPrice() != null
+                        || filter.maxPrice() != null)) {
+            Map<Long, Product> matched = new java.util.HashMap<>();
+            products.findAll(
+                            CatalogSpecifications.matchingMembers(
+                                    ids, filter, selectedOptions, references.visibility()),
+                            org.springframework.data.domain.Sort.by("sellingPrice")
+                                    .ascending()
+                                    .and(org.springframework.data.domain.Sort.by("productId")))
+                    .forEach(
+                            p ->
+                                    matched.putIfAbsent(
+                                            p.getParentProductId() == null
+                                                    ? p.getProductId()
+                                                    : p.getParentProductId(),
+                                            p));
+            data =
+                    data.stream()
+                            .map(
+                                    summary -> {
+                                        Product match =
+                                                java.util.Objects.requireNonNull(
+                                                        matched.get(summary.product_id()));
+                                        return summary.withMatch(
+                                                match.getProductId(),
+                                                match.getSku(),
+                                                match.getSellingPrice());
+                                    })
+                            .toList();
+        }
         return ApiListResponse.of(data, pagination.meta(page.getTotalElements()));
     }
 
@@ -130,14 +163,14 @@ public class PublicCatalogQueryService {
                                     () ->
                                             new ResponseStatusException(
                                                     HttpStatus.BAD_REQUEST,
-                                                    "Unknown Attribute filter code"));
+                                                    "PRODUCT_FILTER_ATTRIBUTE_NOT_FOUND"));
             AttributeOption option =
                     options.findByAttributeIdAndValue(attribute.getAttributeId(), filter.getValue())
                             .orElseThrow(
                                     () ->
                                             new ResponseStatusException(
                                                     HttpStatus.BAD_REQUEST,
-                                                    "Unknown Option for Attribute filter"));
+                                                    "PRODUCT_FILTER_OPTION_NOT_FOUND"));
             selected.put(attribute.getAttributeId(), option.getAttributeOptionId());
         }
         return selected;
@@ -149,7 +182,8 @@ public class PublicCatalogQueryService {
         if ((min != null && min < 0)
                 || (max != null && max < 0)
                 || (min != null && max != null && min > max)) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Invalid price range");
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST, "PRODUCT_PRICE_RANGE_INVALID");
         }
     }
 

@@ -285,7 +285,7 @@ public class DevSeedOrderData {
                                             .getBytes(StandardCharsets.UTF_8));
             return HexFormat.of().formatHex(digest);
         } catch (NoSuchAlgorithmException exception) {
-            throw new IllegalStateException("SHA-256 is required by the Java runtime", exception);
+            throw new IllegalStateException("Môi trường Java phải hỗ trợ SHA-256", exception);
         }
     }
 

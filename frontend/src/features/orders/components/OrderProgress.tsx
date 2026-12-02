@@ -1,5 +1,5 @@
 import type { OrderStatus } from '../types';
-import { orderStatusLabels } from '../../../shared/admin/statusLabels';
+import { customerOrderLabels } from '../model/orderLabels';
 const steps: OrderStatus[] = ['PENDING', 'CONFIRMED', 'PREPARING', 'SHIPPING', 'COMPLETED'];
 export function OrderProgress({ status }: { status: OrderStatus }) {
   return (
@@ -11,13 +11,13 @@ export function OrderProgress({ status }: { status: OrderStatus }) {
         {steps.map((step, index) => (
           <li key={step} aria-current={step === status ? 'step' : undefined}>
             <span>{index + 1}</span>
-            {orderStatusLabels[step]}
+            {customerOrderLabels[step]}
           </li>
         ))}
       </ol>
       {!steps.includes(status) && (
         <p className="mt-3 text-sm">
-          Trạng thái hiện tại: <strong>{orderStatusLabels[status]}</strong>
+          Trạng thái hiện tại: <strong>{customerOrderLabels[status]}</strong>
         </p>
       )}
       <p className="mt-3 text-xs text-[#606863]">

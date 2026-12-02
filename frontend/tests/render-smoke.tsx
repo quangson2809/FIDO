@@ -1,33 +1,27 @@
-import { ProductAttributeFields } from '../src/features/catalog/components/ProductAttributeFields';
+import { ProductAttributeFields } from '../src/features/catalog/components/admin/ProductAttributeFields';
 import assert from 'node:assert/strict';
 import React from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
-import { Header } from '../src/components/Header';
-import { AdminScreen } from '../src/screens/AdminScreen';
+import { StorefrontHeader } from '../src/app/layouts/storefront/StorefrontHeader';
+import { AdminLayout } from '../src/app/layouts/admin/AdminLayout';
 import { VoucherForm } from '../src/features/promotion/components/VoucherForm';
 import type { VoucherDetail } from '../src/features/promotion/types';
-import { ProductPurchasePanel } from '../src/features/catalog/components/ProductDetailSections';
-import { ProductLongDescription } from '../src/features/catalog/components/ProductLongDescription';
-import { ProductSummaryCard } from '../src/features/catalog/components/ProductSummaryCard';
-import {
-  BenefitCardIllustration,
-  CategoryCardIllustration,
-} from '../src/screens/home/HomeCardIllustrations';
-import { resolveCategoryArtwork } from '../src/screens/home/categoryArtwork';
-import { HomeScreen } from '../src/screens/HomeScreen';
-import { AdminProductInfoSection } from '../src/features/catalog/components/AdminProductDetailSections';
+import { ProductPurchasePanel } from '../src/features/catalog/components/storefront/ProductDetailSections';
+import { ProductLongDescription } from '../src/features/catalog/components/storefront/ProductLongDescription';
+import { ProductSummaryCard } from '../src/features/catalog/components/storefront/ProductSummaryCard';
+import { BenefitCardIllustration } from '../src/features/home/components/HomeCardIllustrations';
+import { resolveCategoryBanner } from '../src/features/home/model/categoryBanner';
+import { HomePage } from '../src/features/home/pages/HomePage';
+import { AdminProductInfoSection } from '../src/features/catalog/components/admin/AdminProductDetailSections';
 import {
   AuthSessionContext,
   type AuthSessionContextValue,
 } from '../src/features/auth/session/sessionContext';
 import { CartContext, type CartContextValue } from '../src/features/cart/context/cartContext';
-import { ToastProvider } from '../src/shared/ui/toast/ToastProvider';
+import { ToastProvider } from '../src/shared/components/toast/ToastProvider';
 import type { MeDto } from '../src/features/auth/types';
-import type {
-  AdminProductDetailDto,
-  ProductDetailDto,
-} from '../src/features/catalog/types';
+import type { AdminProductDetailDto, ProductDetailDto } from '../src/features/catalog/types';
 
 const noOp = () => undefined;
 const summaryHtml = renderToStaticMarkup(
@@ -132,7 +126,7 @@ const renderWithShell = (node: React.ReactNode, initialEntry = '/') =>
     </MemoryRouter>,
   );
 
-const headerHtml = renderWithShell(<Header />);
+const headerHtml = renderWithShell(<StorefrontHeader />);
 assert.match(headerHtml, /FIDO/);
 assert.match(headerHtml, /Giỏ hàng/);
 assert.match(headerHtml, /Tài khoản/);
@@ -141,7 +135,9 @@ const guestHeaderHtml = renderToStaticMarkup(
   <MemoryRouter>
     <AuthSessionContext.Provider value={{ ...authValue, isAuthenticated: false }}>
       <ToastProvider>
-        <CartContext.Provider value={cartValue}><Header /></CartContext.Provider>
+        <CartContext.Provider value={cartValue}>
+          <StorefrontHeader />
+        </CartContext.Provider>
       </ToastProvider>
     </AuthSessionContext.Provider>
   </MemoryRouter>,
@@ -150,7 +146,7 @@ assert.match(guestHeaderHtml, /Đăng nhập để dùng giỏ hàng/);
 
 const adminHtml = renderWithShell(
   <Routes>
-    <Route path="/admin" element={<AdminScreen />}>
+    <Route path="/admin" element={<AdminLayout />}>
       <Route path="products" element={<div>Nested admin content</div>} />
     </Route>
   </Routes>,
@@ -167,11 +163,21 @@ const voucherAllHtml = renderToStaticMarkup(
 assert.match(voucherAllHtml, /bản nháp/);
 assert.doesNotMatch(voucherAllHtml, /Phạm vi|Lượt mỗi khách hàng/);
 const voucher: VoucherDetail = {
-  id: 30, code: 'WELCOME10', discount_type: 'PERCENT', discount_value: 1250,
-  maximum_discount: null, minimum_order_value: 400000,
-  starts_at: null, ends_at: null, usage_limit: 10, usage_count: 2, status: 'ACTIVE',
+  id: 30,
+  code: 'WELCOME10',
+  discount_type: 'PERCENT',
+  discount_value: 1250,
+  maximum_discount: null,
+  minimum_order_value: 400000,
+  starts_at: null,
+  ends_at: null,
+  usage_limit: 10,
+  usage_count: 2,
+  status: 'ACTIVE',
 };
-const voucherHtml = renderToStaticMarkup(<VoucherForm voucher={voucher} canWrite onClose={noOp} onSaved={noOp} />);
+const voucherHtml = renderToStaticMarkup(
+  <VoucherForm voucher={voucher} canWrite onClose={noOp} onSaved={noOp} />,
+);
 assert.match(voucherHtml, /value="12.5"/);
 assert.match(voucherHtml, /Đã sử dụng: 2 lượt/);
 assert.match(voucherHtml, /Giảm tối đa/);
@@ -200,12 +206,20 @@ const product: ProductDetailDto = {
   updated_at: '2026-10-07T00:00:00Z',
   family: {
     root_product_id: 1,
-    members: [{
-      product_id: 1, parent_product_id: null, sku: 'FIDO-TEE',
-      name: 'FIDO Essential Tee', selling_price: 199000, status: 'ACTIVE',
-      images: [], attribute_values: [],
-      available_quantity: 8, purchasable: true,
-    }],
+    members: [
+      {
+        product_id: 1,
+        parent_product_id: null,
+        sku: 'FIDO-TEE',
+        name: 'FIDO Essential Tee',
+        selling_price: 199000,
+        status: 'ACTIVE',
+        images: [],
+        attribute_values: [],
+        available_quantity: 8,
+        purchasable: true,
+      },
+    ],
   },
   attribute_values: [
     {
@@ -219,58 +233,129 @@ const product: ProductDetailDto = {
   ],
 };
 
-const { familyAttributes, matchingFamilyMembers, memberIsPurchasable } = await import(
-  '../src/features/catalog/model/productFamilySelection'
-);
+const { familyAttributes, matchingFamilyMembers, memberIsPurchasable } =
+  await import('../src/features/catalog/model/productFamilySelection');
 const familyMembers = [
-  { ...product.family.members[0], product_id: 2,
-    attribute_values: [{ attribute_id: 9, attribute_code: 'COLOR',
-      attribute_name: 'Màu', attribute_value_id: 51, value: 'BLACK', label: 'Đen' },
-      { attribute_id: 10, attribute_code: 'SIZE',
-        attribute_name: 'Kích thước', attribute_value_id: 61, value: 'M', label: 'M' }] },
-  { ...product.family.members[0], product_id: 3,
-    attribute_values: [{ attribute_id: 9, attribute_code: 'COLOR',
-      attribute_name: 'Màu', attribute_value_id: 52, value: 'WHITE', label: 'Trắng' },
-      { attribute_id: 10, attribute_code: 'SIZE',
-        attribute_name: 'Kích thước', attribute_value_id: 62, value: 'L', label: 'L' }] },
+  {
+    ...product.family.members[0],
+    product_id: 2,
+    attribute_values: [
+      {
+        attribute_id: 9,
+        attribute_code: 'COLOR',
+        attribute_name: 'Màu',
+        attribute_value_id: 51,
+        value: 'BLACK',
+        label: 'Đen',
+      },
+      {
+        attribute_id: 10,
+        attribute_code: 'SIZE',
+        attribute_name: 'Kích thước',
+        attribute_value_id: 61,
+        value: 'M',
+        label: 'M',
+      },
+    ],
+  },
+  {
+    ...product.family.members[0],
+    product_id: 3,
+    attribute_values: [
+      {
+        attribute_id: 9,
+        attribute_code: 'COLOR',
+        attribute_name: 'Màu',
+        attribute_value_id: 52,
+        value: 'WHITE',
+        label: 'Trắng',
+      },
+      {
+        attribute_id: 10,
+        attribute_code: 'SIZE',
+        attribute_name: 'Kích thước',
+        attribute_value_id: 62,
+        value: 'L',
+        label: 'L',
+      },
+    ],
+  },
 ];
-assert.deepEqual(matchingFamilyMembers(familyMembers, { 9: 51, 10: 61 }).map(v => v.product_id), [2]);
+assert.deepEqual(
+  matchingFamilyMembers(familyMembers, { 9: 51, 10: 61 }).map((v) => v.product_id),
+  [2],
+);
 assert.deepEqual(matchingFamilyMembers(familyMembers, { 9: 51, 10: 62 }), []);
-assert.equal(familyAttributes(familyMembers).find(axis => axis.attribute_id === 9)?.options.length, 2);
+assert.equal(
+  familyAttributes(familyMembers).find((axis) => axis.attribute_id === 9)?.options.length,
+  2,
+);
 const stockMembers = [
   { ...familyMembers[0], available_quantity: 0, purchasable: false },
   { ...familyMembers[1], available_quantity: 4, purchasable: true },
 ];
-assert.deepEqual(matchingFamilyMembers(stockMembers, { 9: 51, 10: 61 }).filter(memberIsPurchasable), []);
-assert.deepEqual(matchingFamilyMembers(stockMembers, { 9: 52, 10: 62 }).filter(memberIsPurchasable).map(m => m.product_id), [3]);
+assert.deepEqual(
+  matchingFamilyMembers(stockMembers, { 9: 51, 10: 61 }).filter(memberIsPurchasable),
+  [],
+);
+assert.deepEqual(
+  matchingFamilyMembers(stockMembers, { 9: 52, 10: 62 })
+    .filter(memberIsPurchasable)
+    .map((m) => m.product_id),
+  [3],
+);
 assert.equal(memberIsPurchasable(stockMembers[0]), false);
 assert.equal(stockMembers[1].available_quantity, 4);
-assert.equal(familyAttributes(stockMembers).find(axis => axis.attribute_id === 9)?.options.length, 2);
+assert.equal(
+  familyAttributes(stockMembers).find((axis) => axis.attribute_id === 9)?.options.length,
+  2,
+);
 
 const purchasePanelHtml = renderToStaticMarkup(
-  <ProductPurchasePanel product={product} quantity={1} onQuantityChange={noOp}
-    onAddToCart={noOp} availableQuantity={8} purchasable />,
+  <ProductPurchasePanel
+    product={product}
+    quantity={1}
+    onQuantityChange={noOp}
+    onAddToCart={noOp}
+    availableQuantity={8}
+    purchasable
+  />,
 );
 assert.match(purchasePanelHtml, /FIDO Essential Tee/);
 assert.match(purchasePanelHtml, /199\.000₫/);
 assert.match(purchasePanelHtml, /Thêm vào giỏ hàng/);
-assert.doesNotMatch(purchasePanelHtml, /Chất liệu|Cotton/,
-  'descriptive Attributes appear in the separate Product specs grid');
+assert.doesNotMatch(
+  purchasePanelHtml,
+  /Chất liệu|Cotton/,
+  'descriptive Attributes appear in the separate sản phẩm specs grid',
+);
 assert.match(purchasePanelHtml, /Còn 8 sản phẩm/);
 const soldOutPanel = renderToStaticMarkup(
-  <ProductPurchasePanel product={product} quantity={1} onQuantityChange={noOp}
-    onAddToCart={noOp} availableQuantity={0} purchasable={false} />,
+  <ProductPurchasePanel
+    product={product}
+    quantity={1}
+    onQuantityChange={noOp}
+    onAddToCart={noOp}
+    availableQuantity={0}
+    purchasable={false}
+  />,
 );
 assert.match(soldOutPanel, /Hết hàng/);
 assert.match(soldOutPanel, /disabled/);
 const richDescriptionHtml = renderToStaticMarkup(
   <ProductLongDescription
-    description={'<h3>Chi tiết sản phẩm</h3><p>Vải jeans</p>'
-      + '<script>alert(1)</script><img src="javascript:alert(1)">'}
+    description={
+      '<h3>Chi tiết sản phẩm</h3><p>Vải jeans</p>' +
+      '<script>alert(1)</script><img src="javascript:alert(1)">'
+    }
   />,
 );
-assert.match(richDescriptionHtml, /Chi tiết sản phẩm/);
+assert.match(richDescriptionHtml, /aria-label="Mô tả chi tiết sản phẩm"/);
 assert.doesNotMatch(richDescriptionHtml, /<script|javascript:|alert\(1\)/i);
+const plainDescriptionHtml = renderToStaticMarkup(
+  <ProductLongDescription description={'Vải jeans\nĐộ dày < 2 mm'} />,
+);
+assert.match(plainDescriptionHtml, /Vải jeans\nĐộ dày &lt; 2 mm/);
 
 const adminProduct: AdminProductDetailDto = {
   ...product,
@@ -282,29 +367,7 @@ const adminProduct: AdminProductDetailDto = {
   children: [],
 };
 const readOnlyProductInfoHtml = renderToStaticMarkup(
-  <AdminProductInfoSection
-    product={adminProduct}
-    editing={false}
-    busy={false}
-    canWrite={false}
-    name={adminProduct.name ?? ''}
-    sku={adminProduct.sku}
-    slug={adminProduct.slug ?? ''}
-    description={adminProduct.description ?? ''}
-    sellingPrice={String(adminProduct.selling_price)}
-    costPrice=""
-    status={adminProduct.status}
-    onEditingChange={noOp}
-    onNameChange={noOp}
-    onSkuChange={noOp}
-    onSlugChange={noOp}
-    onDescriptionChange={noOp}
-    onSellingPriceChange={noOp}
-    onCostPriceChange={noOp}
-    onStatusChange={noOp}
-    onSave={noOp}
-    onCancel={noOp}
-  />,
+  <AdminProductInfoSection product={adminProduct} />,
 );
 assert.doesNotMatch(readOnlyProductInfoHtml, /Chỉnh sửa/);
 
@@ -324,39 +387,38 @@ assert.doesNotMatch(inactiveProductPanelHtml, /\bINACTIVE\b|kho vận hành/);
 assert.doesNotMatch(inactiveProductPanelHtml, />Thêm vào giỏ hàng</);
 
 for (const [name, expected] of [
-  ['Áo sơ mi', 'tops'],
-  ['Quần jeans', 'bottoms'],
-  ['Váy', 'dresses'],
-  ['ĐẦM DỰ TIỆC', 'dresses'],
-  ['Phụ kiện', 'accessories'],
-  ['Giày thể thao', 'shoes'],
-  ['Thời trang nam', 'menswear'],
-  ['Thời trang nữ', 'womenswear'],
-  ['Bộ sưu tập mới', 'essentials'],
+  ['Áo sơ mi', 'category-tops'],
+  ['Quần jeans', 'category-bottoms'],
+  ['Váy', 'hero-palette-768'],
+  ['ĐẦM DỰ TIỆC', 'hero-palette-768'],
+  ['Phụ kiện', 'category-accessories'],
+  ['Giày thể thao', 'category-shoes'],
+  ['Thời trang nam', 'hero-details-768'],
+  ['Thời trang nữ', 'hero-palette-768'],
+  ['Bộ sưu tập mới', 'hero-tailoring-768'],
 ] as const) {
-  assert.equal(resolveCategoryArtwork(name), expected);
-  const card = renderToStaticMarkup(<CategoryCardIllustration name={name} />);
-  assert.match(card, new RegExp(`data-artwork="${expected}"`));
-  assert.match(card, /aria-hidden="true"/);
+  assert.equal(resolveCategoryBanner(name), `/images/home/${expected}.webp`);
 }
 for (const kind of ['categories', 'fit', 'details', 'cod'] as const) {
   const art = renderToStaticMarkup(<BenefitCardIllustration kind={kind} />);
   assert.match(art, new RegExp(`data-benefit-artwork="${kind}"`));
   assert.match(art, /aria-hidden="true"/);
 }
-const homeHtml = renderWithShell(<HomeScreen />);
+const homeHtml = renderWithShell(<HomePage />);
 assert.match(homeHtml, /data-benefit-artwork="cod"/);
 assert.match(homeHtml, /thanh toán khi nhận hàng/i);
+assert.match(homeHtml, /images\/home\/hero-tailoring.webp/);
 assert.match(homeHtml, /images\/about\/palette.svg/);
 assert.match(homeHtml, /không phải hình ảnh sản phẩm đang bán/);
-process.stdout.write('Homepage artwork render checks: PASS\\n');
+process.stdout.write('Đã kiểm tra kết xuất ảnh trang chủ\\n');
 
-process.stdout.write('Frontend render smoke: PASS\n');
+process.stdout.write('Đã kiểm tra kết xuất frontend\n');
 
 // Admin query/permission states are distinct and actionable even without data.
-const { QueryFeedback } = await import('../src/shared/admin/QueryFeedback');
-const { Pagination } = await import('../src/shared/admin/Pagination');
-const { ApiClientError } = await import('../src/services/http/apiError');
+const { QueryFeedback } = await import('../src/shared/components/QueryFeedback');
+const { PaginationControls: Pagination } =
+  await import('../src/shared/components/PaginationControls');
+const { ApiClientError } = await import('../src/shared/api/apiError');
 assert.match(renderToStaticMarkup(<QueryFeedback loading />), /role="status"/);
 assert.match(renderToStaticMarkup(<QueryFeedback empty />), /Chưa có dữ liệu/);
 assert.match(renderToStaticMarkup(<QueryFeedback empty filtered />), /Không có kết quả phù hợp/);
@@ -372,7 +434,7 @@ assert.match(paginationHtml, /25 kết quả/);
 assert.match(paginationHtml, /disabled=""/);
 const forbiddenAdmin = renderWithShell(
   <Routes>
-    <Route path="/admin" element={<AdminScreen />}>
+    <Route path="/admin" element={<AdminLayout />}>
       <Route path="inventory" element={<div>Protected inventory content</div>} />
     </Route>
   </Routes>,
@@ -426,9 +488,9 @@ const allowedProductLink = renderToStaticMarkup(
 );
 assert.match(allowedProductLink, /href="\/admin\/products\/8"/);
 
-import { AboutScreen } from '../src/screens/AboutScreen';
-import { Footer } from '../src/components/Footer';
-const aboutHtml = renderWithShell(<AboutScreen />, '/about');
+import { AboutPage } from '../src/features/content/pages/AboutPage';
+import { StorefrontFooter } from '../src/app/layouts/storefront/StorefrontFooter';
+const aboutHtml = renderWithShell(<AboutPage />, '/about');
 assert.equal((aboutHtml.match(/<h1 /g) ?? []).length, 1);
 for (const text of [
   'Câu chuyện FIDO',
@@ -445,32 +507,53 @@ assert.match(aboutHtml, /href="\/products"/);
 assert.match(aboutHtml, /href="\/policies"/);
 assert.match(aboutHtml, /loading="lazy"/);
 assert.match(
-  renderWithShell(<Header />, '/about'),
+  renderWithShell(<StorefrontHeader />, '/about'),
   /<a[^>]*aria-current="page"[^>]*href="\/about"/,
 );
-assert.match(renderWithShell(<Footer />), /href="\/about"/);
-console.log('About render and navigation checks passed');
+assert.match(renderWithShell(<StorefrontFooter />), /href="\/about"/);
+console.log('Đã kiểm tra kết xuất và điều hướng trang giới thiệu');
 
-const footerHtml = renderWithShell(<Footer />);
+const footerHtml = renderWithShell(<StorefrontFooter />);
 assert.match(footerHtml, /Chăm sóc khách hàng/);
 assert.doesNotMatch(footerHtml, /Chưa cập nhật|Đăng nhập \/ đăng ký/);
 if (!import.meta.env.VITE_SUPPORT_EMAIL) assert.doesNotMatch(footerHtml, /mailto:/);
 if (!import.meta.env.VITE_SUPPORT_HOTLINE) assert.doesNotMatch(footerHtml, /tel:/);
 
-const orderedAttributeMarkup = renderToStaticMarkup(<ProductAttributeFields
-  attributes={[
-    { id: 9, code: 'LAST', name: 'Last', is_required: false, sort_order: 2, options: [] },
-    { id: 3, code: 'SECOND', name: 'Second', is_required: false, sort_order: 0, options: [] },
-    { id: 2, code: 'FIRST', name: 'First', is_required: true, sort_order: 0, options: [
-      { id: 23, attribute_id: 2, value: 'C', label: 'Third option', sort_order: 1 },
-      { id: 22, attribute_id: 2, value: 'B', label: 'Second option', sort_order: 0 },
-      { id: 21, attribute_id: 2, value: 'A', label: 'First option', sort_order: 0 },
-    ] },
-  ]} draft={{ '2': '29' }} status="ACTIVE" onChange={() => undefined} />);
-assert.ok(orderedAttributeMarkup.indexOf('First ·') < orderedAttributeMarkup.indexOf('Second</span>'));
-assert.ok(orderedAttributeMarkup.indexOf('Second</span>') < orderedAttributeMarkup.indexOf('Last</span>'));
-assert.ok(orderedAttributeMarkup.indexOf('First option') < orderedAttributeMarkup.indexOf('Second option'));
-assert.ok(orderedAttributeMarkup.indexOf('Second option') < orderedAttributeMarkup.indexOf('Third option'));
+const orderedAttributeMarkup = renderToStaticMarkup(
+  <ProductAttributeFields
+    attributes={[
+      { id: 9, code: 'LAST', name: 'Last', is_required: false, sort_order: 2, options: [] },
+      { id: 3, code: 'SECOND', name: 'Second', is_required: false, sort_order: 0, options: [] },
+      {
+        id: 2,
+        code: 'FIRST',
+        name: 'First',
+        is_required: true,
+        sort_order: 0,
+        options: [
+          { id: 23, attribute_id: 2, value: 'C', label: 'Third option', sort_order: 1 },
+          { id: 22, attribute_id: 2, value: 'B', label: 'Second option', sort_order: 0 },
+          { id: 21, attribute_id: 2, value: 'A', label: 'First option', sort_order: 0 },
+        ],
+      },
+    ]}
+    draft={{ '2': '29' }}
+    status="ACTIVE"
+    onChange={() => undefined}
+  />,
+);
+assert.ok(
+  orderedAttributeMarkup.indexOf('First ·') < orderedAttributeMarkup.indexOf('Second</span>'),
+);
+assert.ok(
+  orderedAttributeMarkup.indexOf('Second</span>') < orderedAttributeMarkup.indexOf('Last</span>'),
+);
+assert.ok(
+  orderedAttributeMarkup.indexOf('First option') < orderedAttributeMarkup.indexOf('Second option'),
+);
+assert.ok(
+  orderedAttributeMarkup.indexOf('Second option') < orderedAttributeMarkup.indexOf('Third option'),
+);
 assert.ok(orderedAttributeMarkup.includes('Giá trị đã lưu #29'));
 assert.match(orderedAttributeMarkup, /<option(?=[^>]*value="29")(?=[^>]*selected="")[^>]*>/);
-console.log('Product Attribute/Option ordering and unavailable saved option rendering: PASS');
+console.log('Đã kiểm tra thứ tự thuộc tính và hiển thị giá trị đã lưu nhưng không còn khả dụng');

@@ -50,11 +50,9 @@ public class DevSeedIdentityData {
             Long actualId = existingIds.get(0);
             if (!Long.valueOf(key.expectedId()).equals(actualId)) {
                 throw new IllegalStateException(
-                        "Development seed conflict: accounts.phone="
-                                + key.phone()
-                                + " belongs to accounts.id="
+                        "Số điện thoại mẫu đã được sử dụng bởi accounts.id="
                                 + actualId
-                                + "; expected seed accounts.id="
+                                + "; mã mẫu mong đợi accounts.id="
                                 + key.expectedId());
             }
         }
@@ -65,7 +63,7 @@ public class DevSeedIdentityData {
                             "SELECT COUNT(*) FROM roles WHERE code = ?", Integer.class, roleCode);
             if (count == null || count != 1) {
                 throw new IllegalStateException(
-                        "Required Flyway system role is missing or ambiguous: " + roleCode);
+                        "Vai trò hệ thống do Flyway tạo bị thiếu hoặc bị trùng: " + roleCode);
             }
         }
     }
@@ -145,7 +143,7 @@ public class DevSeedIdentityData {
 
         if (inserted != 1) {
             throw new IllegalStateException(
-                    "Required system role could not be assigned: " + roleCode);
+                    "Không gán được vai trò hệ thống bắt buộc: " + roleCode);
         }
     }
 

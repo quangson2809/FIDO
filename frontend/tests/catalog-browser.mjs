@@ -116,7 +116,7 @@ try {
   }
   assert.deepEqual(errors, []);
   console.log(
-    'Catalog browser: PASS — supported category/brand/price filters, apply/reset/draft, focus/Escape, URL/refresh/history/pagination, unsupported URL parameter cleanup, retry, 375/768/1024/1440.',
+    'Đã kiểm tra bộ lọc, lịch sử điều hướng, phân trang, bàn phím và thử lại ở 375, 768, 1024 và 1440 px.',
   );
 } finally {
   await browser.close();

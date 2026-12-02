@@ -24,7 +24,7 @@ public record AuditWriteEvent(
         entityId = entityId.trim();
         if (!SAFE_ENTITY_ID.matcher(entityId).matches()) {
             throw new IllegalArgumentException(
-                    "entityId must be a stable non-sensitive identifier");
+                    "entityId phải ổn định và không chứa dữ liệu nhạy cảm");
         }
 
         beforeData = immutableCopy(beforeData);

@@ -50,7 +50,7 @@ assert.equal(resolveSelectedMember(rootEmpty, {}), undefined);
 assert.deepEqual(matchingFamilyMembers(rootEmpty.members, { 1: 12 }).map(m => m.product_id), [2]);
 assert.equal(resolveSelectedMember({ root_product_id: 1, members: [member(1, [])] }, {})?.product_id, 1);
 assert.equal(resolveSelectedMember({ root_product_id: 1, members: [member(1, []), member(2, [])] }, {}), undefined);
-console.log('Color/size selection: family-specific letter/numeric sizes, color-only, size-only, parent/child, missing/duplicate/sold-out and standalone checks PASS.');
+console.log('Đã kiểm tra chọn màu, kích cỡ và các tổ hợp sản phẩm hợp lệ.');
 
 for (const code of ['SIZE', 'SIZE_SHOES', 'SIZE_GIAY', 'SIZE_TROUSERS', 'SIZE39']) {
   assert.equal(isColorOrSize(value(4, code, 41, '39')), true);
@@ -69,4 +69,4 @@ for (const code of ['SIZE', 'SIZE_SHOES', 'SIZE_GIAY', 'SIZE_TROUSERS', 'SIZE39'
 for (const code of ['MATERIAL', 'SHOE_SIZE', 'OVERSIZE', 'size_shoes', 'COLOR_ALT']) {
   assert.equal(isColorOrSize(value(4, code, 41, '39')), false, 'only the uppercase SIZE prefix is added; COLOR stays exact');
 }
-console.log('SIZE prefix selection: exact SIZE and prefixed shoe/trouser sizes, missing/duplicate tuples and non-prefix controls PASS.');
+console.log('Đã kiểm tra quy tắc tiền tố SIZE và các tổ hợp thiếu hoặc trùng.');

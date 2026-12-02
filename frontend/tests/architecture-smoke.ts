@@ -13,17 +13,17 @@ import { selectHomepageParentCategories } from '../src/features/catalog/model/ca
 import {
   canAccessAdminModule,
   canWriteAdminModule,
-} from '../src/features/auth/session/adminAccessPolicy';
+} from '../src/features/auth/model/adminAccessPolicy';
 import { canPurchaseProduct } from '../src/features/catalog/model/purchaseAvailability';
-import { buildCheckoutQuoteKey } from '../src/features/orders/model/checkoutQuoteKey';
+import { buildCheckoutQuoteKey } from '../src/features/checkout/model/checkoutQuoteKey';
 import {
   voucherStatusOptions,
   voucherRequestFields,
   voucherSubmission,
 } from '../src/features/promotion/model/voucherFormModel';
 import type { VoucherInput } from '../src/features/promotion/types';
-import { getVietnamMonthStart, getVietnamToday } from '../src/shared/time/vietnamCalendar';
-import { isAdminProfile, isSuperAdminProfile } from '../src/features/auth/session/sessionAccess';
+import { getVietnamMonthStart, getVietnamToday } from '../src/shared/utils/vietnamCalendar';
+import { isAdminProfile, isSuperAdminProfile } from '../src/features/auth/model/sessionAccess';
 import {
   adminCustomerDetailPath,
   adminOrderDetailPath,
@@ -33,8 +33,8 @@ import {
   productDetailPath,
   resolveAdminRoute,
   toAdminChildPath,
-} from '../src/routes/paths';
-import { setApiAccessToken, subscribeToApiAccessToken } from '../src/services/http/apiClient';
+} from '../src/shared/navigation/paths';
+import { setApiAccessToken, subscribeToApiAccessToken } from '../src/shared/api/apiClient';
 import type { MeDto } from '../src/features/auth/types';
 
 const homepageCategoryFixture = [
@@ -323,21 +323,22 @@ assert.deepEqual(
   'invalidating the cart queue must suppress stale in-flight publication',
 );
 
-process.stdout.write('Frontend architecture smoke: PASS\n');
+process.stdout.write('Đã kiểm tra kiến trúc frontend\n');
 
-const { formatVietnamDateTime } = await import('../src/shared/time/formatVietnamDateTime');
+const { formatVietnamDateTime } = await import('../src/shared/utils/formatVietnamDateTime');
 assert.equal(
   formatVietnamDateTime('2026-10-07T17:30:00'),
   formatVietnamDateTime('2026-10-07T17:30:00Z'),
   'backend UTC timestamps without offset must not use browser timezone',
 );
 assert.equal(formatVietnamDateTime('invalid'), '—');
-const { statusLabel } = await import('../src/shared/admin/statusLabels');
+const { adminOrderStatusLabel: statusLabel } = await import('../src/features/orders/model/orderLabels');
+const { productStatusLabel } = await import('../src/features/catalog/model/productLabels');
 assert.equal(statusLabel('PENDING'), 'Chờ xác nhận');
 assert.equal(statusLabel('REFUNDED'), 'Đã hoàn tiền');
-assert.equal(statusLabel('DRAFT'), 'Bản nháp');
+assert.equal(productStatusLabel('DRAFT'), 'Bản nháp');
 
-const { sameCheckoutQuote } = await import('../src/features/orders/model/sameCheckoutQuote');
+const { sameCheckoutQuote } = await import('../src/features/checkout/model/sameCheckoutQuote');
 const confirmedQuote = {
   items: [
     {
@@ -412,7 +413,7 @@ releasePending();
 await waitForDrain;
 assert.deepEqual(drainedValues, [1]);
 assert.equal(drained, true);
-process.stdout.write('Checkout quote comparison and cart drain: PASS\n');
+process.stdout.write('Đã kiểm tra đối chiếu báo giá và xử lý giỏ hàng\n');
 
 assert.equal(canAccessAdminModule('reports', profileWithRole('ADMIN'), ['REPORT_READ']), true);
 assert.equal(canAccessAdminModule('reports', profileWithRole('ADMIN'), []), false);
@@ -479,9 +480,9 @@ import {
   catalogQueryParams,
   catalogUrlParams,
 } from '../src/features/catalog/model/catalogQuery';
-import { recipientErrors } from '../src/features/orders/model/recipientValidation';
-import { getStorefrontErrorMessage } from '../src/services/http/storefrontError';
-import { ApiClientError } from '../src/services/http/apiError';
+import { recipientErrors } from '../src/features/checkout/model/recipientValidation';
+import { getStorefrontErrorMessage } from '../src/shared/api/storefrontError';
+import { ApiClientError, getApiErrorMessage } from '../src/shared/api/apiError';
 assert.deepEqual(
   readCatalogQuery(
     new URLSearchParams('page=NaN&category_id=-1&brand_id=1.2&min_price=-2&max_price=bad'),
@@ -550,6 +551,14 @@ assert.ok(recipientErrors({ ...validRecipient, district: ' ' }).district);
 assert.ok(recipientErrors({ ...validRecipient, ward: ' ' }).ward);
 assert.ok(recipientErrors({ ...validRecipient, address_line: ' ' }).addressLine);
 assert.equal(
+  getApiErrorMessage(new Error('Network Error'), 'Không thể tải dữ liệu.'),
+  'Không thể tải dữ liệu.',
+);
+assert.equal(
+  getApiErrorMessage(new ApiClientError('Không thể lưu tên này.', 409), 'Vui lòng thử lại.'),
+  'Không thể lưu tên này.',
+);
+assert.equal(
   getStorefrontErrorMessage(new ApiClientError('SQL private stack', 500), 'Thử lại.'),
   'Thử lại.',
 );
@@ -577,7 +586,7 @@ for (const message of [
 }
 assert.match(
   getStorefrontErrorMessage(
-    new ApiClientError('Phone number is already in use.', 409, undefined, undefined, 'PHONE_ALREADY_IN_USE'),
+    new ApiClientError('Số điện thoại này đã được đăng ký. Vui lòng đăng nhập hoặc dùng số khác.', 409, undefined, undefined, 'PHONE_ALREADY_IN_USE'),
     'Đăng ký thất bại.',
   ),
   /Số điện thoại này đã được đăng ký/,
@@ -587,7 +596,21 @@ assert.equal(
   'Vui lòng giảm số lượng.',
   'preserve actionable, nontechnical validation feedback',
 );
-console.log('Storefront URL, structured recipient and safe error models: PASS');
+assert.equal(
+  getStorefrontErrorMessage(
+    new ApiClientError('Không tìm thấy tài khoản đang hoạt động với email này.', 404),
+    'Vui lòng tải lại.',
+  ),
+  'Không tìm thấy tài khoản đang hoạt động với email này.',
+);
+assert.equal(
+  getStorefrontErrorMessage(
+    new ApiClientError('Chưa gửi được email xác nhận. Vui lòng thử lại sau.', 502),
+    'Vui lòng tải lại.',
+  ),
+  'Chưa gửi được email xác nhận. Vui lòng thử lại sau.',
+);
+console.log('Đã kiểm tra URL cửa hàng, thông tin người nhận và thông báo lỗi an toàn.');
 
 // Product option drafts preserve persisted IDs even when metadata is partial.
 const optionAttribute = { id: 99, code: 'MATERIAL', name: 'Material', is_required: true,
@@ -605,7 +628,7 @@ assert.deepEqual(buildProductAttributeValueIds([optionAttribute], { '99': '991' 
 assert.equal(buildProductAttributeValueIds([optionAttribute], {}, 'ACTIVE').errors.length, 1);
 assert.equal(buildProductAttributeValueIds([optionAttribute], {}, 'DRAFT').errors.length, 0);
 assert.equal(buildProductAttributeValueIds([optionAttribute], { '99': '992' }, 'DRAFT').errors.length, 1);
-console.log('Product option draft preservation: PASS');
+console.log('Đã kiểm tra giữ lựa chọn thuộc tính khi sửa sản phẩm');
 
 assert.equal(buildProductAttributeValueIds([], savedDraft, 'DRAFT').errors.length, 1,
   'Create must not silently drop a selection when its Attribute disappears from metadata');
@@ -632,6 +655,14 @@ assert.ok(buildProductCreate({ ...createBase, categoryId: '1' }, {}, {
 }, createMeta).errors.categoryId);
 assert.deepEqual(productCreateServerError('PRODUCT_SKU_ALREADY_EXISTS')?.[0], 'sku');
 assert.equal(productCreateServerError('CONFLICT'), null, 'a generic conflict is never assumed to be a duplicate SKU');
+assert.equal(minimalCreate.payload.initial_stock, undefined);
+assert.equal(buildProductCreate({ ...createBase, stockQuantity: '0' }, {}, null, null).payload?.initial_stock, undefined);
+assert.ok(buildProductCreate({ ...createBase, stockQuantity: '1.5' }, {}, null, null).errors.stockQuantity);
+assert.ok(buildProductCreate({ ...createBase, stockQuantity: '2147483648' }, {}, null, null).errors.stockQuantity);
+const openingForm = { ...createBase, stockQuantity: '20', supplierId: '11', receiptUnitCost: '0' };
+assert.ok(buildProductCreate({ ...openingForm, receiptUnitCost: '' }, {}, null, null).errors.receiptUnitCost);
+assert.deepEqual(buildProductCreate(openingForm, {}, null, null).payload?.initial_stock,
+  { quantity: 20, supplier_id: 11, unit_cost: 0 });
 const uploadLimits = { max_files: 2, max_file_bytes: 10, max_request_bytes: 30, content_types: ['image/png'] };
 const smallImage = new File([new Uint8Array(8)], 'small.png', { type: 'image/png' });
 assert.equal(validateProductImageFiles([smallImage], uploadLimits), null);
@@ -639,4 +670,4 @@ assert.ok(validateProductImageFiles([smallImage], undefined));
 assert.ok(validateProductImageFiles([smallImage, smallImage, smallImage], uploadLimits));
 assert.ok(validateProductImageFiles([new File([new Uint8Array(11)], 'big.png', { type: 'image/png' })], uploadLimits));
 assert.ok(validateProductImageFiles([new File(['text'], 'fake.txt', { type: 'text/plain' })], uploadLimits));
-console.log('Product Create contract and upload validation: PASS');
+console.log('Đã kiểm tra tạo sản phẩm và xác thực ảnh tải lên');

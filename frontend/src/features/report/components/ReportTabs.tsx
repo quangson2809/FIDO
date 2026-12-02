@@ -15,7 +15,7 @@ import {
   ProductsSection,
 } from './ReportSections';
 import { Link } from 'react-router-dom';
-import { OrderStatusDonut } from './OrderStatusDonut';
+import { OrderStatusDonut } from './charts/OrderStatusDonut';
 import { ReportFilters } from './ReportFilters';
 
 export function SalesReport({ query }: { query: TrendQuery }) {
@@ -115,11 +115,7 @@ export function DashboardAnalytics({
           Mở báo cáo doanh số →
         </Link>
       </div>
-      <ReportFilters
-        key={`${query.from}/${query.to}`}
-        query={query}
-        onChange={onQueryChange}
-      />
+      <ReportFilters key={`${query.from}/${query.to}`} query={query} onChange={onQueryChange} />
       <ReportFeedback {...result} onRetry={result.reload} />
       {result.data && (
         <>

@@ -194,3 +194,86 @@ Owner-approved behavior and target schema are recorded; application/DTO/frontend
 - OrderActionService keeps separate authorization/eligibility entry points and shares handler execution/audit. Reuse CancelOrderHandler and mandatory Voucher release. Admin permissions and cancellation of confirmed/preparing/failed-delivery Orders are preserved.
 - Customer detail exposes `allowed_actions`, evaluated with the same customer policy as execution. FE shows the control from this field, asks for confirmation, disables busy controls, refreshes after 409, and ignores late responses after changing Orders. History is read again on returning to the list.
 - Commit marker `[customer-cancel-focus]` selects the relevant backend lifecycle/security/stock/rollback/concurrency tests and the customer cancellation browser regression in CI, following existing focused-check conventions. Static compilation, formatting, frontend lint/build, API/architecture/render checks and canonical schema verification remain available. Other commits retain the default suites.
+
+## 2026-11-19 — Thông báo lỗi công khai bằng tiếng Việt tại BE
+
+- Nội dung `message` và `error` được dịch tại `ApiExceptionHandler` hiện có. Mã lỗi và trạng thái HTTP phục vụ xử lý được tách khỏi câu thông báo cho người dùng.
+- Lỗi không được nhận diện và lỗi kỹ thuật dùng câu tiếng Việt an toàn, không trả SQL, stack trace hay nguyên nhân gốc. Checkout/voucher dùng cùng cơ chế BE; `/error` cũng trả thông báo an toàn.
+- Chỉ BE sở hữu thông báo trả về; không thêm danh mục JSON dùng chung, phụ thuộc đóng gói, cơ chế dịch hoặc thay đổi cách hiển thị của FE.
+- Hoàn lại phần FE đã mở rộng trong PR #60 theo yêu cầu làm gọn phạm vi. Không thay đổi nghiệp vụ, schema hoặc transaction.
+
+## 2026-11-19 — Tận dụng luồng xác thực chuẩn Spring Security
+
+- Đăng nhập dùng `AuthenticationManager` / `DaoAuthenticationProvider`; bỏ so mật khẩu, dummy hash và kiểm tra trạng thái tự làm trong `AuthenticationService`. Lỗi credentials hoặc trạng thái tài khoản cùng trả `401 INVALID_CREDENTIALS`; lỗi hạ tầng vẫn trả lỗi máy chủ an toàn.
+- `Account` trực tiếp implements `UserDetails` và `CredentialsContainer`; điện thoại là username, password_hash là mật khẩu đã băm, trạng thái hiện có ánh xạ sang enabled/nonLocked. Hai cờ hết hạn dùng mặc định `true` của Spring vì dự án không có quy tắc hết hạn tài khoản/mật khẩu. Bỏ lớp bọc `AccountPrincipal`.
+- `AccountUserDetailsService` tải Account theo điện thoại hoặc accountId, nạp role/permission ACTIVE vào authorities `@Transient`, rồi detach entity trước khi trả cho Spring. ProviderManager xóa credentials trên Account đã tách khỏi persistence context nên không cập nhật password_hash trong DB. Đăng nhập dùng chính Account đã xác thực để tạo DTO/token, không truy vấn lại Account. Entity vẫn không được trả trực tiếp từ API.
+- Resource Server tiếp tục kiểm JWT bằng decoder hiện có và `JwtAuthenticationConverter` chuẩn. Authorities/trạng thái luôn đọc từ DB, không lấy claim quyền và không cache UserDetails. Giữ kiểm tra issuer, thời hạn, iat/exp và subject accountId.
+- Quyền admin do `@PreAuthorize` tại các entry service thực thi; URL chỉ yêu cầu authenticated và các URL ngoài danh sách vẫn denyAll. Bỏ lambda duyệt prefix quyền, bỏ `OrderAuthorization` và metadata permission trùng cho sáu action ORDER_EDIT; lọc allowed_actions bằng AuthorityAuthorizationManager.
+- Entry point và access-denied handler dùng bộ xử lý Bearer chuẩn của Spring để có header giao thức, sau đó ghi JSON tiếng Việt hiện có. AccessDeniedException từ method security được chuyển lại cho ExceptionTranslationFilter. Audit dùng AuthenticationTrustResolver để nhận diện anonymous; nguồn actor từ JWT và transaction giữ nguyên.
+- CORS không bật credentials vì mô hình API dùng Bearer header, không dùng cookie/session xác thực. Không đổi FE, schema, quy tắc phân quyền hay nghiệp vụ đơn hàng/kho.
+
+## 2026-11-20 — Dọn mã tài khoản và tách persistence địa chỉ
+
+- Bỏ tám tham số actor không được dùng trong lệnh nhân sự/RBAC và phần lấy JWT chỉ để truyền các tham số đó. Audit tiếp tục lấy người thực hiện từ SecurityContext; ID chủ sở hữu hồ sơ/địa chỉ vẫn lấy từ principal đã xác thực.
+- Bỏ bảy phương thức repository không có nơi gọi. Không mở API xóa tài khoản hoặc thay đổi dữ liệu lịch sử.
+- ProfileCommandService giữ transaction, khóa tài khoản, kiểm tra sở hữu và quy tắc chọn một địa chỉ mặc định. AddressRepository sở hữu bulk update với @Modifying: flush trước cập nhật, clear persistence context sau cập nhật; service đọc lại địa chỉ cần trả về. Bỏ SQL trực tiếp, EntityManager và refresh cả danh sách khỏi service; dùng saveAndFlush chuẩn của Spring Data khi cần phản hồi sau flush.
+- Giữ sửa dữ liệu cũ thiếu/thừa mặc định, ưu tiên địa chỉ đã mặc định rồi updated_at/id giảm dần; không tự điền trường địa chỉ thiếu. Chọn địa chỉ kế tiếp bằng truy vấn giới hạn một dòng. Mapping địa chỉ chuyển về AccountMapper hiện có.
+- Đồng bộ test đăng nhập nhân sự bị khóa với hợp đồng 401 INVALID_CREDENTIALS. Nhóm CI Spring Security chạy toàn bộ test module account, cùng các test bảo mật/kiến trúc/audit liên quan; không chạy toàn bộ backend. Bổ sung kiểm tra địa chỉ về phản hồi sau bulk update, chọn mặc định thay thế, sửa dữ liệu cũ, rollback và cập nhật đồng thời.
+
+## 2026-11-24 — Operational completion on demo1
+
+- The explicit owner request and subsequent policy answers are retained in [operational completion](operations/operational-completion.md). The [API/transaction contract](operations/operational-api.md) defines request/response, locks, source deduplication, privacy, monetary calculations and testing obligations. This extension overrides prior out-of-scope statements only for these features.
+- Preserve the deployed V1 checksum and historical business facts. Add V2 (account auth version, email verification/recovery, CUSTOMER_WRITE), V3 (physical return receipt facts), and V4 (stocktakes and linked receipt corrections). Seven new owned JDBC tables extend the 29-table JPA baseline; no placeholder Entities are created. The [extension ERD](operations/operational-schema.mmd) and migration DDL are the physical contract for these additions. No persistent database is reset.
+- Stateless quote confirmation hashes current payable facts; it is an acknowledgement, not a saved quote/reservation or client authority over money. Existing idempotent replay remains before Cart reads.
+- Failed-delivery cancellation no longer posts sellable stock. Only source-bound physical receipt/inspection restores accepted quantities; legacy cancellation reversals reduce the remaining receivable quantity. Confirmed/preparing cancellations retain the pre-dispatch reversal.
+- Reuse existing audit for bounded redacted action reasons and exact business diffs. No general timeline/event infrastructure is introduced. New source documents retain structured count/inspection/correction facts needed to explain movements.
+- Recovery token verification expiry is 24h, reset expiry 15min, one email per account/purpose per 60s; 256-bit opaque tokens are hashed and purpose/email-bound, single-use under Account locks. Email changes clear verification; password changes/reset and customer lock/unlock advance JWT auth_version. SMTP must be configured outside Git and remains the one external delivery prerequisite.
+- AOV is the whole-VND HALF_UP average of all placed-order totals in the selected period. Status rates use the same denominator. Slow-moving uses current stock and the explicitly labelled trailing 10 local calendar days; this avoids presenting current balances as historical stock.
+- Admin catalog metadata retains complete Category/Brand arrays, including INACTIVE rows, so stop/reactivate remains operable after public metadata is filtered. Public metadata continues to expose only visible entries. Stocktake drafts retain the version observed when each physical count is entered, including across frontend inventory pagination.
+
+## 2026-11-27 — OTP chỉ dùng cho đổi và lấy lại mật khẩu
+
+- Theo yêu cầu chủ dự án, đăng nhập tiếp tục dùng điện thoại và mật khẩu. OTP email gồm 6 số, hiệu lực 2 phút, chỉ xác nhận quyền đổi/lấy lại mật khẩu; thay thế luồng liên kết email trước đây.
+- Giữ controller → service → repository trong module account. AccountSecurityService điều phối mã và đổi mật khẩu; EmailService chỉ gửi SimpleMailMessage qua JavaMailSender do Spring Boot cấu hình; OtpStorageService giữ mã trong Map/HashMap.
+- Bước lưu mật khẩu bắt buộc nhận OTP, kiểm tra tài khoản/email/thời hạn và tiêu thụ mã một lần. Đổi trong hồ sơ lấy account ID từ JWT. Quên mật khẩu nhận email nhưng từ chối email trùng nhiều tài khoản đang hoạt động.
+- Tái sử dụng hashPassword và auth_version hiện có. Đồng bộ FE, route contract, thông báo tiếng Việt, mẫu biến môi trường và test. Không thêm/sửa bảng hay cột; không thêm OTP đăng nhập, Redis, liên kết khôi phục hay cơ chế xác thực mới.
+- Kiểm tra có chọn lọc bằng nhãn [otp-focus]: OTP API/mail/storage, đăng nhập Spring, route và kiến trúc; FE lint/build/API/render/architecture và hai hành trình mật khẩu ở 375/1440px. SMTP thực cần thông tin môi trường của người vận hành.
+
+## 2026-11-28 — Đơn giản hóa phần mail và OTP
+
+- Theo yêu cầu chủ dự án, bỏ lockedAccount và việc đọc tài khoản bằng khóa PESSIMISTIC_WRITE trong luồng mật khẩu. Service dùng findById hoặc tìm theo email, kiểm tra tài khoản hoạt động rồi xử lý OTP và lưu mật khẩu.
+- Gửi OTP chỉ nhận một EmailRequest trong JSON body. Bỏ RequestParam, body tùy chọn và nhánh tương thích query cũ; FE đã gửi đúng JSON nên giữ nguyên cách gọi.
+- OTP là lớp Java thông thường với getter/constructor Lombok. OtpStorageService giữ Map/HashMap và ba phương thức lưu, lấy, xóa; bỏ quét toàn bộ mã hết hạn khi gửi. Các thao tác Map được thực hiện lần lượt bằng synchronized của Java để mã không bị tiêu thụ hai lần.
+- Controller lấy principal qua AuthenticationPrincipal; service không tự đọc SecurityContextHolder hay kiểm tra kiểu JwtAuthenticationToken. Giữ cơ chế ghi audit và đổi mật khẩu sẵn có của dự án.
+- Giữ OTP sáu số, hạn hai phút, kiểm tra đúng tài khoản, gửi lại và lỗi SMTP. Không thêm thư viện, công nghệ lưu trữ, bảng hoặc cột. Bỏ hàm FE verifyOtp không có nơi gọi.
+
+## 2026-11-28 — Quên mật khẩu ba bước cho local
+
+- Theo yêu cầu chủ dự án, triển khai bản đơn giản để học/chạy local: nhập email, xác minh OTP rồi nhập mật khẩu mới. Không thêm xử lý tranh chấp, giữ chỗ hay callback giao dịch cho token.
+- Gộp việc tạo, kiểm tra và xóa reset token vào TokenService hiện có. Token là UUID ngẫu nhiên; Map giữ account ID và thời hạn. TTL đọc ngay trong constructor bằng @Value, từ PASSWORD_RESET_TOKEN_TTL_SECONDS; giá trị mặc định 120 giây. JwtConfig tiếp tục cấu hình encoder/decoder của access JWT.
+- POST /auth/email/verify-otp tiêu thụ OTP hợp lệ và trả 200 ApiResponse với reset_token/expires_in. POST /auth/password-reset/confirm nhận reset_token/password/confirm_password; tài khoản lấy từ Map và kiểm tra đang hoạt động. Sau lệnh đổi mật khẩu, xóa token để từ chối dùng lại. Không nhận email, OTP hoặc account ID ở bước cuối.
+- DTO chuyển về thư mục request/response của module account. Tái sử dụng hashPassword, revokeAccessTokens và audit hiện có. Đổi mật khẩu trong hồ sơ vẫn dùng OTP và account ID từ access JWT. Không đổi schema hoặc thêm dependency.
+- FE gọi API xác minh trước khi hiện form mật khẩu. Reset token chỉ nằm trong state của form, được xóa khi đổi email, gửi lại OTP thành công hoặc hoàn tất. Các API public tiếp tục bỏ Bearer header để không mang JWT hết hạn vào khôi phục mật khẩu.
+- Nhóm kiểm tra [otp-focus] bổ sung test TokenService, cập nhật HTTP contract và các hành trình trình duyệt mật khẩu ở 375/1440px. Không chạy toàn bộ test dự án.
+
+## 2026-11-28 — Thông báo tiếng Việt và nút hành động dùng chung
+
+- `ApiExceptionHandler.publicMessage` sở hữu câu lỗi công khai. Giữ mã lỗi và trạng thái do luồng nghiệp vụ chọn, dùng thông báo dự phòng cho mã không công khai và lỗi kỹ thuật.
+- Nút tác vụ cửa hàng và quản trị dùng các kiểu `action-primary`, `action-secondary`, `action-danger` trong CSS chung. Link điều hướng giữ ngữ nghĩa link.
+- Luồng nhận hàng trả về và báo cáo vận hành gọi API qua service của tính năng. React component giữ trạng thái giao diện và hiển thị dữ liệu.
+
+## 2026-11-29 — Kiểm tra OTP và rà soát giao diện quản trị
+
+- AccountSecurityService chuẩn hóa email trước khi truy vấn. Tìm tối đa hai tài khoản đang hoạt động bằng email không phân biệt hoa thường để từ chối email trùng trước khi gửi OTP. EmailService chỉ phụ trách gửi thư.
+- Giao diện quản trị dùng chung kiểu nút và hộp thoại. Phản hồi lỗi từ máy chủ chỉ được hiển thị trực tiếp khi phù hợp với người dùng, các trường hợp khác dùng thông báo theo thao tác.
+
+## 2026-11-29 — Tồn đầu kỳ trong trang tạo sản phẩm
+
+- Trang tạo dùng một SKU mỗi lần, với năm phần theo thứ tự thông tin cơ bản, loại và quan hệ, ảnh và gallery, giá và tồn kho, thuộc tính. Luồng tạo từ sản phẩm cha chỉ điền sẵn quan hệ.
+- API tạo sản phẩm nhận thêm `initial_stock` tùy chọn gồm `quantity`, `supplier_id`, `unit_cost`. Bỏ trống hoặc gửi số lượng 0 chỉ tạo sản phẩm. Số lượng dương cần nhà cung cấp đang hoạt động, đơn giá nhập VND nguyên và quyền ghi kho hiện có.
+- Sản phẩm `DRAFT` có số lượng dương lập phiếu nhập nháp. Sản phẩm `ACTIVE` lập và xác nhận phiếu trong cùng giao dịch với tạo SKU. Xác nhận phiếu dùng quy tắc kho, khóa và lịch sử hiện có, không kích hoạt SKU nháp. Giá vốn của sản phẩm và đơn giá trong phiếu vẫn là hai giá trị riêng.
+
+
+## HTML mô tả sản phẩm
+
+Mô tả tiếp tục dùng chuỗi API và cột `products.description` kiểu TEXT. Module product làm sạch mô tả HTML mới bằng Jsoup tại service tạo và cập nhật. PATCH vắng trường mô tả giữ dữ liệu đã lưu, còn `null` tường minh xóa mô tả. Giới hạn 65.535 byte UTF-8 được kiểm tra trước khi ghi vào TEXT. HTML chỉ giữ thẻ, link và token định dạng mà trình soạn thảo và renderer hỗ trợ. Dữ liệu cũ được làm sạch khi hiển thị trên frontend mà không cần migration.

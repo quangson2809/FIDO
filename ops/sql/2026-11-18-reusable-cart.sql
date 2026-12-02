@@ -33,7 +33,7 @@ BEGIN
         WHERE table_schema = DATABASE() AND table_name = 'carts'
           AND index_name = 'ix_carts_account_status'
     ) THEN
-        SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Expected legacy carts schema; inspect schema before upgrade';
+        SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Cấu trúc bảng carts không khớp phiên bản cũ. Hãy kiểm tra trước khi nâng cấp.';
     END IF;
 
     IF EXISTS (
@@ -42,7 +42,7 @@ BEGIN
         WHERE EXISTS (SELECT 1 FROM cart_items ci WHERE ci.cart_id = c.id)
         GROUP BY c.account_id HAVING COUNT(*) > 1
     ) THEN
-        SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Multiple nonempty carts for one account; resolve explicitly before upgrade';
+        SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Một tài khoản có nhiều giỏ còn hàng. Hãy xử lý trước khi nâng cấp.';
     END IF;
 
     START TRANSACTION;

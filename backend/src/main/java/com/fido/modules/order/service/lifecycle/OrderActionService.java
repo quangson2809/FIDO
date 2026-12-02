@@ -53,10 +53,10 @@ public class OrderActionService {
         for (var handler : handlers)
             for (var action : handler.supportedActions()) {
                 if (registry.putIfAbsent(action, handler) != null)
-                    throw new IllegalStateException("Duplicate Order action handler: " + action);
+                    throw new IllegalStateException("Trùng bộ xử lý thao tác đơn: " + action);
             }
         if (!registry.keySet().equals(EnumSet.allOf(OrderAction.class)))
-            throw new IllegalStateException("Every Order action requires a handler");
+            throw new IllegalStateException("Mỗi thao tác đơn hàng phải có bộ xử lý");
         this.handlers = Map.copyOf(registry);
     }
 
@@ -65,7 +65,7 @@ public class OrderActionService {
      * trong phản hồi.
      * Khóa và đọc lại đơn trước khi kiểm tra điều kiện, chạy handler và ghi audit cùng giao dịch.
      */
-    @PreAuthorize("@orderAuthorization.canExecute(authentication, #request.action())")
+    @PreAuthorize("hasAnyAuthority('ROLE_SUPERADMIN','PERMISSION_ORDER_EDIT')")
     public OrderAdminDetailDto executeAction(
             Long actor, Long orderId, OrderActionRequest request, Authentication authentication) {
         Order order =
@@ -98,7 +98,8 @@ public class OrderActionService {
 
     private Payment payment(Long orderId) {
         return payments.findById(orderId)
-                .orElseThrow(() -> new IllegalStateException("ORDER_PAYMENT_MISSING"));
+                .orElseThrow(
+                        () -> new IllegalStateException("Thiếu thông tin thanh toán của đơn hàng"));
     }
 
     private void applyAction(Long actor, Order order, Payment payment, OrderActionRequest request) {
@@ -111,7 +112,8 @@ public class OrderActionService {
                 order,
                 fromOrderStatus,
                 order.getOrderStatus(),
-                orderAction == OrderAction.CANCEL ? payment.getPaymentStatus() : null);
+                orderAction == OrderAction.CANCEL ? payment.getPaymentStatus() : null,
+                request.reason());
     }
 
     private void auditTransition(
@@ -119,11 +121,13 @@ public class OrderActionService {
             Order order,
             String fromOrderStatus,
             String toOrderStatus,
-            String paymentStatus) {
+            String paymentStatus,
+            String reason) {
         Map<String, Object> before = new LinkedHashMap<>();
         before.put("status", fromOrderStatus);
         Map<String, Object> after = new LinkedHashMap<>();
         after.put("status", toOrderStatus);
+        if (reason != null && !reason.isBlank()) after.put("reason", reason.trim());
         if (paymentStatus != null) {
             before.put("payment_status", paymentStatus);
             after.put("payment_status", paymentStatus);

@@ -1,8 +1,8 @@
 import { useCallback } from 'react';
-import { catalogService } from '../api/service';
+import { catalogService } from '../api/catalogApi';
 import { buildCategoryTree } from '../model/categoryTree';
 import { useRemoteQuery } from '../../../shared/hooks/useRemoteQuery';
-import { getStorefrontErrorMessage } from '../../../services/http/storefrontError';
+import { getStorefrontErrorMessage } from '../../../shared/api/storefrontError';
 
 export function useCatalogCategories() {
   const metadata = useRemoteQuery(useCallback(() => catalogService.getMeta(), []));

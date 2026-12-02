@@ -1,4 +1,4 @@
-import { getVietnamToday } from '../../../shared/time/vietnamCalendar';
+import { getVietnamToday } from '../../../shared/utils/vietnamCalendar';
 import type { ReportGranularity, ReportTab, TrendQuery } from '../types';
 
 export function shiftDate(date: string, days: number): string {

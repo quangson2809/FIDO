@@ -432,10 +432,10 @@ try {
   await page.screenshot({ path: '.browser-evidence/audit-menu-375.png', fullPage: true });
   assert.deepEqual(errors, []);
   console.log(
-    'PASS audit: contact links, category tree/page/history/errors, shared cards/detail retry, logout/dirty guard, category/brand search, attribute/option update failure recovery, legacy catalog route redirect, read-only and responsive checks',
+    'Đã kiểm tra liên hệ, cây danh mục, thẻ sản phẩm, xử lý lỗi, đăng xuất, thay đổi chưa lưu, chuyển hướng và bố cục',
   );
 } catch (error) {
-  console.error('Audit failure URL:', page.url());
+  console.error('Địa chỉ trang không qua kiểm tra:', page.url());
   await page.screenshot({ path: '.browser-evidence/audit-failure.png', fullPage: true });
   throw error;
 } finally {

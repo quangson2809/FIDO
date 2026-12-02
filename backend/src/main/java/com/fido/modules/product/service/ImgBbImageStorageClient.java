@@ -80,7 +80,7 @@ public class ImgBbImageStorageClient implements ImageStorageGateway {
                 logProviderResult("invalid_response", startedAt);
                 throw integrationFailure(
                         HttpStatus.BAD_GATEWAY,
-                        "Image storage returned an invalid upload response");
+                        "Dịch vụ lưu ảnh trả phản hồi tải lên không hợp lệ");
             }
 
             logProviderResult("success", startedAt);
@@ -89,26 +89,26 @@ public class ImgBbImageStorageClient implements ImageStorageGateway {
             throw exception;
         } catch (RestClientResponseException exception) {
             log.warn(
-                    "Image storage request completed result=http_error providerStatus={}"
+                    "Yêu cầu lưu ảnh thất bại result=http_error providerStatus={}"
                             + " durationMs={}",
                     exception.getStatusCode().value(),
                     elapsedMillis(startedAt));
             throw integrationFailure(
                     HttpStatus.BAD_GATEWAY,
-                    "Image storage rejected the upload with HTTP "
+                    "Dịch vụ lưu ảnh từ chối tải lên với HTTP "
                             + exception.getStatusCode().value());
         } catch (ResourceAccessException exception) {
             if (causedByTimeout(exception)) {
                 logProviderResult("timeout", startedAt);
                 throw integrationFailure(
-                        HttpStatus.GATEWAY_TIMEOUT, "Image storage request timed out");
+                        HttpStatus.GATEWAY_TIMEOUT, "Yêu cầu lưu ảnh đã hết thời gian chờ");
             }
 
             logProviderResult("unavailable", startedAt);
-            throw integrationFailure(HttpStatus.BAD_GATEWAY, "Image storage is unavailable");
+            throw integrationFailure(HttpStatus.BAD_GATEWAY, "Dịch vụ lưu ảnh hiện không khả dụng");
         } catch (RestClientException exception) {
             logProviderResult("client_error", startedAt);
-            throw integrationFailure(HttpStatus.BAD_GATEWAY, "Image storage request failed");
+            throw integrationFailure(HttpStatus.BAD_GATEWAY, "Yêu cầu lưu ảnh thất bại");
         }
     }
 
@@ -124,7 +124,7 @@ public class ImgBbImageStorageClient implements ImageStorageGateway {
     private void requireConfigured() {
         if (apiKey == null || apiKey.isBlank()) {
             throw integrationFailure(
-                    HttpStatus.SERVICE_UNAVAILABLE, "Image storage is not configured");
+                    HttpStatus.SERVICE_UNAVAILABLE, "Chưa cấu hình dịch vụ lưu ảnh");
         }
     }
 
@@ -143,14 +143,14 @@ public class ImgBbImageStorageClient implements ImageStorageGateway {
     private void logProviderResult(String result, long startedAt) {
         if ("success".equals(result)) {
             log.info(
-                    "Image storage request completed result={} durationMs={}",
+                    "Đã xử lý yêu cầu lưu ảnh result={} durationMs={}",
                     result,
                     elapsedMillis(startedAt));
             return;
         }
 
         log.warn(
-                "Image storage request completed result={} durationMs={}",
+                "Đã xử lý yêu cầu lưu ảnh result={} durationMs={}",
                 result,
                 elapsedMillis(startedAt));
     }

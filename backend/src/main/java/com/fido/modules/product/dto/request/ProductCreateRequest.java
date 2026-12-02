@@ -1,5 +1,7 @@
 package com.fido.modules.product.dto.request;
 
+import jakarta.validation.Valid;
+import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Pattern;
@@ -22,10 +24,21 @@ public record ProductCreateRequest(
         @NotBlank @Size(max = 100) String sku,
         String description,
         // Giá riêng của Product, tính bằng VND nguyên; không nhận chuỗi hoặc số thập phân.
-        @NotNull @PositiveOrZero @JsonDeserialize(using = IntegerVndDeserializer.class)
+        @NotNull @PositiveOrZero @JsonDeserialize(using = IntegerNumberDeserializer.class)
                 Long selling_price,
-        @PositiveOrZero @JsonDeserialize(using = IntegerVndDeserializer.class) Long cost_price,
+        @PositiveOrZero @JsonDeserialize(using = IntegerNumberDeserializer.class) Long cost_price,
         @Pattern(regexp = "DRAFT|ACTIVE|INACTIVE|ARCHIVED") String status,
         // Đây là ID của AttributeOption đã có; BE tự suy ra Attribute, không phải ID bảng
         // ProductAttributeValue.
-        List<@NotNull @Positive Long> attribute_value_ids) {}
+        List<@NotNull @Positive Long> attribute_value_ids,
+        @Valid InitialStock initial_stock) {
+    public record InitialStock(
+            @NotNull
+                    @PositiveOrZero
+                    @Max(Integer.MAX_VALUE)
+                    @JsonDeserialize(using = IntegerNumberDeserializer.class)
+                    Long quantity,
+            @Positive Long supplier_id,
+            @PositiveOrZero @JsonDeserialize(using = IntegerNumberDeserializer.class)
+                    Long unit_cost) {}
+}

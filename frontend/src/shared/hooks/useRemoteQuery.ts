@@ -1,9 +1,9 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { normalizeApiError } from '../../services/http/apiError';
-import type { ApiClientError } from '../../services/http/apiError';
+import { normalizeApiError } from '../api/apiError';
+import type { ApiClientError } from '../api/apiError';
 
 // The loader identity is the request key. Never publish data for an older key.
-export function useRemoteQuery<T>(load: () => Promise<T>) {
+export function useRemoteQuery<T>(load: () => Promise<T>, keepPreviousData = false) {
   const [revision, setRevision] = useState(0);
   const request = useMemo(() => ({ load, revision }), [load, revision]);
   const [result, setResult] = useState<{
@@ -20,14 +20,19 @@ export function useRemoteQuery<T>(load: () => Promise<T>) {
           if (active) setResult({ request, data, error: null });
         },
         (error: unknown) => {
-          if (active) setResult({ request, data: null, error: normalizeApiError(error) });
+          if (active) setResult((previous) => ({
+            request,
+            data: keepPreviousData && previous?.request.load === request.load ? previous.data : null,
+            error: normalizeApiError(error),
+          }));
         },
       );
     return () => {
       active = false;
     };
-  }, [request]);
+  }, [request, keepPreviousData]);
   const current = result?.request === request ? result : null;
   const reload = useCallback(() => setRevision((value) => value + 1), []);
-  return { data: current?.data ?? null, error: current?.error ?? null, loading: !current, reload };
+  const previousData = keepPreviousData && result?.request.load === load ? result.data : null;
+  return { data: current ? current.data : previousData, error: current?.error ?? null, loading: !current, reload };
 }

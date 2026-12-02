@@ -83,7 +83,7 @@ try {
   await page.waitForURL('**/products/1');
   await page.getByRole('heading', { name: 'Áo FIDO', exact: true }).waitFor();
   checks.push(
-    'Home → Header search → Catalog → Apply filter → Product detail, with trimmed API search',
+    'Home → Header search → Catalog → Apply filter → sản phẩm detail, with trimmed API search',
   );
 
   await go('/categories/1');
@@ -240,7 +240,7 @@ try {
     await page.getByRole('heading', { name: 'Áo FIDO', exact: true }).waitFor();
   }
   checks.push(
-    'Header → Parent → Child → Product at all 8 widths; sticky mobile apply; catalog/category overflow and screenshots',
+    'Header → Parent → Child → sản phẩm at all 8 widths; sticky mobile apply; catalog/category overflow and screenshots',
   );
   assert.deepEqual(errors, []);
   await writeFile(
@@ -256,7 +256,7 @@ try {
     ),
   );
   console.log(
-    'Shopping discovery browser: PASS (Journeys A/B; 8 responsive widths; draft/scoped filters and navigation)',
+    'Đã kiểm tra tìm sản phẩm, lọc và điều hướng ở 8 độ rộng màn hình.',
   );
 } finally {
   await browser.close();

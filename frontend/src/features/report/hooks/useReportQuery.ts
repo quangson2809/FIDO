@@ -1,6 +1,6 @@
 import { useCallback } from 'react';
 import { useRemoteQuery } from '../../../shared/hooks/useRemoteQuery';
-import { reportService } from '../api/service';
+import { reportService } from '../api/reportApi';
 import type { TrendQuery } from '../types';
 import { precedingReportRange } from '../model/reportFilters';
 

@@ -149,7 +149,7 @@ try {
   await page.goto('http://localhost:5181/admin/catalog/attributes', { waitUntil: 'domcontentloaded' });
   await page.getByRole('heading', { name: 'Quản lý thuộc tính', exact: true }).waitFor();
   await page.getByText('Màu sắc', { exact: true }).waitFor();
-  await page.getByText('Options', { exact: true }).first().waitFor();
+  await page.getByText('Giá trị lựa chọn', { exact: true }).first().waitFor();
   await page.getByText('Chất liệu', { exact: true }).waitFor();
   await page.getByText('Giá trị: BLACK · Thứ tự 0', { exact: true }).waitFor();
 
@@ -173,6 +173,10 @@ try {
   const attributeEditor = colorCard.locator('form').first();
   assert.equal(await attributeEditor.getByLabel('Mã thuộc tính').count(), 0, 'attribute code is immutable');
   await colorCard.getByLabel('Tên thuộc tính COLOR').fill('Màu chính');
+  await colorCard.getByLabel('Thứ tự thuộc tính COLOR').fill('9007199254740992');
+  await colorCard.getByRole('button', { name: 'Lưu thuộc tính', exact: true }).click();
+  await page.getByRole('alert').getByText('Nhập tên thuộc tính và thứ tự là số nguyên không âm.').waitFor();
+  assert.equal(requests.some((item) => item.method === 'PATCH' && item.path === '/admin/catalog/attributes/10'), false);
   await colorCard.getByLabel('Thứ tự thuộc tính COLOR').fill('2');
   await colorCard.getByLabel('Bắt buộc COLOR').check();
   assert.equal(await colorCard.getByLabel('Phân biệt COLOR').count(), 0);
@@ -226,7 +230,7 @@ try {
   await page.getByRole('alert').waitFor();
   assert.equal(await page.getByText('Màu chính', { exact: true }).count(), 1, 'refresh failure must not turn existing data into a false empty state');
 
-  process.stdout.write('Admin Attribute/Option browser regression: PASS\n');
+  process.stdout.write('Đã kiểm tra quản lý thuộc tính và giá trị lựa chọn trên trình duyệt\n');
 } catch (failure) {
   console.error(await page.locator('body').innerText());
   throw failure;

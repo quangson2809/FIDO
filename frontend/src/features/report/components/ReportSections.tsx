@@ -1,7 +1,15 @@
+import {
+  Table,
+  TableHeader,
+  TableRow,
+  TableHead,
+  TableBody,
+  TableCell,
+} from '../../../shared/ui/table';
 import { Link } from 'react-router-dom';
-import { QueryFeedback } from '../../../shared/admin/QueryFeedback';
-import type { ApiClientError } from '../../../services/http/apiError';
-import { statusLabel } from '../../../shared/admin/statusLabels';
+import { QueryFeedback } from '../../../shared/components/QueryFeedback';
+import type { ApiClientError } from '../../../shared/api/apiError';
+import { adminOrderStatusLabel } from '../../orders/model/orderLabels';
 import type {
   ReportOverviewDto,
   SalesTrendDto,
@@ -9,9 +17,9 @@ import type {
   ProductPerformanceDto,
 } from '../types';
 import { reportStatuses } from '../types';
-import { OrdersChart } from './OrdersTrendChart';
-import { RevenueAreaChart } from './RevenueAreaChart';
-import { formatReportMoney } from '../model/formatReportMoney';
+import { OrdersChart } from './charts/OrdersTrendChart';
+import { RevenueAreaChart } from './charts/RevenueAreaChart';
+import { formatCurrency as formatReportMoney } from '../../../shared/utils/formatCurrency';
 
 export function ReportFeedback({
   loading,
@@ -97,27 +105,27 @@ export function SalesSection({
       <details className="mt-4">
         <summary className="cursor-pointer font-semibold">Bảng doanh số chính xác</summary>
         <div className="report-table-scroll">
-          <table className="report-table">
+          <Table className="report-table">
             <caption className="sr-only">Doanh số theo kỳ (VND)</caption>
-            <thead>
-              <tr>
-                <th>Kỳ bắt đầu</th>
-                <th>Hoàn tất (₫)</th>
-                <th>Trả hàng (₫)</th>
-                <th>Thuần (₫)</th>
-              </tr>
-            </thead>
-            <tbody>
+            <TableHeader>
+              <TableRow>
+                <TableHead>Kỳ bắt đầu</TableHead>
+                <TableHead>Hoàn tất (₫)</TableHead>
+                <TableHead>Trả hàng (₫)</TableHead>
+                <TableHead>Thuần (₫)</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
               {report.points.map((point) => (
-                <tr key={point.period_start}>
-                  <th scope="row">{point.period_start}</th>
-                  <td>{formatReportMoney(point.completed_sales)}</td>
-                  <td>{formatReportMoney(point.returned_adjustment)}</td>
-                  <td>{formatReportMoney(point.net_sales)}</td>
-                </tr>
+                <TableRow key={point.period_start}>
+                  <TableHead scope="row">{point.period_start}</TableHead>
+                  <TableCell>{formatReportMoney(point.completed_sales)}</TableCell>
+                  <TableCell>{formatReportMoney(point.returned_adjustment)}</TableCell>
+                  <TableCell>{formatReportMoney(point.net_sales)}</TableCell>
+                </TableRow>
               ))}
-            </tbody>
-          </table>
+            </TableBody>
+          </Table>
         </div>
       </details>
     </article>
@@ -144,20 +152,20 @@ export function OrdersSection({
       <details className="mt-4">
         <summary className="cursor-pointer font-semibold">Bảng số đơn theo trạng thái</summary>
         <div className="report-table-scroll">
-          <table className="report-table">
-            <thead>
-              <tr>
-                <th>Kỳ bắt đầu</th>
-                <th>Tổng đơn</th>
+          <Table className="report-table">
+            <TableHeader>
+              <TableRow>
+                <TableHead>Kỳ bắt đầu</TableHead>
+                <TableHead>Tổng đơn</TableHead>
                 {reportStatuses.map((status) => (
-                  <th key={status}>{statusLabel(status)}</th>
+                  <TableHead key={status}>{adminOrderStatusLabel(status)}</TableHead>
                 ))}
-              </tr>
-            </thead>
-            <tbody>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
               {report.points.map((point) => (
-                <tr key={point.period_start}>
-                  <th scope="row">
+                <TableRow key={point.period_start}>
+                  <TableHead scope="row">
                     {getPeriodLink ? (
                       <Link className="report-link" to={getPeriodLink(point.period_start)}>
                         {point.period_start}
@@ -165,15 +173,15 @@ export function OrdersSection({
                     ) : (
                       point.period_start
                     )}
-                  </th>
-                  <td>{point.total_orders}</td>
+                  </TableHead>
+                  <TableCell>{point.total_orders}</TableCell>
                   {reportStatuses.map((status) => (
-                    <td key={status}>{point.orders_by_status[status]}</td>
+                    <TableCell key={status}>{point.orders_by_status[status]}</TableCell>
                   ))}
-                </tr>
+                </TableRow>
               ))}
-            </tbody>
-          </table>
+            </TableBody>
+          </Table>
         </div>
       </details>
     </article>
@@ -222,24 +230,24 @@ export function ProductsSection({
             </div>
           )}
           <div className="report-table-scroll">
-            <table className="report-table report-ranking">
+            <Table className="report-table report-ranking">
               <caption className="sr-only">Xếp hạng sản phẩm theo số lượng bán thuần</caption>
-              <thead>
-                <tr>
-                  <th>Sản phẩm</th>
+              <TableHeader>
+                <TableRow>
+                  <TableHead>Sản phẩm</TableHead>
                   {!preview && (
                     <>
-                      <th>Hoàn tất</th>
-                      <th>Trả hàng</th>
+                      <TableHead>Hoàn tất</TableHead>
+                      <TableHead>Trả hàng</TableHead>
                     </>
                   )}
-                  <th>Thuần (SP)</th>
-                </tr>
-              </thead>
-              <tbody>
+                  <TableHead>Thuần (SP)</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
                 {report.items.map((item, index) => (
-                  <tr key={item.product_id}>
-                    <th scope="row">
+                  <TableRow key={item.product_id}>
+                    <TableHead scope="row">
                       <div className="flex items-center gap-3">
                         <span>{index + 1}</span>
                         {item.thumbnail ? (
@@ -268,18 +276,18 @@ export function ProductsSection({
                           <span className="max-w-60 break-words">{item.product_name}</span>
                         )}
                       </div>
-                    </th>
+                    </TableHead>
                     {!preview && (
                       <>
-                        <td>{item.completed_units}</td>
-                        <td>{item.returned_units}</td>
+                        <TableCell>{item.completed_units}</TableCell>
+                        <TableCell>{item.returned_units}</TableCell>
                       </>
                     )}
-                    <td>{item.net_units}</td>
-                  </tr>
+                    <TableCell>{item.net_units}</TableCell>
+                  </TableRow>
                 ))}
-              </tbody>
-            </table>
+              </TableBody>
+            </Table>
           </div>
         </>
       )}

@@ -77,11 +77,14 @@ public class RbacCommandService {
         this.entityManager = entityManager;
     }
 
-    public RoleDetailDto createRole(Long actor, RoleCreateRequest request) {
+    public RoleDetailDto createRole(RoleCreateRequest request) {
         lockSuperadminRole();
 
         Role role = Role.create(request.code(), request.name(), request.description());
-
+        // Các lệnh RBAC cùng khóa SUPERADMIN; kiểm tra mã trong vùng khóa trước khi ghi.
+        if (roles.findByCode(role.getCode()).isPresent()) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "ROLE_CODE_ALREADY_EXISTS");
+        }
         roles.save(role);
         replacePermissions(role, request.permission_ids());
 
@@ -99,13 +102,18 @@ public class RbacCommandService {
                                 role.getStatus(),
                                 "active",
                                 "ACTIVE".equals(role.getStatus()),
+                                "permission_ids",
+                                permissions.findByRole(role.getRoleId()).stream()
+                                        .map(Permission::getPermissionId)
+                                        .sorted()
+                                        .toList(),
                                 "permission_count",
                                 permissions.findByRole(role.getRoleId()).size())));
 
         return detail(role);
     }
 
-    public RoleDetailDto updateRole(Long actor, Long roleId, RolePatchRequest request) {
+    public RoleDetailDto updateRole(Long roleId, RolePatchRequest request) {
         lockSuperadminRole();
         Role role = role(roleId);
         Map<String, Object> before =
@@ -116,6 +124,11 @@ public class RbacCommandService {
                         role.getStatus(),
                         "active",
                         "ACTIVE".equals(role.getStatus()),
+                        "permission_ids",
+                        permissions.findByRole(roleId).stream()
+                                .map(Permission::getPermissionId)
+                                .sorted()
+                                .toList(),
                         "permission_count",
                         permissions.findByRole(roleId).size());
 
@@ -144,13 +157,18 @@ public class RbacCommandService {
                                 role.getStatus(),
                                 "active",
                                 "ACTIVE".equals(role.getStatus()),
+                                "permission_ids",
+                                permissions.findByRole(roleId).stream()
+                                        .map(Permission::getPermissionId)
+                                        .sorted()
+                                        .toList(),
                                 "permission_count",
                                 permissions.findByRole(roleId).size())));
 
         return detail(role);
     }
 
-    public void deleteRole(Long actor, Long roleId) {
+    public void deleteRole(Long roleId) {
         lockSuperadminRole();
         Role role = role(roleId);
 
@@ -162,6 +180,11 @@ public class RbacCommandService {
                         role.getStatus(),
                         "active",
                         "ACTIVE".equals(role.getStatus()),
+                        "permission_ids",
+                        permissions.findByRole(roleId).stream()
+                                .map(Permission::getPermissionId)
+                                .sorted()
+                                .toList(),
                         "permission_count",
                         permissions.findByRole(roleId).size());
         if (SYSTEM_ROLE_CODES.contains(role.getCode())) {
@@ -183,14 +206,22 @@ public class RbacCommandService {
                         Map.of()));
     }
 
-    public PermissionDto createPermission(Long actor, PermissionCreateRequest request) {
+    public PermissionDto createPermission(PermissionCreateRequest request) {
         Role superadmin = lockSuperadminRole();
 
+        if (!SupportedPermissions.CODES.contains(
+                request.code().trim().toUpperCase(java.util.Locale.ROOT))) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "PERMISSION_UNSUPPORTED");
+        }
         Permission permission = new Permission();
-        permission.setCode(request.code());
+        permission.setCode(request.code().trim().toUpperCase(java.util.Locale.ROOT));
         permission.setName(request.name());
         permission.setDescription(request.description());
 
+        if (permissions.existsByCode(permission.getCode())) {
+            throw new ResponseStatusException(
+                    HttpStatus.CONFLICT, "PERMISSION_CODE_ALREADY_EXISTS");
+        }
         permissions.save(permission);
         entityManager.flush();
 
@@ -212,8 +243,7 @@ public class RbacCommandService {
         return AccountMapper.permission(permission);
     }
 
-    public PermissionDto updatePermission(
-            Long actor, Long permissionId, PermissionPatchRequest request) {
+    public PermissionDto updatePermission(Long permissionId, PermissionPatchRequest request) {
         lockSuperadminRole();
         Permission permission = permission(permissionId);
         Map<String, Object> before = Map.of("code", permission.getCode(), "active", true);
@@ -237,12 +267,12 @@ public class RbacCommandService {
         return AccountMapper.permission(permission);
     }
 
-    public void deletePermission(Long actor, Long permissionId) {
+    public void deletePermission(Long permissionId) {
         Role superadmin = lockSuperadminRole();
         Permission permission = permission(permissionId);
         Map<String, Object> before = Map.of("code", permission.getCode(), "active", true);
 
-        if (SYSTEM_PERMISSION_CODES.contains(permission.getCode())) {
+        if (SupportedPermissions.CODES.contains(permission.getCode())) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "SYSTEM_PERMISSION_PROTECTED");
         }
 
@@ -285,7 +315,14 @@ public class RbacCommandService {
         if (uniquePermissionIds.size() != permissionIds.size()) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST);
         }
-        uniquePermissionIds.forEach(this::permission);
+        uniquePermissionIds.forEach(
+                id -> {
+                    Permission p = permission(id);
+                    if (!"SUPERADMIN".equals(role.getCode())
+                            && !SupportedPermissions.CODES.contains(p.getCode()))
+                        throw new ResponseStatusException(
+                                HttpStatus.BAD_REQUEST, "PERMISSION_UNSUPPORTED");
+                });
 
         if ("SUPERADMIN".equals(role.getCode())) {
             Set<Long> catalogueIds =
@@ -356,6 +393,6 @@ public class RbacCommandService {
 
     private Role lockSuperadminRole() {
         return roles.lockSuperadminRole()
-                .orElseThrow(() -> new IllegalStateException("System role missing"));
+                .orElseThrow(() -> new IllegalStateException("Không tìm thấy vai trò hệ thống"));
     }
 }

@@ -30,7 +30,7 @@ public record Pagination(int page, int pageSize) {
 
     public PaginationMeta meta(long total) {
         if (total < 0) {
-            throw new IllegalArgumentException("Total cannot be negative");
+            throw new IllegalArgumentException("Tổng số bản ghi không thể âm");
         }
 
         long pages = total / pageSize + (total % pageSize == 0 ? 0 : 1);

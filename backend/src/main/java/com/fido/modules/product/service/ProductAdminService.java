@@ -4,6 +4,7 @@ import com.fido.modules.audit.service.AuditAction;
 import com.fido.modules.audit.service.AuditEntityType;
 import com.fido.modules.audit.service.AuditWriteEvent;
 import com.fido.modules.audit.service.AuditWriteService;
+import com.fido.modules.inventory.service.GoodsReceiptService;
 import com.fido.modules.product.dto.request.ProductCreateRequest;
 import com.fido.modules.product.dto.request.ProductPatchRequest;
 import com.fido.modules.product.dto.response.AdminProductDetailDto;
@@ -44,6 +45,9 @@ public class ProductAdminService {
     private final AdminCatalogQueryService query;
     private final AuditWriteService audit;
     private final EntityManager em;
+    private final GoodsReceiptService receipts;
+    private final com.fido.modules.inventory.service.InventoryAvailabilityService stock;
+    private final com.fido.modules.order.service.OrderSummaryReadService orderObligations;
 
     public ProductAdminService(
             ProductRepository products,
@@ -54,7 +58,10 @@ public class ProductAdminService {
             CatalogReferenceService references,
             AdminCatalogQueryService query,
             AuditWriteService audit,
-            EntityManager em) {
+            EntityManager em,
+            GoodsReceiptService receipts,
+            com.fido.modules.inventory.service.InventoryAvailabilityService stock,
+            com.fido.modules.order.service.OrderSummaryReadService orderObligations) {
         this.products = products;
         this.families = families;
         this.gallery = gallery;
@@ -64,6 +71,9 @@ public class ProductAdminService {
         this.query = query;
         this.audit = audit;
         this.em = em;
+        this.receipts = receipts;
+        this.stock = stock;
+        this.orderObligations = orderObligations;
     }
 
     /**
@@ -89,7 +99,7 @@ public class ProductAdminService {
         product.setName(trimToNull(request.name()));
         product.setSlug(trimToNull(request.slug()));
         product.setSku(sku);
-        product.setDescription(request.description());
+        product.setDescription(ProductDescriptionHtml.forStorage(request.description()));
         product.setSellingPrice(request.selling_price());
         product.setCostPrice(request.cost_price());
         product.setStatus(status);
@@ -115,6 +125,20 @@ public class ProductAdminService {
                         AuditAction.PRODUCT_CREATE,
                         AuditEntityType.PRODUCT,
                         product.getProductId().toString()));
+        var initialStock = request.initial_stock();
+        if (initialStock != null && initialStock.quantity() > 0) {
+            if (!"DRAFT".equals(status) && !"ACTIVE".equals(status)) {
+                throw new ResponseStatusException(
+                        HttpStatus.BAD_REQUEST, "PRODUCT_INITIAL_STOCK_STATUS_INVALID");
+            }
+            receipts.receiveInitialStock(
+                    actor,
+                    product.getProductId(),
+                    initialStock.supplier_id(),
+                    initialStock.quantity().intValue(),
+                    initialStock.unit_cost(),
+                    "ACTIVE".equals(status));
+        }
         return query.detailInternal(product.getProductId());
     }
 
@@ -131,6 +155,16 @@ public class ProductAdminService {
                 families.lockProductForUpdate(
                         productId,
                         request.isParentProductIdPresent() ? request.getParentProductId() : null);
+        var before = new java.util.LinkedHashMap<String, Object>();
+        before.put("price", product.getSellingPrice());
+        before.put("status", product.getStatus());
+        before.put("parent_product_id", product.getParentProductId());
+        before.put(
+                "attribute_value_ids",
+                productAttributeValues.findForFamilyValidation(List.of(productId)).stream()
+                        .map(ProductAttributeValue::getOptionId)
+                        .sorted()
+                        .toList());
         Long oldRootId =
                 product.getParentProductId() == null ? productId : product.getParentProductId();
 
@@ -161,7 +195,9 @@ public class ProductAdminService {
             }
             product.setSku(sku);
         }
-        if (request.isDescriptionPresent()) product.setDescription(request.getDescription());
+        if (request.isDescriptionPresent()) {
+            product.setDescription(ProductDescriptionHtml.forStorage(request.getDescription()));
+        }
         if (request.isSellingPricePresent()) product.setSellingPrice(request.getSellingPrice());
         if (request.isCostPricePresent()) product.setCostPrice(request.getCostPrice());
         if (request.isStatusPresent()) {
@@ -202,8 +238,18 @@ public class ProductAdminService {
         flushOrConflict();
 
         audit.record(
-                AuditWriteEvent.of(
-                        AuditAction.PRODUCT_UPDATE, AuditEntityType.PRODUCT, productId.toString()));
+                AuditWriteEvent.withChanges(
+                        AuditAction.PRODUCT_UPDATE,
+                        AuditEntityType.PRODUCT,
+                        productId.toString(),
+                        before,
+                        java.util.Map.of(
+                                "price",
+                                product.getSellingPrice(),
+                                "status",
+                                product.getStatus(),
+                                "attribute_value_ids",
+                                resultingValueIds.stream().sorted().toList())));
         return query.detailInternal(productId);
     }
 
@@ -213,8 +259,11 @@ public class ProductAdminService {
         Product product = families.lockProductForUpdate(productId, null);
         if (products.findChildrenForValidation(productId).stream()
                 .anyMatch(child -> !child.isDeleted())) {
-            conflict("A parent product with children cannot be deleted");
+            conflict("PRODUCT_HAS_CHILDREN");
         }
+        if (stock.hasStockForRetirement(productId)) conflict("PRODUCT_HAS_STOCK");
+        if (orderObligations.hasOpenProductObligations(productId))
+            conflict("PRODUCT_HAS_OPEN_ORDERS");
         product.setDeletedAt(LocalDateTime.now(ZoneOffset.UTC));
         products.save(product);
         em.flush();
@@ -260,7 +309,7 @@ public class ProductAdminService {
         } catch (DataIntegrityViolationException exception) {
             throw new ResponseStatusException(
                     HttpStatus.CONFLICT,
-                    "Product violates a unique or foreign-key constraint",
+                    "Sản phẩm vi phạm ràng buộc khóa duy nhất hoặc khóa ngoại",
                     exception);
         }
     }

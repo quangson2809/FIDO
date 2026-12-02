@@ -14,7 +14,7 @@ export class AuthApiContractError extends Error {
   readonly fieldPath: string;
 
   constructor(endpoint: string, fieldPath: string, expected: string) {
-    super(`Invalid API response from ${endpoint}: ${fieldPath} must be ${expected}.`);
+    super(`Phản hồi từ ${endpoint} không hợp lệ. Trường ${fieldPath} phải là ${expected}.`);
     this.name = 'AuthApiContractError';
     this.endpoint = endpoint;
     this.fieldPath = fieldPath;
@@ -30,21 +30,21 @@ const isContractObject = (value: unknown): value is ContractObject =>
 
 const expectObject = (value: unknown, endpoint: string, fieldPath: string): ContractObject => {
   if (!isContractObject(value)) {
-    return fail(endpoint, fieldPath, 'an object');
+    return fail(endpoint, fieldPath, 'một đối tượng');
   }
   return value;
 };
 
 const expectArray = (value: unknown, endpoint: string, fieldPath: string): unknown[] => {
   if (!Array.isArray(value)) {
-    return fail(endpoint, fieldPath, 'an array');
+    return fail(endpoint, fieldPath, 'một mảng');
   }
   return value;
 };
 
 const expectString = (value: unknown, endpoint: string, fieldPath: string): string => {
   if (typeof value !== 'string') {
-    return fail(endpoint, fieldPath, 'a string');
+    return fail(endpoint, fieldPath, 'một chuỗi');
   }
   return value;
 };
@@ -52,7 +52,7 @@ const expectString = (value: unknown, endpoint: string, fieldPath: string): stri
 const expectNonBlankString = (value: unknown, endpoint: string, fieldPath: string): string => {
   const result = expectString(value, endpoint, fieldPath);
   if (!result.trim()) {
-    return fail(endpoint, fieldPath, 'a non-blank string');
+    return fail(endpoint, fieldPath, 'một chuỗi không để trống');
   }
   return result;
 };
@@ -72,7 +72,7 @@ const expectOptionalNullableString = (
 
 const expectInteger = (value: unknown, endpoint: string, fieldPath: string): number => {
   if (typeof value !== 'number' || !Number.isSafeInteger(value)) {
-    return fail(endpoint, fieldPath, 'a safe integer');
+    return fail(endpoint, fieldPath, 'một số nguyên trong phạm vi cho phép');
   }
   return value;
 };
@@ -81,7 +81,7 @@ const responseData = (value: unknown, endpoint: string): unknown =>
   expectObject(value, endpoint, 'response').data;
 
 const expectBoolean = (value: unknown, endpoint: string, fieldPath: string): boolean => {
-  if (typeof value !== 'boolean') return fail(endpoint, fieldPath, 'a boolean');
+  if (typeof value !== 'boolean') return fail(endpoint, fieldPath, 'giá trị đúng hoặc sai');
   return value;
 };
 
@@ -90,6 +90,7 @@ const parseAccount = (value: unknown, endpoint: string, fieldPath: string): Acco
   // The canonical backend now names the identifier "id"; account_id remains the app's view-model key.
   return {
     account_id: expectInteger(account.id, endpoint, `${fieldPath}.id`),
+    email_verified: account.email_verified === true,
     full_name:
       account.full_name === null || account.full_name === undefined
         ? null

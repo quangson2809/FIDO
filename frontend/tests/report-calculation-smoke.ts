@@ -23,4 +23,4 @@ assert.deepEqual(precedingReportRange({ from: '2026-03-01', to: '2026-03-03', gr
 const drill = new URL(orderDrilldown({ from: '2026-10-01', to: '2026-10-10', granularity: 'WEEK' }, 'PENDING', '2026-09-28'), 'http://test');
 assert.equal(drill.searchParams.get('created_from'), '2026-09-30T17:00:00Z');
 assert.equal(drill.searchParams.get('created_to'), '2026-10-04T16:59:59.999999Z');
-console.log('Report calculation/contract checks: PASS');
+console.log('Đã kiểm tra phép tính và hợp đồng dữ liệu báo cáo');

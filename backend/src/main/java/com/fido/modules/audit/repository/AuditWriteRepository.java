@@ -42,7 +42,7 @@ public class AuditWriteRepository {
                     boolean h2 = "H2".equalsIgnoreCase(product);
                     boolean mysql = product.toLowerCase(Locale.ROOT).contains("mysql");
                     if (!h2 && !mysql) {
-                        throw new SQLException("Unsupported database for audit JSON binding");
+                        throw new SQLException("Cơ sở dữ liệu chưa hỗ trợ nhật ký JSON");
                     }
 
                     String jsonPlaceholder = h2 ? "? FORMAT JSON" : "CAST(? AS JSON)";

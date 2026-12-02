@@ -1,22 +1,24 @@
 import React, { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
-import { cartService } from '../api/service';
+import { cartService } from '../api/cartApi';
 import { LatestMutationQueue } from '../model/LatestMutationQueue';
 import type { CartDto, CartViewItem } from '../types';
-import { hasApiAccessToken, subscribeToApiAccessToken } from '../../../services/http/apiClient';
-import { resolveImageUrl } from '../../../services/media/imageUrl';
-import { useToast } from '../../../shared/ui/toast/useToast';
-import { getStorefrontErrorMessage } from '../../../services/http/storefrontError';
+import { hasApiAccessToken, subscribeToApiAccessToken } from '../../../shared/api/apiClient';
+import { resolveImageUrl } from '../../../shared/utils/imageUrl';
+import { useToast } from '../../../shared/components/toast/useToast';
+import { getStorefrontErrorMessage } from '../../../shared/api/storefrontError';
 import { CartContext, type CartContextValue } from './cartContext';
 
 const toCartItems = (cart: CartDto): CartViewItem[] =>
   cart.items.map((item) => ({
     id: item.cart_item_id,
     productId: item.product_id,
-    name: item.product_name ?? item.sku ?? `Product #${item.product_id}`,
+    name: item.product_name ?? item.sku ?? `Sản phẩm #${item.product_id}`,
     sku: item.sku ?? '',
     price: item.unit_price,
     lineTotal: item.line_total,
     availableQuantity: item.available_quantity,
+    purchasable: item.purchasable ?? item.available_quantity >= item.quantity,
+    unavailableReason: item.unavailable_reason ?? null,
     imageUrl: resolveImageUrl(item.image_url ?? item.thumbnail) ?? '',
     quantity: item.quantity,
   }));

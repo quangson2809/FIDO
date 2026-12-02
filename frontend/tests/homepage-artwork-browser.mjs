@@ -19,6 +19,10 @@ const parentCategories = [
   { category_id: 3, parent_category_id: 1, name: 'Áo thun' },
   { category_id: 4, parent_category_id: 2, name: 'Quần jeans' },
   { category_id: 5, parent_category_id: 3, name: 'Áo polo' },
+  { category_id: 6, parent_category_id: null, name: 'Giày dép' },
+  { category_id: 7, parent_category_id: null, name: 'Phụ kiện' },
+  { category_id: 8, parent_category_id: 6, name: 'Giày' },
+  { category_id: 9, parent_category_id: 7, name: 'Thắt lưng' },
 ];
 const showcaseReads = [];
 await page.route('**/api/v1/**', (route) => {
@@ -29,7 +33,7 @@ await page.route('**/api/v1/**', (route) => {
   if (url.pathname === '/api/v1/catalog/products' && url.searchParams.has('category_id')) {
     const id = Number(url.searchParams.get('category_id'));
     showcaseReads.push({ categoryId: id, pageSize: url.searchParams.get('page_size') });
-    const products = [1, 2, 3].includes(id)
+    const products = [1, 2, 3, 6, 7].includes(id)
       ? Array.from({ length: 4 }, (_, index) => ({
           ...product,
           product_id: id * 10 + index,
@@ -61,27 +65,37 @@ try {
 
   const showcases = page.locator('[data-home-parent-category]');
   await page.waitForFunction(
-    () => document.querySelectorAll('[data-home-parent-category]').length === 2,
+    () => document.querySelectorAll('[data-home-parent-category]').length === 4,
   );
   assert.deepEqual(
     await showcases.evaluateAll((nodes) =>
       nodes.map((node) => Number(node.getAttribute('data-home-parent-category'))),
     ),
-    [1, 2],
+    [1, 2, 6, 7],
     'only top-level categories with children; nested parents and leaves are excluded',
   );
+  const categoryImages = showcases.locator('a img[src^="/images/home/"]');
   assert.deepEqual(
-    await showcases
-      .locator('svg[data-artwork]')
-      .evaluateAll((nodes) => nodes.map((node) => node.getAttribute('data-artwork'))),
-    ['tops', 'bottoms'],
-    'root category artwork tracks API category names',
+    await categoryImages.evaluateAll((nodes) => nodes.map((node) => node.getAttribute('src'))),
+    ['category-tops', 'category-bottoms', 'category-shoes', 'category-accessories'].map(
+      (name) => `/images/home/${name}.webp`,
+    ),
+    'root category photos track API category names',
   );
   assert.deepEqual(
     await showcases
       .locator('a[href^="/categories/"]')
       .evaluateAll((nodes) => nodes.map((node) => node.getAttribute('href'))),
-    ['/categories/1', '/categories/1', '/categories/2', '/categories/2'],
+    [
+      '/categories/1',
+      '/categories/1',
+      '/categories/2',
+      '/categories/2',
+      '/categories/6',
+      '/categories/6',
+      '/categories/7',
+      '/categories/7',
+    ],
   );
   await page.waitForFunction(() =>
     [...document.querySelectorAll('[data-home-parent-category]')].every(
@@ -94,8 +108,8 @@ try {
     'each root requests at most four products',
   );
   assert.deepEqual(
-    [...new Set(showcaseReads.map((read) => read.categoryId))],
-    [1, 2],
+    [...new Set(showcaseReads.map((read) => read.categoryId))].sort((a, b) => a - b),
+    [1, 2, 6, 7],
     'product requests are scoped to root categories only',
   );
   for (const section of await showcases.all()) {
@@ -130,7 +144,7 @@ try {
   const banner = page.getByRole('region', { name: 'Bộ ảnh thời trang FIDO' });
   const activeBannerImage = () =>
     banner.locator('[data-slide-active="true"] img').getAttribute('src');
-  assert.equal(await activeBannerImage(), '/images/about/wardrobe.svg');
+  assert.equal(await activeBannerImage(), '/images/home/hero-tailoring.webp');
 
   // A resting pointer must not disable autoplay.
   await banner.hover();
@@ -138,26 +152,26 @@ try {
   await page.waitForFunction(
     () =>
       document.querySelector('[data-slide-active="true"] img')?.getAttribute('src') ===
-      '/images/about/palette.svg',
+      '/images/home/hero-palette.webp',
   );
   assert.equal(
     await activeBannerImage(),
-    '/images/about/palette.svg',
+    '/images/home/hero-palette.webp',
     'autoplay advances without user click, including on hover',
   );
 
   // Manual navigation retains autoplay even while its button has keyboard focus.
   await banner.getByRole('button', { name: 'Ảnh tiếp theo' }).click();
-  assert.equal(await activeBannerImage(), '/images/about/details.svg');
+  assert.equal(await activeBannerImage(), '/images/home/hero-details.webp');
   await page.clock.fastForward(6100);
   await page.waitForFunction(
     () =>
       document.querySelector('[data-slide-active="true"] img')?.getAttribute('src') ===
-      '/images/about/wardrobe.svg',
+      '/images/home/hero-tailoring.webp',
   );
   assert.equal(
     await activeBannerImage(),
-    '/images/about/wardrobe.svg',
+    '/images/home/hero-tailoring.webp',
     'autoplay resumes after manual navigation with button focused',
   );
 
@@ -165,7 +179,7 @@ try {
   await page.clock.fastForward(13000);
   assert.equal(
     await activeBannerImage(),
-    '/images/about/wardrobe.svg',
+    '/images/home/hero-tailoring.webp',
     'pause prevents automatic advancement',
   );
   await banner.getByRole('button', { name: 'Tiếp tục tự động chuyển ảnh' }).click();
@@ -173,15 +187,15 @@ try {
   await page.waitForFunction(
     () =>
       document.querySelector('[data-slide-active="true"] img')?.getAttribute('src') ===
-      '/images/about/palette.svg',
+      '/images/home/hero-palette.webp',
   );
 
   await banner.getByRole('button', { name: 'Ảnh tiếp theo' }).click();
-  assert.equal(await activeBannerImage(), '/images/about/details.svg');
+  assert.equal(await activeBannerImage(), '/images/home/hero-details.webp');
   await banner.getByRole('button', { name: 'Hiển thị ảnh 3: Chú trọng từng chi tiết' }).click();
-  assert.equal(await activeBannerImage(), '/images/about/details.svg');
+  assert.equal(await activeBannerImage(), '/images/home/hero-details.webp');
   await banner.getByRole('button', { name: 'Ảnh trước' }).click();
-  assert.equal(await activeBannerImage(), '/images/about/palette.svg');
+  assert.equal(await activeBannerImage(), '/images/home/hero-palette.webp');
 
   assert.deepEqual(
     await page
@@ -189,10 +203,33 @@ try {
       .evaluateAll((nodes) => nodes.map((node) => node.getAttribute('data-benefit-artwork'))),
     ['categories', 'fit', 'details', 'cod'],
   );
-  await page.waitForFunction(() => {
-    const image = document.querySelector('img[src="/images/about/palette.svg"]');
-    return image instanceof HTMLImageElement && image.complete && image.naturalWidth > 0;
-  });
+  const heroImageWidths = await banner.locator('img').evaluateAll((images) =>
+    Promise.all(
+      images.map(async (image) => {
+        await image.decode();
+        return image.currentSrc.endsWith('-768.webp') && image.naturalWidth > 0;
+      }),
+    ),
+  );
+  assert.deepEqual(
+    heroImageWidths,
+    [true, true, true],
+    'mobile loads decoded responsive hero photos',
+  );
+  for (const image of await categoryImages.all()) {
+    await image.scrollIntoViewIfNeeded();
+    assert.equal(
+      await image.evaluate(async (element) => {
+        await element.decode();
+        return element.naturalWidth;
+      }),
+      768,
+      'category image decodes from its local asset',
+    );
+  }
+  await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
+  await banner.getByRole('button', { name: 'Tạm dừng tự động chuyển ảnh' }).click();
+  await banner.getByRole('button', { name: /^Hiển thị ảnh 1:/ }).click();
   for (const width of [390, 768, 1280]) {
     await page.setViewportSize({ width, height: 844 });
     const geometry = await page.evaluate(() => ({
@@ -212,8 +249,9 @@ try {
       assert.equal(await section.locator('.product-summary-card').count(), 4);
     }
     await page.screenshot({
-      path: `.browser-evidence/homepage-illustrations-${width}.png`,
+      path: `.browser-evidence/homepage-banners-${width}.png`,
       fullPage: true,
+      animations: 'disabled',
     });
   }
 
@@ -229,7 +267,7 @@ try {
   await reducedMotionPage.clock.fastForward(13000);
   assert.equal(
     await reducedBanner.locator('[data-slide-active="true"] img').getAttribute('src'),
-    '/images/about/wardrobe.svg',
+    '/images/home/hero-tailoring.webp',
     'autoplay defaults to paused for reduced-motion preference',
   );
   await reducedBanner.getByRole('button', { name: 'Tiếp tục tự động chuyển ảnh' }).click();
@@ -237,7 +275,7 @@ try {
   await reducedMotionPage.waitForFunction(
     () =>
       document.querySelector('[data-slide-active="true"] img')?.getAttribute('src') ===
-      '/images/about/palette.svg',
+      '/images/home/hero-palette.webp',
   );
   await reducedMotionPage.close();
 
@@ -290,7 +328,7 @@ try {
   await page.waitForURL('**/categories/1');
   assert.deepEqual(pageErrors, []);
   console.log(
-    'Homepage artwork browser: PASS — autoplay, pause/resume, reduced-motion, nested categories, routes and responsive widths.',
+    'Đã kiểm tra chuyển ảnh tự động, tạm dừng, giảm chuyển động, danh mục con và bố cục trang chủ.',
   );
 } finally {
   await browser.close();

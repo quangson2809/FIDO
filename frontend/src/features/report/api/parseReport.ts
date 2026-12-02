@@ -1,4 +1,4 @@
-import { ApiClientError } from '../../../services/http/apiError';
+import { ApiClientError } from '../../../shared/api/apiError';
 import { reportStatuses } from '../types';
 import type {
   ReportOverviewDto,
